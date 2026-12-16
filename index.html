@@ -21,6 +21,13 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:
 <style>
 :root{--bg:light-dark(#faf5f2,#150b10);--card:light-dark(#ffffff,#22121a);--ink:light-dark(#2a1119,#f6e8ec);--mute:light-dark(#86656e,#b998a3);--wine:#4a0f27;--wine2:light-dark(#8a1f4a,#f08fb2);--blush:light-dark(#f7e4de,#331a24);--rose:light-dark(#f3c6d3,#5b2a3c);--gold:#d4a24c;--line:light-dark(#efe1dc,#36202a);--sh:0 1px 2px #4a0f2710,0 8px 24px -12px #4a0f2730}
 body{font-family:"Manrope","Noto Sans Tamil","Noto Sans Devanagari",system-ui,sans-serif}
+.cp{grid-column:1/-1}
+.cpsel{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--blush)}
+.cpwho{display:flex;gap:10px;align-items:center}.cpwho small,.cpopt small{display:block;color:var(--mute);font-size:13px}
+.cplist{margin:4px 0 0}.cplist li{padding:2px 0}
+.cpopt{display:flex;gap:10px;align-items:center;width:100%;background:none;border:0;padding:8px 6px;border-radius:10px;cursor:pointer;text-align:left;color:var(--ink);font:inherit}.cpopt:hover{background:var(--blush)}
+.cpnew{margin-top:8px;padding:10px 12px;border:1px dashed var(--wine2);border-radius:12px}.cpnew input{flex:1 1 150px}
+.cpres .note{margin:6px 2px 0}
 .langsel{width:auto;min-height:38px;padding:6px 10px;font-size:14px;border-radius:10px;flex:none;cursor:pointer}
 .langsel option{color:#2a1119;background:#fff}
 .lnav .langsel,.auth .langsel{background:#ffffff1a;color:#fff;border-color:#ffffff55}
@@ -469,6 +476,34 @@ $('#dlgF').addEventListener('click',e=>{if(e.target.id==='dlgC')dlg.close()});
 $('#dlgForm').addEventListener('submit',async e=>{e.preventDefault();if(!dOpts.onSubmit)return;const o=dOpts;const r=await o.onSubmit(new FormData(e.target),e.target);if(r!==false){dlg.close();o.after&&o.after()}});
 const confirmBox=(title,msg,fn,after)=>modal({title,body:`<p>${msg}</p>`,submit:'Yes, delete',danger:true,onSubmit:fn,after});
 
+/* ---------- client search by phone ---------- */
+function cpHTML(sel){const c=sel?S.clients.get(sel):null;
+ return `<div class="cp"><input type="hidden" name="clientId" value="${c?esc(c.id):''}">
+ <div class="cpsel" style="display:none"><span class="cpwho"></span><button type="button" class="btn sm ghost cpchg">Change</button></div>
+ <label class="cpfind">Client phone number<input class="cpq" type="search" inputmode="tel" autocomplete="off" placeholder="Type phone number or name"></label>
+ <div class="cpres"></div></div>`}
+function initPicker(f){const box=f.querySelector('.cp');if(!box)return;const hid=box.querySelector('[name=clientId]'),q=box.querySelector('.cpq'),res=box.querySelector('.cpres'),selD=box.querySelector('.cpsel'),find=box.querySelector('.cpfind');
+ const dig=x=>String(x||'').replace(/\D/g,'');
+ const choose=id=>{const c=id&&S.clients.get(id);hid.value=c?c.id:'';
+  if(c){const p=planOf(c);selD.querySelector('.cpwho').innerHTML=`${av(c.name)}<span><b>${esc(c.name)}</b><small>${esc(c.phone||'')}${p?' · '+esc(p.name):''} · ${ix(c.id).pts} ${esc(T('pts'))}</small></span>`;selD.style.display='flex';find.style.display='none';res.innerHTML=''}
+  else{selD.style.display='none';find.style.display='block';q.value='';res.innerHTML='';setTimeout(()=>q.focus(),50)}
+  f.dispatchEvent(new Event('change',{bubbles:true}))};
+ const draw=()=>{const v=q.value.trim(),d=dig(v),t=v.toLowerCase();if(!v){res.innerHTML='';return}
+  const m=clients().filter(c=>(d.length>=2&&dig(c.phone).includes(d))||(/\p{L}/u.test(v)&&c.name.toLowerCase().includes(t))).slice(0,6);
+  const exact=d.length>=10&&m.some(c=>dig(c.phone).slice(-10)===d.slice(-10));
+  res.innerHTML=(m.length?`<ul class="list cplist">${m.map(c=>`<li><button type="button" class="cpopt" data-id="${esc(c.id)}">${av(c.name)}<span><b>${esc(c.name)}</b><small>${esc(c.phone||'')}</small></span></button></li>`).join('')}</ul>`:`<p class="note">No client with this number.</p>`)
+   +(!m.length||(d.length>=10&&!exact)?`<div class="cpnew"><b class="sm">Add as new client</b><div class="row" style="margin-top:8px"><input class="cpname" placeholder="Client name" value="${/\p{L}/u.test(v)?esc(v):''}"><input class="cpph" inputmode="tel" placeholder="Phone" value="${esc(d)}"><button type="button" class="btn sm cpadd">Add &amp; select</button></div></div>`:'')};
+ const add=()=>{const n=res.querySelector('.cpname').value.trim(),p=res.querySelector('.cpph').value.trim();
+  if(!n||dig(p).length<10){toast('Enter a name and a 10-digit phone number');return}
+  const dup=all('clients').find(x=>dig(x.phone).slice(-10)===dig(p).slice(-10));if(dup)return choose(dup.id);
+  const id=uid();put('clients',{id,name:n,phone:p,created:today(),tags:[],consent:true});toast('Client added');choose(id)};
+ q.addEventListener('input',draw);
+ q.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const o=res.querySelectorAll('.cpopt');if(o.length===1)choose(o[0].dataset.id)}});
+ res.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.closest('.cpnew')){e.preventDefault();add()}});
+ res.addEventListener('click',e=>{const o=e.target.closest('.cpopt');if(o)return choose(o.dataset.id);if(e.target.closest('.cpadd'))add()});
+ selD.querySelector('.cpchg').onclick=()=>choose('');
+ choose(hid.value)}
+
 /* ---------- client forms ---------- */
 function clientForm(id){const c=id?S.clients.get(id):{};
  modal({title:id?'Edit client':'New client',wide:true,submit:'Save client',body:`
@@ -524,9 +559,9 @@ function calcVisit(f){const st=ST();const c=S.clients.get(f.clientId.value);cons
  const pts=Math.floor(total/(+st.rate||100)*(p?+p.mult||1:1));
  const items=chosen.map(x=>({name:x.name,price:+x.price||0}));if(f.other.value.trim())items.push({name:f.other.value.trim(),price:+f.otherAmt.value||0});const names=items.map(x=>x.name);
  return{c,p,sub,disc,total,pts,names,items}}
-function visitForm(pre={}){if(!S.clients.size){toast('Add a client first');clientForm();return}const st=ST();
+function visitForm(pre={}){const st=ST();
  modal({title:'Log a visit',wide:true,submit:'Save visit',body:`
- <div class="fg2"><label>Client<select name="clientId" required>${clientOpts(pre.clientId)}</select></label>
+ <div class="fg2">${cpHTML(pre.clientId)}
  <label>Date<input type="date" name="date" value="${esc(pre.date||today())}" required></label></div>
  <fieldset><legend class="sm mute">Services</legend><div class="svcs">${st.services.map((s,i)=>`<label class="chk"><input type="checkbox" name="svc" value="${i}" ${pre.service===s.name?'checked':''}> ${esc(s.name)} <span>${inr(s.price)}</span></label>`).join('')}</div></fieldset>
  <div class="fg2"><label>Other service<input name="other" placeholder="e.g. Hair extensions"></label>
@@ -536,23 +571,24 @@ function visitForm(pre={}){if(!S.clients.size){toast('Add a client first');clien
  <label>Extra discount (₹)<input type="number" name="extra" min="0" value="0"></label>
  <label>Notes<input name="notes" placeholder="Formula, products used…"></label></div>
  <p class="calc" id="calc"></p>`,
- onMount(f){const upd=()=>{const r=calcVisit(f);$('#calc').innerHTML=T('Subtotal <b>{0}</b>',[inr(r.sub)])+(r.disc?' − '+T('{0}% {1} member discount',[r.disc,esc(r.p.name)]):'')+' → '+T('<b>{0}</b> to pay · earns <b>{1} points</b>',[inr(r.total),r.pts])+(r.p&&r.p.mult>1?' '+T('({0}× member rate)',[r.p.mult]):'')};f.addEventListener('input',upd);f.addEventListener('change',upd);upd()},
- onSubmit(fd,f){const r=calcVisit(f);if(!r.names.length){toast('Pick at least one service');return false}
+ onMount(f){initPicker(f);const upd=()=>{if(!$('#calc')||!f.otherAmt){f.removeEventListener('input',upd);f.removeEventListener('change',upd);return}const r=calcVisit(f);$('#calc').innerHTML=T('Subtotal <b>{0}</b>',[inr(r.sub)])+(r.disc?' − '+T('{0}% {1} member discount',[r.disc,esc(r.p.name)]):'')+' → '+T('<b>{0}</b> to pay · earns <b>{1} points</b>',[inr(r.total),r.pts])+(r.p&&r.p.mult>1?' '+T('({0}× member rate)',[r.p.mult]):'')};f.addEventListener('input',upd);f.addEventListener('change',upd);upd()},
+ onSubmit(fd,f){const r=calcVisit(f);if(!r.c){toast('Search and choose a client');return false}if(!r.names.length){toast('Pick at least one service');return false}
   const vid=uid();put('visits',{id:vid,clientId:r.c.id,date:fd.get('date'),services:r.names,items:r.items,time:pad(new Date().getHours())+':'+pad(new Date().getMinutes()),subtotal:r.sub,disc:r.disc,extra:+fd.get('extra')||0,total:r.total,stylist:fd.get('stylist'),pay:fd.get('pay'),notes:fd.get('notes'),pts:r.pts});
   if(r.pts)put('ledger',{clientId:r.c.id,date:fd.get('date'),pts:r.pts,type:'earn',note:r.names.join(', '),visitId:vid});
   if(pre.apptId){const a=S.appts.get(pre.apptId);if(a)put('appts',{...a,status:'done'})}
   toast(`Saved · ${r.c.name} earned ${r.pts} points`);dOpts.after=()=>billModal(vid);}});}
 
 /* ---------- appointments ---------- */
-function apptForm(pre={},id){const a=id?S.appts.get(id):pre;if(!S.clients.size){toast('Add a client first');clientForm();return}
+function apptForm(pre={},id){const a=id?S.appts.get(id):pre;
  modal({title:id?'Edit appointment':'Book appointment',submit:'Save',body:`
- <div class="fg2"><label>Client<select name="clientId">${clientOpts(a.clientId)}</select></label>
+ <div class="fg2">${cpHTML(a.clientId)}
  <label>Service<input name="service" list="svcList" value="${esc(a.service)}" required><datalist id="svcList">${ST().services.map(s=>`<option value="${esc(s.name)}">`).join('')}</datalist></label>
  <label>Date<input type="date" name="date" value="${esc(a.date||today())}" required></label>
  <label>Time<input type="time" name="time" value="${esc(a.time||'11:00')}" required></label>
  <label>Stylist<select name="stylist">${stylistOpts(a.stylist)}</select></label>
  <label>Notes<input name="notes" value="${esc(a.notes)}"></label></div>`,
- onSubmit(fd){put('appts',{...(id?a:{}),clientId:fd.get('clientId'),service:fd.get('service'),date:fd.get('date'),time:fd.get('time'),stylist:fd.get('stylist'),notes:fd.get('notes'),status:id?a.status:'booked'});toast('Appointment saved')}});}
+ onMount:initPicker,
+ onSubmit(fd){if(!S.clients.get(fd.get('clientId'))){toast('Search and choose a client');return false}put('appts',{...(id?a:{}),clientId:fd.get('clientId'),service:fd.get('service'),date:fd.get('date'),time:fd.get('time'),stylist:fd.get('stylist'),notes:fd.get('notes'),status:id?a.status:'booked'});toast('Appointment saved')}});}
 
 /* ---------- memberships & rewards ---------- */
 function planForm(id){const p=id?S.plans.get(id):{months:12,disc:10,mult:1.5,bonus:0};
@@ -1021,7 +1057,7 @@ document.addEventListener('click',e=>{if(e.target.closest('.spanel a,.spanel [da
  bkResume:()=>bkRun(id),bkDel:()=>del('campaigns',id),
  more:()=>openSheet(`<h3>More</h3><div class="tiles">${MORE.map(k=>tile(k,TABS.find(t=>t[0]===k)[1])).join('')}${tile('clients','Log out','logout')}</div>`),
  fab:()=>openSheet(`<h3>Quick add</h3><div class="tiles">${tile('clients','New client','newClient')}${tile('visits','Log visit','newVisit')}${tile('appts','Book appointment','newAppt')}${tile('members','Sell membership','pickMember')}${tile('messages','Send message')}${tile('content','Content idea')}</div>`),
- pickMember:()=>{if(!S.clients.size){toast('Add a client first');clientForm();return}modal({title:'Sell membership',submit:'Next',body:`<label>Client<select name="c">${clientOpts()}</select></label>`,onSubmit(fd){setTimeout(()=>assignForm(fd.get('c')),0)}})},
+ pickMember:()=>modal({title:'Sell membership',submit:'Next',body:cpHTML(),onMount:initPicker,onSubmit(fd){const id=fd.get('clientId');if(!S.clients.get(id)){toast('Search and choose a client');return false}setTimeout(()=>assignForm(id),0)}}),
  csvCopy:()=>copy(csv()),
  csvDl:async()=>{try{await dlNS.save({filename:`sales_${sLabel}.csv`,data:csv()});toast('Download started')}catch(err){toast('Download was not saved')}},
  export:()=>{const o={};COLS.forEach(c=>o[c]=all(c));const txt=JSON.stringify(o);modal({title:'Backup',body:`<p class="sm mute">Copy this text and keep it in a safe place (notes app, email to yourself).</p><textarea readonly rows="8" id="bkT">${esc(txt)}</textarea><div class="row" style="margin-top:10px"><button type="button" class="btn" id="bkC">Copy backup</button></div>`,onMount(){$('#bkC').onclick=()=>copy(txt)}})},
