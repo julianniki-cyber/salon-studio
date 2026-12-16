@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#4a0f27"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes">
 <title>Salon Studio</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Manrope:wght@400;500;600;700&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Manrope:wght@400;500;600;700&family=Courier+Prime:wght@400;700&family=Noto+Sans+Tamil:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff8f5,#1a0e13);--card:light-dark(#ffffff,#28161e);--ink:light-dark(#2b1219,#f7e9ec);--mute:light-dark(#7a5a63,#c4a3ad);--wine:#5a1630;--wine2:light-dark(#7a2244,#e58aa9);--blush:light-dark(#f6dcd5,#3d2029);--gold:#c8963e;--line:light-dark(#ecd6d0,#40262f);--ok:light-dark(#2e7d4f,#7fd3a0);--warn:light-dark(#b0541c,#ffb27a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "DM Sans",system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Playfair Display",Georgia,serif;line-height:1.1;margin:0}
+h1,h2,h3{font-family:"Playfair Display","Noto Sans Tamil","Noto Sans Devanagari",Georgia,serif;line-height:1.1;margin:0}
 h2{font-size:26px;margin-bottom:12px}h3{font-size:19px}
 button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
 input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);min-height:44px}
@@ -20,7 +20,15 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:
 
 <style>
 :root{--bg:light-dark(#faf5f2,#150b10);--card:light-dark(#ffffff,#22121a);--ink:light-dark(#2a1119,#f6e8ec);--mute:light-dark(#86656e,#b998a3);--wine:#4a0f27;--wine2:light-dark(#8a1f4a,#f08fb2);--blush:light-dark(#f7e4de,#331a24);--rose:light-dark(#f3c6d3,#5b2a3c);--gold:#d4a24c;--line:light-dark(#efe1dc,#36202a);--sh:0 1px 2px #4a0f2710,0 8px 24px -12px #4a0f2730}
-body{font-family:"Manrope",system-ui,sans-serif}
+body{font-family:"Manrope","Noto Sans Tamil","Noto Sans Devanagari",system-ui,sans-serif}
+.langsel{width:auto;min-height:38px;padding:6px 10px;font-size:14px;border-radius:10px;flex:none;cursor:pointer}
+.langsel option{color:#2a1119;background:#fff}
+.lnav .langsel,.auth .langsel{background:#ffffff1a;color:#fff;border-color:#ffffff55}
+.lnav .row{flex-wrap:nowrap}
+h1,h2,h3{overflow-wrap:break-word}
+html[lang=ta] .lhero h1{font-size:clamp(28px,4.6vw,50px);line-height:1.2}
+html[lang=ta] .hero h2,html[lang=ta] .topbar h1{line-height:1.25}
+@media(max-width:900px){.topbar .langsel{background:#ffffff1a;color:#fff;border-color:#ffffff55;min-height:34px;padding:4px 8px;font-size:13px}}
 .app{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100vh}
 aside{background:var(--wine);color:#fff;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:22px 14px;overflow:auto}
 .brand{display:flex;gap:12px;align-items:center;padding:0 8px 22px}
@@ -144,6 +152,7 @@ main{padding:14px 14px 24px}
 #bnav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:8;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -8px 24px -14px #4a0f2766}
 #bnav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:600;color:var(--mute);text-decoration:none;min-height:54px}
 #bnav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;padding:4px 16px;box-sizing:content-box;border-radius:999px;transition:background .2s}
+#bnav a span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #bnav a.on{color:var(--wine2)}#bnav a.on svg{background:var(--blush)}
 #fab{display:grid;place-items:center;position:fixed;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:20px;border:0;background:var(--gold);color:#2a1119;font:400 34px/1 "Manrope",sans-serif;z-index:8;box-shadow:0 12px 26px -8px #4a0f27aa;cursor:pointer}
 #fab:active{transform:scale(.94)}
@@ -216,7 +225,7 @@ b.n{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;bac
 <div class="sidefoot" id="sideFoot"></div></aside>
 <div>
 <div class="topbar"><div><div class="mlogo" id="mlogo">S</div><div><h1 id="pageT">Dashboard</h1><p id="subline"></p></div></div>
-<div class="qa"><button class="btn gold" data-act="newClient">+ New client</button><button class="btn ghost" data-act="newVisit">Log visit</button><button class="btn ghost" data-act="newAppt">Book</button></div></div>
+<div class="qa"><button class="btn gold" data-act="newClient">+ New client</button><button class="btn ghost" data-act="newVisit">Log visit</button><button class="btn ghost" data-act="newAppt">Book</button></div><div id="langTop"></div></div>
 <main>
 
 <section data-tab="dash">
@@ -303,7 +312,7 @@ b.n{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;bac
 <label>Service focus<select name="service" id="iSvc"></select></label>
 <label>Occasion<select name="occasion" id="iOcc"></select></label>
 <label>Tone<select name="tone"><option>Glam &amp; aspirational</option><option>Friendly &amp; warm</option><option>Luxury &amp; calm</option><option>Fun &amp; trendy</option></select></label>
-<label>Language<select name="lang"><option>English</option><option>Hinglish</option><option>Hindi</option></select></label>
+<label>Language<select name="lang"><option>English</option><option>Tamil</option><option>Hinglish</option><option>Hindi</option></select></label>
 <label>Output<select name="mode"><option value="5">5 post ideas</option><option value="7">7-day content calendar</option></select></label>
 </div>
 <div class="row"><button class="btn" type="submit" id="iGo">Generate ideas</button><span class="note" id="iNote"></span></div>
@@ -379,7 +388,7 @@ b.n{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;bac
 <div id="sheet" hidden><div class="sbg" data-act="closeSheet"></div><div class="spanel" role="dialog" aria-modal="true"><div class="grab"></div><div id="sheetB"></div></div></div>
 <dialog id="dlg"><form id="dlgForm"><div class="dh"><h3 id="dlgT"></h3><button type="button" class="btn sm ghost" id="dlgX">Close</button></div><div class="db" id="dlgB"></div><div class="df" id="dlgF"></div></form></dialog>
 <div id="toast"></div>
-
+<script src="i18n.js"></script>
 <script>
 {
 /* ======== SETTINGS: edit these before publishing ======== */
@@ -389,6 +398,8 @@ const ALLOW_SELF_TRIAL=false; // true = salons can start a trial without your li
 const ADMIN_PIN="2580";       // team PIN for ?admin (change it!)
 const CODE_SECRET="change-this-to-a-long-random-phrase"; // signs trial links (change it!)
 /* ======================================================== */
+const I18=window.I18N||{lang:"en",loc:"en-IN",t:(s,v)=>v?s.replace(/\{(\w+)\}/g,(m,k)=>v[k]??m):s,m:k=>k,picker:()=>""};
+const LOC=I18.loc,T=I18.t,MSG=I18.m;
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
@@ -399,8 +410,8 @@ const addDays=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ymd(d)};
 const addMonths=(s,n)=>{const d=pd(s);d.setMonth(d.getMonth()+n);return ymd(d)};
 const diff=(a,b)=>Math.round((pd(b)-pd(a))/864e5);
 const inr=n=>'₹'+Math.round(+n||0).toLocaleString('en-IN');
-const fmtD=s=>s?pd(s).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}):'—';
-const fmtS=s=>s?pd(s).toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'}):'—';
+const fmtD=s=>s?pd(s).toLocaleDateString(LOC,{day:'numeric',month:'short',year:'numeric'}):'—';
+const fmtS=s=>s?pd(s).toLocaleDateString(LOC,{weekday:'short',day:'numeric',month:'short'}):'—';
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const first=n=>String(n||'').trim().split(/\s+/)[0]||'there';
 let toastT;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2600)};
@@ -525,7 +536,7 @@ function visitForm(pre={}){if(!S.clients.size){toast('Add a client first');clien
  <label>Extra discount (₹)<input type="number" name="extra" min="0" value="0"></label>
  <label>Notes<input name="notes" placeholder="Formula, products used…"></label></div>
  <p class="calc" id="calc"></p>`,
- onMount(f){const upd=()=>{const r=calcVisit(f);$('#calc').innerHTML=`Subtotal <b>${inr(r.sub)}</b>${r.disc?` − ${r.disc}% ${esc(r.p.name)} member discount`:''} → <b>${inr(r.total)}</b> to pay · earns <b>${r.pts} points</b>${r.p&&r.p.mult>1?` (${r.p.mult}× member rate)`:''}`};f.addEventListener('input',upd);f.addEventListener('change',upd);upd()},
+ onMount(f){const upd=()=>{const r=calcVisit(f);$('#calc').innerHTML=T('Subtotal <b>{0}</b>',[inr(r.sub)])+(r.disc?' − '+T('{0}% {1} member discount',[r.disc,esc(r.p.name)]):'')+' → '+T('<b>{0}</b> to pay · earns <b>{1} points</b>',[inr(r.total),r.pts])+(r.p&&r.p.mult>1?' '+T('({0}× member rate)',[r.p.mult]):'')};f.addEventListener('input',upd);f.addEventListener('change',upd);upd()},
  onSubmit(fd,f){const r=calcVisit(f);if(!r.names.length){toast('Pick at least one service');return false}
   const vid=uid();put('visits',{id:vid,clientId:r.c.id,date:fd.get('date'),services:r.names,items:r.items,time:pad(new Date().getHours())+':'+pad(new Date().getMinutes()),subtotal:r.sub,disc:r.disc,extra:+fd.get('extra')||0,total:r.total,stylist:fd.get('stylist'),pay:fd.get('pay'),notes:fd.get('notes'),pts:r.pts});
   if(r.pts)put('ledger',{clientId:r.c.id,date:fd.get('date'),pts:r.pts,type:'earn',note:r.names.join(', '),visitId:vid});
@@ -572,7 +583,7 @@ function rewardForm(id){const r=id?S.rewards.get(id):{};
 function redeemForm(cid){const pts=ix(cid).pts;const rw=all('rewards').sort((a,b)=>a.cost-b.cost);
  if(!rw.length){toast('Add rewards first');location.hash='rewards';dlg.close();return}
  const ok=rw.filter(r=>r.cost<=pts);
- modal({title:`Redeem for ${cname(cid)} · ${pts} points`,submit:ok.length?'Redeem':null,body:ok.length?`<label>Reward<select name="rw">${ok.map(r=>`<option value="${esc(r.id)}">${esc(r.name)} · ${r.cost} pts</option>`).join('')}</select></label><p class="note">Not enough yet for: ${rw.filter(r=>r.cost>pts).map(r=>`${esc(r.name)} (${r.cost-pts} more)`).join(', ')||'—'}</p>`:`<p>Not enough points for any reward yet. The closest is <b>${esc(rw[0].name)}</b>, ${rw[0].cost-pts} points away.</p>`,
+ modal({title:`Redeem for ${cname(cid)} · ${pts} points`,submit:ok.length?'Redeem':null,body:ok.length?`<label>Reward<select name="rw">${ok.map(r=>`<option value="${esc(r.id)}">${esc(r.name)} · ${r.cost} pts</option>`).join('')}</select></label><p class="note">Not enough yet for: ${rw.filter(r=>r.cost>pts).map(r=>`${esc(r.name)} (${r.cost-pts} more)`).join(', ')||'—'}</p>`:`<p>${T('Not enough points for any reward yet. The closest is <b>{0}</b>, {1} points away.',[esc(rw[0].name),rw[0].cost-pts])}</p>`,
  onSubmit(fd){const r=S.rewards.get(fd.get('rw'));put('ledger',{clientId:cid,date:today(),pts:-r.cost,type:'redeem',note:'Redeemed: '+r.name});toast('Redeemed '+r.name)},after:()=>openProfile(cid)});}
 function bonusForm(cid){const st=ST();
  modal({title:'Bonus points for '+cname(cid),submit:'Add points',body:`<div class="fg2"><label>Reason<select name="why" id="bWhy"><option value="${st.bday}">Birthday bonus</option><option value="${st.ref}">Referral</option><option value="20">Review posted</option><option value="20">Social media tag</option><option value="10">Goodwill</option><option value="0">Correction (can be negative)</option></select></label><label>Points<input type="number" name="pts" id="bPts" value="${st.bday}" required></label></div>`,
@@ -582,11 +593,12 @@ function bonusForm(cid){const st=ST();
 /* ---------- renderers ---------- */
 const TABS=[['dash','Dashboard'],['sales','Sales'],['clients','Clients'],['visits','Visits'],['appts','Appointments'],['members','Memberships'],['rewards','Rewards'],['content','Content ideas'],['messages','Messages'],['setup','Setup']];
 const IC={sales:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',dash:'<rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/>',clients:'<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6"/><path d="M16 4a4 4 0 0 1 0 8M22 21c0-3-2-5-4-5.5"/>',visits:'<path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 8h6M9 12h6"/>',appts:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',members:'<path d="M3 8l4 4 5-7 5 7 4-4-2 11H5z"/>',rewards:'<rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 13h18M12 8c-2-5-7-4-6-1 1 2 6 1 6 1zm0 0c2-5 7-4 6-1-1 2-6 1-6 1z"/>',content:'<path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/><path d="M19 3v4M17 5h4"/>',messages:'<path d="M21 12a8 8 0 0 1-11.5 7.2L4 21l1.8-5.5A8 8 0 1 1 21 12z"/>',setup:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>'};
+$('#langTop').innerHTML=I18.picker();
 $('#tabs').innerHTML=TABS.map(([k,n])=>`<a href="#${k}" data-k="${k}"><svg viewBox="0 0 24 24">${IC[k]}</svg>${n}</a>`).join('');
 
 const BN=[['dash','Home'],['sales','Sales'],['clients','Clients'],['appts','Bookings'],['more','More']];
 const MORE=['visits','members','rewards','content','messages','setup'];
-$('#bnav').innerHTML=BN.map(([k,n])=>`<a href="#${k}" data-k="${k}" ${k==='more'?'data-act="more"':''}><svg viewBox="0 0 24 24">${k==='more'?'<circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/>':IC[k]}</svg><span>${n}</span></a>`).join('');
+$('#bnav').innerHTML=BN.map(([k,n])=>`<a href="#${k}" data-k="${k}" ${k==='more'?'data-act="more"':''}><svg viewBox="0 0 24 24">${k==='more'?'<circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/>':IC[k]}</svg><span>${I18.s?I18.s(n):n}</span></a>`).join('');
 const openSheet=html=>{$('#sheetB').innerHTML=html;$('#sheet').hidden=false};
 const closeSheet=()=>{$('#sheet').hidden=true};
 const tile=(k,n,act)=>act?`<button type="button" data-act="${act}"><svg viewBox="0 0 24 24">${IC[k]}</svg>${n}</button>`:`<a href="#${k}"><svg viewBox="0 0 24 24">${IC[k]}</svg>${n}</a>`;
@@ -596,7 +608,7 @@ function route(){const h=location.hash.slice(1);cur=TABS.some(t=>t[0]===h)?h:'da
 addEventListener('hashchange',route);
 
 function render(){if(!ACC)return;buildIdx();const st=ST();$('#salonName').textContent=st.name;
- $('#subline').textContent=new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});$('#subcity').textContent=st.city||'Client manager';$('#logo').textContent=$('#mlogo').textContent=(st.name.trim()[0]||'S').toUpperCase();const dl=daysLeft(ACC);$('#sideFoot').innerHTML=`${dl!==null?`<b style="color:#fff">Trial: ${dl<=0?'ends today':dl+' day'+(dl>1?'s':'')+' left'}</b><br>`:''}Saved on this device only. Back up from Setup.<br><button class="lnk" data-act="logout" style="color:#fff">Log out</button>`;if(dl!==null)$('#subline').textContent+=` · Trial: ${dl<=0?'ends today':dl+' days left'}`;
+ $('#subline').textContent=new Date().toLocaleDateString(LOC,{weekday:'long',day:'numeric',month:'long',year:'numeric'});$('#subcity').textContent=st.city||'Client manager';$('#logo').textContent=$('#mlogo').textContent=(st.name.trim()[0]||'S').toUpperCase();const dl=daysLeft(ACC);$('#sideFoot').innerHTML=`${dl!==null?`<b style="color:#fff">Trial: ${dl<=0?'ends today':dl+' day'+(dl>1?'s':'')+' left'}</b><br>`:''}Saved on this device only. Back up from Setup.<br><button class="lnk" data-act="logout" style="color:#fff">Log out</button>`;if(dl!==null)$('#subline').textContent+=` · Trial: ${dl<=0?'ends today':dl+' days left'}`;
  document.title=st.name+' · '+BRAND.name;
  const R={dash:rDash,sales:rSales,clients:rClients,visits:rVisits,appts:rAppts,members:rMembers,rewards:rRewards,content:rContent,messages:rMessages,setup:rSetup};
  try{R[cur]()}catch(e){console.error(e)}}
@@ -620,7 +632,7 @@ function rDash(){const t=today(),mk=monthKey(t);const lm=new Date();lm.setDate(1
   const l=ix(c.id).last;if(l&&diff(l,t)>=st.winback)al.push([99,`<b>${esc(c.name)}</b> hasn't visited in ${diff(l,t)} days`,'winback',c.id]);}
  al.sort((a,b)=>a[0]-b[0]);
  const DC={birthday:'#d4a24c',renewal:'#8a1f4a',winback:'#5d3a6e'};$('#dAlert').innerHTML=al.length?al.slice(0,10).map(a=>`<li><span class="sm alert"><i class="dot" style="background:${DC[a[2]]}"></i><span>${a[1]}</span></span><button class="btn sm ghost" data-act="msg" data-t="${a[2]}" data-id="${esc(a[3])}">Message</button></li>`).join(''):'<li class="empty">All clear: no birthdays, renewals or lapsed clients to chase.</li>';
- const ms=[];for(let i=5;i>=0;i--){const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-i);const k=ymd(d).slice(0,7);ms.push([d.toLocaleDateString('en-IN',{month:'short'}),rev(k)])}
+ const ms=[];for(let i=5;i>=0;i--){const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-i);const k=ymd(d).slice(0,7);ms.push([d.toLocaleDateString(LOC,{month:'short'}),rev(k)])}
  const mx=Math.max(1,...ms.map(m=>m[1]));$('#dRev').innerHTML=ms.map(([n,v])=>`<div class="bar"><span>${n}</span><i style="width:${Math.max(1,v/mx*100)}%"></i><span>${inr(v)}</span></div>`).join('');
  const cnt={};vs.filter(v=>monthKey(v.date||'')===mk&&v.kind!=='membership').forEach(v=>(v.services||[]).forEach(s=>cnt[s]=(cnt[s]||0)+1));
  const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,6);const tm=Math.max(1,...top.map(x=>x[1]));
@@ -654,7 +666,7 @@ function rMembers(){const ps=all('plans').sort((a,b)=>a.price-b.price);
  $('#mBody').innerHTML=ms.length?ms.map(c=>{const d=diff(t,c.planEnd);const p=S.plans.get(c.planId);return `<tr><td><a href="#members" data-act="profile" data-id="${esc(c.id)}">${esc(c.name)}</a></td><td>${esc(p?.name||'Deleted plan')}</td><td>${fmtD(c.planStart)}</td><td>${fmtD(c.planEnd)}</td><td>${d<0?'<span class="down">Expired</span>':d<=14?`<span class="down">${d} days left</span>`:`<span class="up">Active</span>`}</td><td class="row"><button class="btn sm ghost" data-act="assign" data-id="${esc(c.id)}">Renew</button>${d<=14?`<button class="btn sm ghost" data-act="msg" data-t="renewal" data-id="${esc(c.id)}">Remind</button>`:''}</td></tr>`}).join(''):'<tr><td colspan="6" class="empty">No members yet. Open a client and choose "Sell membership".</td></tr>';}
 
 function rRewards(){const st=ST();
- $('#rHow').innerHTML=`<p style="margin:0 0 6px">Clients earn <b>1 point for every ${inr(st.rate)}</b> they pay. Members earn faster: ${all('plans').map(p=>`${esc(p.name)} ${p.mult}×`).join(', ')||'set multipliers on each plan'}.</p><p style="margin:0">Bonuses: <b>${st.bday}</b> on their birthday, <b>${st.ref}</b> for each friend they refer, plus any you add by hand. Change these in Setup.</p>`;
+ $('#rHow').innerHTML=`<p style="margin:0 0 6px">${T('Clients earn <b>1 point for every {0}</b> they pay. Members earn faster: {1}.',[inr(st.rate),all('plans').map(p=>`${esc(p.name)} ${p.mult}×`).join(', ')||T('set multipliers on each plan')])}</p><p style="margin:0">${T('Bonuses: <b>{0}</b> on their birthday, <b>{1}</b> for each friend they refer, plus any you add by hand. Change these in Setup.',[st.bday,st.ref])}</p>`;
  const cnt={};all('clients').forEach(c=>{const t=tierOf(c.id);cnt[t]=(cnt[t]||0)+1});const mx=Math.max(1,...Object.values(cnt));
  $('#rTiers').innerHTML=TIERS.map(([n,v])=>`<div class="bar" style="grid-template-columns:6em 1fr 7em"><span class="bd t-${n}">${n}</span><i style="width:${Math.max(2,(cnt[n]||0)/mx*100)}%"></i><span class="sm">${cnt[n]||0} · ${v?inr(v)+'+':'start'}</span></div>`).join('');
  const rw=all('rewards').sort((a,b)=>a.cost-b.cost);
@@ -720,16 +732,16 @@ Only mention prices, discounts or offers listed above. Never invent client revie
  $('#iOut').innerHTML=lastIdeas.map((i,k)=>ideaCard(i,false,k)).join('');btn.disabled=false;btn.textContent='Generate again';});
 
 /* ---------- messages ---------- */
-const nextReward=pts=>{const rw=all('rewards').sort((a,b)=>a.cost-b.cost);const can=rw.filter(r=>r.cost<=pts).pop();const nx=rw.find(r=>r.cost>pts);return can?`That's enough for a ${can.name.toLowerCase()}! Just mention it at your next visit.`:nx?`Only ${nx.cost-pts} more points to a free ${nx.name.toLowerCase()}!`:''};
+const nextReward=pts=>{const rw=all('rewards').sort((a,b)=>a.cost-b.cost);const can=rw.filter(r=>r.cost<=pts).pop();const nx=rw.find(r=>r.cost>pts);return can?MSG('nextCan',{reward:can.name.toLowerCase()}):nx?MSG('nextMore',{more:nx.cost-pts,reward:nx.name.toLowerCase()}):''};
 const TPL={
- points:['Points balance',(c,x,st)=>`Hi ${first(c.name)}! You have ${x.pts} loyalty points at ${st.name}. ${nextReward(x.pts)} 💖`],
- reminder:['Appointment reminder',(c,x,st)=>{const a=all('appts').filter(a=>a.clientId===c.id&&a.status==='booked'&&a.date>=today()).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time))[0];return a?`Hi ${first(c.name)}, a friendly reminder of your ${a.service} appointment at ${st.name} on ${fmtS(a.date)} at ${a.time}${a.stylist?' with '+a.stylist:''}. Reply here if you need to reschedule. See you soon! ✨`:`Hi ${first(c.name)}, just checking in from ${st.name}! Would you like to book your next appointment? Reply with a day and time that suits you.`}],
- birthday:['Birthday wish',(c,x,st)=>`Happy birthday, ${first(c.name)}! 🎂 Wishing you a gorgeous year ahead from all of us at ${st.name}. We've added ${st.bday} bonus points to your account – come treat yourself this month! ✨`],
- renewal:['Membership renewal',(c,x,st)=>{const p=S.plans.get(c.planId);return p?`Hi ${first(c.name)}, your ${p.name} membership at ${st.name} ends on ${fmtD(c.planEnd)}. Renew before then to keep your ${p.disc}% discount and ${p.mult}× points on every visit. Reply YES and we'll set it up for you 💖`:`Hi ${first(c.name)}, did you know our members save on every visit at ${st.name}? Reply to hear about our membership plans.`}],
- winback:['We miss you',(c,x,st)=>`Hi ${first(c.name)}, we've missed you at ${st.name}! It's been a while since your last visit${x.last?' on '+fmtD(x.last):''}. ${c.stylist?c.stylist+' would':'We would'} love to see you again – and you have ${x.pts} points waiting. Reply to book a slot 💇‍♀️`],
- thanks:['Thank you + review',(c,x,st)=>{const v=x.visits[0];return `Thank you for visiting ${st.name} today, ${first(c.name)}! 💖 ${v&&v.pts?`You earned ${v.pts} points (balance: ${x.pts}). `:''}If you loved your ${v?(v.services||[])[0]?.toLowerCase()||'look':'look'}, a quick Google review would mean the world to us${st.review?': '+st.review:'.'}`}],
- referral:['Refer a friend',(c,x,st)=>`Hi ${first(c.name)}! Loving your look? Refer a friend to ${st.name} and you'll get ${st.ref} bonus points when they visit. Just ask them to mention your name at the front desk 🌸`],
- anniv:['Anniversary wish',(c,x,st)=>`Happy anniversary, ${first(c.name)}! 💐 Planning a celebration? Let ${st.name} get you ready – reply to book your hair and makeup.`]};
+ points:['Points balance',(c,x,st)=>MSG('points',{name:first(c.name),pts:x.pts,salon:st.name,next:nextReward(x.pts)})],
+ reminder:['Appointment reminder',(c,x,st)=>{const a=all('appts').filter(a=>a.clientId===c.id&&a.status==='booked'&&a.date>=today()).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time))[0];return a?MSG('reminder',{name:first(c.name),svc:a.service,salon:st.name,date:fmtS(a.date),time:a.time,with:a.stylist?MSG('withSty',{sty:a.stylist}):''}):MSG('reminderNone',{name:first(c.name),salon:st.name})}],
+ birthday:['Birthday wish',(c,x,st)=>MSG('birthday',{name:first(c.name),salon:st.name,bday:st.bday})],
+ renewal:['Membership renewal',(c,x,st)=>{const p=S.plans.get(c.planId);return p?MSG('renewal',{name:first(c.name),plan:p.name,salon:st.name,end:fmtD(c.planEnd),disc:p.disc,mult:p.mult}):MSG('renewalNone',{name:first(c.name),salon:st.name})}],
+ winback:['We miss you',(c,x,st)=>MSG(c.stylist?'winbackSty':'winback',{name:first(c.name),salon:st.name,last:x.last?MSG('lastOn',{date:fmtD(x.last)}):'',sty:c.stylist||'',pts:x.pts})],
+ thanks:['Thank you + review',(c,x,st)=>{const v=x.visits[0];return MSG('thanks',{salon:st.name,name:first(c.name),earned:v&&v.pts?MSG('earned',{pts:v.pts,bal:x.pts}):'',svc:v?(v.services||[])[0]?.toLowerCase()||MSG('look'):MSG('look'),review:st.review?': '+st.review:MSG('end')})}],
+ referral:['Refer a friend',(c,x,st)=>MSG('referral',{name:first(c.name),salon:st.name,ref:st.ref})],
+ anniv:['Anniversary wish',(c,x,st)=>MSG('anniv',{name:first(c.name),salon:st.name})]};
 $('#mTpl').innerHTML=Object.entries(TPL).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('');
 function genMsg(){const c=S.clients.get($('#mClient').value);const k=$('#mTpl').value;if(!c){$('#mText').value='';updWa();return}$('#mText').value=TPL[k][1](c,ix(c.id),ST());updWa()}
 function updWa(){const c=S.clients.get($('#mClient').value);let d=(c?.phone||'').replace(/\D/g,'');if(d.length===10)d='91'+d;const a=$('#mWa');
@@ -750,16 +762,16 @@ function rWho(){const k=$('#mTpl').value,t=today(),st=ST();let list=[];
  $('#mWho').innerHTML=list.length?list.map(c=>`<li><span>${esc(c.name)} <span class="note">${esc(c.phone)}</span>${c.consent===false?' <span class="bd">opted out</span>':''}</span><button class="btn sm ghost" data-act="pickMsg" data-id="${esc(c.id)}">Write</button></li>`).join(''):'<li class="empty">No one right now.</li>';}
 function rMessages(){fillSel($('#mClient'),'<option value="">Choose a client…</option>'+clientOpts());rWho();rBulk()}
 /* ---------- bulk messages ---------- */
-const BT={festive:['Festive & wedding season',"Hi {name}! ✨ Wedding and party season is here at {salon}. Book your hair, makeup and nail appointments early to get your favourite slot. Reply to this message to book!"],
- points:['Use your points',"Hi {name}! You have {points} loyalty points waiting at {salon} 🎁 Use them on your next visit. Reply to book a slot!"],
- member:['Membership promotion',"Hi {name}! Did you know {salon} members save on every single visit and earn points faster? Reply MEMBER and we'll share the plans 💖"],
- winback:['We miss you',"Hi {name}, we've missed you at {salon}! 💇‍♀️ Come back for some me-time – your {points} points are still waiting. Reply to book."],
- newsvc:['New service launch',"Hi {name}! We've just launched something new at {salon}: (add the service and details here). Reply to book your slot ✨"],
- thanks:['Thank you note',"Hi {name}, thank you for being a {tier} client at {salon}! 💖 We really appreciate you."],
+const BT={festive:['Festive & wedding season',MSG('bkFestive')],
+ points:['Use your points',MSG('bkPoints')],
+ member:['Membership promotion',MSG('bkMember')],
+ winback:['We miss you',MSG('bkWinback')],
+ newsvc:['New service launch',MSG('bkNewsvc')],
+ thanks:['Thank you note',MSG('bkThanks')],
  custom:['Blank message','']};
 $('#bkTpl').innerHTML=Object.entries(BT).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('');
 $('#bkMsg').value=BT.festive[1];
-const fillMsg=(t,c)=>{const x=ix(c.id);return t.replace(/\{name\}/g,first(c.name)).replace(/\{points\}/g,x.pts).replace(/\{tier\}/g,tierOf(c.id)).replace(/\{stylist\}/g,c.stylist||'our team').replace(/\{salon\}/g,ST().name)};
+const fillMsg=(t,c)=>{const x=ix(c.id);return t.replace(/\{name\}/g,first(c.name)).replace(/\{points\}/g,x.pts).replace(/\{tier\}/g,T(tierOf(c.id))).replace(/\{stylist\}/g,c.stylist||MSG('team')).replace(/\{salon\}/g,ST().name)};
 const waLink=(c,t)=>{let d=(c.phone||'').replace(/\D/g,'');if(d.length===10)d='91'+d;return d?`https://wa.me/${d}?text=${encodeURIComponent(t)}`:''};
 let bkSel=null,bkKey='';
 function bkFiltered(){const t=today(),m=pd(t).getMonth(),mem=$('#bkMem').value,tr=$('#bkTier').value,la=$('#bkLast').value,bd=$('#bkBd').value,sty=$('#bkSty').value,tag=$('#bkTag').value.toLowerCase().trim(),mn=+$('#bkMin').value||0,cons=$('#bkCons').checked;
@@ -778,7 +790,7 @@ function rBulk(){fillSel($('#bkSty'),'<option value="">Any stylist</option>'+ST(
  const list=bkFiltered();const key=['#bkMem','#bkTier','#bkLast','#bkBd','#bkSty','#bkTag','#bkMin'].map(s=>$(s).value).join('|')+$('#bkCons').checked;
  if(bkSel===null||key!==bkKey){bkSel=new Set(list.map(c=>c.id));bkKey=key}
  const n=list.filter(c=>bkSel.has(c.id)).length;$('#bkCount').textContent=`${n} of ${list.length} selected`;
- $('#bkList').innerHTML=list.length?list.map(c=>`<li><label class="bkrow"><input type="checkbox" data-bk="${esc(c.id)}" ${bkSel.has(c.id)?'checked':''}> <span class="who">${av(c.name)}<span><b style="color:var(--ink)">${esc(c.name)}</b><small>${esc(c.phone)} · ${tierOf(c.id)} · ${ix(c.id).pts} pts</small></span></span></label></li>`).join(''):'<li class="empty">No clients match these filters.</li>';
+ $('#bkList').innerHTML=list.length?list.map(c=>`<li><label class="bkrow"><input type="checkbox" data-bk="${esc(c.id)}" ${bkSel.has(c.id)?'checked':''}> <span class="who">${av(c.name)}<span><b style="color:var(--ink)">${esc(c.name)}</b><small>${esc(c.phone)} · ${T(tierOf(c.id))} · ${ix(c.id).pts} ${T('pts')}</small></span></span></label></li>`).join(''):'<li class="empty">No clients match these filters.</li>';
  bkPrev();
  const hs=all('campaigns').sort((a,b)=>(b.at||'').localeCompare(a.at||''));
  $('#bkHist').innerHTML=hs.length?hs.slice(0,10).map(k=>`<li><span class="sm"><b>${esc(k.name)}</b> · ${fmtD(k.date)}<br><span class="mute">${(k.sent||[]).length} of ${(k.ids||[]).length} sent</span></span><span class="row">${(k.sent||[]).length<(k.ids||[]).length?`<button class="btn sm" data-act="bkResume" data-id="${esc(k.id)}">Continue</button>`:'<span class="bd">Done</span>'}<button class="btn sm ghost" data-act="bkDel" data-id="${esc(k.id)}">Remove</button></span></li>`).join(''):'<li class="empty">No bulk sends yet.</li>';}
@@ -815,8 +827,8 @@ $('#setForm').addEventListener('submit',e=>{e.preventDefault();const f=e.target;
  put('settings',{id:'main',name:f.name.value.trim()||'My Salon',city:f.city.value.trim(),insta:f.insta.value.trim(),phone:f.phone.value.trim(),address:f.address.value.trim(),gst:f.gst.value.trim(),review:/^https:\/\//.test(f.review.value.trim())?f.review.value.trim():'',stylists:f.stylists.value.split(',').map(s=>s.trim()).filter(Boolean),rate:+f.rate.value||100,bday:+f.bday.value||0,ref:+f.ref.value||0,winback:+f.winback.value||60,services});
  setDirty=false;toast('Setup saved');});
 
-function starter(){if(!all('plans').length){[['Glow',1499,6,10,1.25,50,['Priority weekend booking']],['Luxe',2999,12,15,1.5,100,['One free blow-dry every month','Priority booking']],['Elite',5999,12,20,2,200,['Free hair spa every quarter','Birthday month facial','Priority booking']]].forEach(([name,price,months,disc,mult,bonus,perks])=>put('plans',{name,price,months,disc,mult,bonus,perks}))}
- if(!all('rewards').length){[['Free blow-dry',50,'Any length'],['₹500 off any service',100,'One bill, not combinable'],['Free hair spa',150,''],['Free cleanup facial',250,''],['Free global colour',400,'Up to shoulder length']].forEach(([name,cost,desc])=>put('rewards',{name,cost,desc}))}
+function starter(){if(!all('plans').length){[['Glow',1499,6,10,1.25,50,['Priority weekend booking']],['Luxe',2999,12,15,1.5,100,['One free blow-dry every month','Priority booking']],['Elite',5999,12,20,2,200,['Free hair spa every quarter','Birthday month facial','Priority booking']]].forEach(([name,price,months,disc,mult,bonus,perks])=>put('plans',{name,price,months,disc,mult,bonus,perks:perks.map(x=>T(x))}))}
+ if(!all('rewards').length){[['Free blow-dry',50,'Any length'],['₹500 off any service',100,'One bill, not combinable'],['Free hair spa',150,''],['Free cleanup facial',250,''],['Free global colour',400,'Up to shoulder length']].forEach(([name,cost,desc])=>put('rewards',{name:T(name),cost,desc:desc&&T(desc)}))}
  toast('Starter plans and rewards added – edit them any time');}
 function demo(){if(all('clients').some(c=>c.demo)){toast('Demo clients are already loaded');return}starter();const t=today(),st=ST();
  const people=[['Ananya Sharma','98200 11223','1994-'+t.slice(5,7)+'-'+pad(Math.min(28,+t.slice(8,10)+5)),'Priya','Gold'],['Rohan Mehta','98111 22334','1990-03-14','Rahul',''],['Kavya Iyer','99870 33445','1998-07-22','Anjali','Luxe'],['Meera Kapoor','98330 44556','1987-11-02','Priya','Elite'],['Sana Khan','97690 55667','1996-05-30','Anjali',''],['Ishita Patel','98920 66778','2000-01-09','Priya','Glow'],['Arjun Nair','99200 77889','1992-09-18','Rahul',''],['Diya Reddy','98450 88990','1995-12-25','Anjali','']];
@@ -879,8 +891,8 @@ function rSales(){const t=today();
  ['Loyalty points',issued.toLocaleString('en-IN'),`issued · ${redeemed.toLocaleString('en-IN')} redeemed`,'#2f6b5e']].map(([l,v,s,c])=>`<div class="card kpi" style="--c:${c}"><span class="lab">${l}</span><b>${v}</b><span>${s}</span></div>`).join('');
  // chart
  const monthly=len>62;const buckets=[];
- if(monthly){let d=pd(a.slice(0,8)+'01');while(ymd(d)<=b){const k=ymd(d).slice(0,7);buckets.push([k,d.toLocaleDateString('en-IN',{month:'short',year:'2-digit'})]);d.setMonth(d.getMonth()+1)}}
- else for(let i=0;i<len;i++){const k=addDays(a,i);buckets.push([k,len<=7?pd(k).toLocaleDateString('en-IN',{weekday:'short'}):String(+k.slice(8))])}
+ if(monthly){let d=pd(a.slice(0,8)+'01');while(ymd(d)<=b){const k=ymd(d).slice(0,7);buckets.push([k,d.toLocaleDateString(LOC,{month:'short',year:'2-digit'})]);d.setMonth(d.getMonth()+1)}}
+ else for(let i=0;i<len;i++){const k=addDays(a,i);buckets.push([k,len<=7?pd(k).toLocaleDateString(LOC,{weekday:'short'}):String(+k.slice(8))])}
  const sums=Object.fromEntries(buckets.map(x=>[x[0],0]));vs.forEach(v=>{const k=monthly?v.date.slice(0,7):v.date;if(k in sums)sums[k]+=+v.total||0});
  const mx=Math.max(1,...Object.values(sums));const every=Math.ceil(buckets.length/16);
  const best=buckets.reduce((m,x)=>sums[x[0]]>(m?sums[m[0]]:-1)?x:m,null);
@@ -966,7 +978,7 @@ let billBlob=null;
 async function billModal(id){const v=S.visits.get(id);if(!v)return;const c=S.clients.get(v.clientId)||{};const st=ST();
  modal({title:'Bill · '+(c.name||''),body:'<p class="empty">Making the bill…</p>'});const tok=dOpts;
  const cv=await drawBill(v);if(dOpts!==tok)return;const url=cv.toDataURL('image/png');billBlob=null;cv.toBlob(b=>billBlob=b,'image/png');
- const x=ix(v.clientId);const msg=`Hi ${first(c.name)}, thank you for visiting ${st.name}! 💖 Here is your bill for ${fmtD(v.date)}: ${inr(v.total)}${v.pts?`. You earned ${v.pts} points (balance: ${x.pts})`:''}. See you again soon!`;
+ const x=ix(v.clientId);const msg=MSG('bill',{name:first(c.name),salon:st.name,date:fmtD(v.date),total:inr(v.total),earned:v.pts?MSG('billEarned',{pts:v.pts,bal:x.pts}):''});
  let d=(c.phone||'').replace(/\D/g,'');if(d.length===10)d='91'+d;
  $('#dlgB').innerHTML=`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px;align-items:start">
  <img src="${url}" alt="Bill image for ${esc(c.name)}" style="width:100%;max-width:360px;justify-self:center;border-radius:14px;border:1px solid var(--line);box-shadow:var(--sh)">
@@ -986,7 +998,7 @@ document.addEventListener('click',e=>{if(e.target.closest('.spanel a,.spanel [da
  if(el.tagName==='A')e.preventDefault();
  const F={
  newClient:()=>clientForm(),editClient:()=>clientForm(id),profile:()=>openProfile(id),
- delClient:()=>confirmBox('Delete client?',`Delete <b>${esc(cname(id))}</b> and all their visits, points and appointments? This can't be undone.`,()=>{['visits','ledger','appts'].forEach(c=>all(c).filter(x=>x.clientId===id).forEach(x=>del(c,x.id)));del('clients',id);toast('Client deleted')}),
+ delClient:()=>confirmBox('Delete client?',T("Delete <b>{0}</b> and all their visits, points and appointments? This can't be undone.",[esc(cname(id))]),()=>{['visits','ledger','appts'].forEach(c=>all(c).filter(x=>x.clientId===id).forEach(x=>del(c,x.id)));del('clients',id);toast('Client deleted')}),
  newVisit:()=>visitForm({clientId:id}),newAppt:()=>apptForm({clientId:id}),editAppt:()=>apptForm({},id),
  done:()=>{const ap=S.appts.get(id);visitForm({clientId:ap.clientId,service:ap.service,stylist:ap.stylist,apptId:id})},
  apptStatus:()=>{const ap=S.appts.get(id);put('appts',{...ap,status:el.dataset.s});toast('Marked '+el.dataset.s)},
@@ -1004,7 +1016,7 @@ document.addEventListener('click',e=>{if(e.target.closest('.spanel a,.spanel [da
  closeSheet,
  logout:()=>logout(),
  chPin:()=>modal({title:'Change PIN',submit:'Save PIN',body:'<div class="fg2"><label>Current PIN<input name="o" type="password" inputmode="numeric" maxlength="4" required></label><label>New 4-digit PIN<input name="n" type="password" inputmode="numeric" pattern="\\d{4}" maxlength="4" required></label></div>',async onSubmit(fd){if((await sha(ACC.id+':'+fd.get('o')))!==ACC.pin){toast('Current PIN is wrong');return false}if(!/^\d{4}$/.test(fd.get('n'))){toast('PIN must be 4 digits');return false}ACC.pin=await sha(ACC.id+':'+fd.get('n'));updAcc(ACC);toast('PIN changed')}}),
- rmSalon:()=>confirmBox('Remove this salon from this device?',`All of <b>${esc(ACC.name)}</b>'s clients, visits and settings on this device will be deleted. Copy a backup first if you need it.`,()=>{try{localStorage.removeItem(LK)}catch(e){}saveAccounts(accounts().filter(a=>a.id!==ACC.id));setTimeout(logout,0)}),
+ rmSalon:()=>confirmBox('Remove this salon from this device?',T("All of <b>{0}</b>'s clients, visits and settings on this device will be deleted. Copy a backup first if you need it.",[esc(ACC.name)]),()=>{try{localStorage.removeItem(LK)}catch(e){}saveAccounts(accounts().filter(a=>a.id!==ACC.id));setTimeout(logout,0)}),
  bill:()=>billModal(id),
  bkResume:()=>bkRun(id),bkDel:()=>del('campaigns',id),
  more:()=>openSheet(`<h3>More</h3><div class="tiles">${MORE.map(k=>tile(k,TABS.find(t=>t[0]===k)[1])).join('')}${tile('clients','Log out','logout')}</div>`),
@@ -1035,7 +1047,7 @@ const BI=k=>`<svg viewBox="0 0 24 24">${IC[k]}</svg>`;
 const mark=()=>`<div class="lbrand"><div class="logo">${esc((BRAND.name||'S')[0])}</div><b>${esc(BRAND.name)}</b></div>`;
 const askBtn=(cls='gold')=>BRAND.whatsapp?`<a class="btn ${cls}" style="text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/${waNum(BRAND.whatsapp)}?text=${encodeURIComponent('Hi, I would like a free trial of '+BRAND.name+' for my salon.')}">Ask for a free trial</a>`:'';
 const GV={
-home:()=>`<section class="land"><div class="lin"><header class="lnav">${mark()}<button class="btn ghost lgh" data-g="login">Log in</button></header>
+home:()=>`<section class="land"><div class="lin"><header class="lnav">${mark()}<span class="row">${I18.picker()}<button class="btn ghost lgh" data-g="login">Log in</button></span></header>
 <div class="lhero"><div><h1>Your salon's clients, memberships and bills in one app.</h1><p>${esc(BRAND.tagline)}</p>
 <div class="row">${ALLOW_SELF_TRIAL?'<button class="btn gold" data-g="trial">Start free trial</button>':askBtn()}<button class="btn ghost lgh" data-g="code">I have a trial link</button></div>
 <p class="lsm">Works on any phone or computer. Nothing to install. ${TRIAL_DAYS}-day free trial.</p></div>
@@ -1056,7 +1068,7 @@ pin:acc=>auth(`<div style="text-align:center">${av(acc.name,1)}<h2 style="margin
 code:()=>auth(`<h2>Your trial link</h2><p class="mute sm">Paste the link or code we sent you on WhatsApp.</p>
 <form data-f="code"><label>Trial link or code<textarea name="c" rows="3" required autofocus></textarea></label><p class="sm down" id="gErr"></p><button class="btn" style="width:100%">Continue</button></form>
 ${!ALLOW_SELF_TRIAL&&BRAND.whatsapp?`<p class="sm mute" style="margin-top:16px">No link yet? ${askBtn('ghost sm')}</p>`:''}<button class="lnk" data-g="home">Back</button>`),
-trial:info=>auth(`<h2>${info?'Welcome, '+esc(first(info.o||info.n)):'Start your free trial'}</h2><p class="mute sm">${info?`Your trial of ${esc(BRAND.name)} runs until <b>${fmtD(info.e)}</b>. Check your details and set a PIN.`:`Try everything free for ${TRIAL_DAYS} days.`}</p>
+trial:info=>auth(`<h2>${info?'Welcome, '+esc(first(info.o||info.n)):'Start your free trial'}</h2><p class="mute sm">${info?T('Your trial of {0} runs until <b>{1}</b>. Check your details and set a PIN.',[esc(BRAND.name),fmtD(info.e)]):`Try everything free for ${TRIAL_DAYS} days.`}</p>
 <form data-f="trial"><div class="fg2" style="grid-template-columns:1fr"><label>Salon name<input name="n" required value="${esc(info?.n)}"></label><label>Owner name<input name="o" required value="${esc(info?.o)}"></label>
 <label>Phone<input name="p" required inputmode="tel" value="${esc(info?.p)}"></label><label>City<input name="c" value="${esc(info?.c)}"></label>
 <label>Create a 4-digit PIN<input name="pin" type="password" inputmode="numeric" pattern="\\d{4}" maxlength="4" required></label><label>Type the PIN again<input name="pin2" type="password" inputmode="numeric" pattern="\\d{4}" maxlength="4" required></label></div>
@@ -1076,7 +1088,7 @@ panel:()=>{let iss=[];try{iss=JSON.parse(localStorage.getItem(ISS_KEY)||'[]')}ca
 <div class="card"><h3>PIN reset code</h3><form data-f="mkReset"><div class="fg2" style="grid-template-columns:1fr;margin-top:10px"><label>Salon phone<input name="p" required inputmode="tel"></label></div><p class="note">Works for 3 days.</p><button class="btn" style="width:100%">Create code</button></form></div></div>
 <div class="card" id="admOut" hidden style="margin-bottom:18px"></div>
 <div class="card"><h3>Issued on this device</h3><table class="stack" style="margin-top:8px"><thead><tr><th>Date</th><th>Type</th><th>Salon</th><th>Phone</th><th>Valid till</th></tr></thead><tbody id="issBody">${iss.length?iss.slice().reverse().map(x=>`<tr><td>${fmtD(x.at)}</td><td>${esc(x.type)}</td><td>${esc(x.n||'')}</td><td>${esc(x.p)}</td><td>${fmtD(x.e)}</td></tr>`).join(''):'<tr><td colspan="5" class="empty">Nothing yet.</td></tr>'}</tbody></table></div></div></div>`}};
-const auth=inner=>`<div class="auth"><div style="width:min(440px,100%)"><div style="margin-bottom:18px;color:#fff">${mark()}</div><div class="authc">${inner}</div></div></div>`;
+const auth=inner=>`<div class="auth"><div style="width:min(440px,100%)"><div class="row sp" style="margin-bottom:18px;color:#fff">${mark()}${I18.picker()}</div><div class="authc">${inner}</div></div></div>`;
 function gate(v,arg){gView=v;gArg=arg;pinBuf='';document.body.classList.add('locked');if(dlg.open)dlg.close();closeSheet();G.hidden=false;G.innerHTML=GV[v](arg);scrollTo(0,0);const f=G.querySelector('[autofocus]');if(f)f.focus()}
 const gErr=m=>{const e=$('#gErr');if(e)e.textContent=m};
 const drawDots=()=>{const d=$('#dots');if(d)[...d.children].forEach((i,k)=>i.classList.toggle('f',k<pinBuf.length))};

@@ -38,6 +38,10 @@ The same page makes:
 
 Codes are tied to the salon's phone number, so a code made for one salon doesn't work for another.
 
+## Languages
+
+The app works in English, Tamil (தமிழ்) and Hindi (हिन्दी). The language picker is at the top of the welcome page, the login screens and the app. Each device remembers its choice. Screens, buttons and the WhatsApp message templates switch language. Things you type in (service names, client names, plans) stay as written. All text lives in `i18n.js`, one row per phrase: `[English, Tamil, Hindi]`.
+
 ## Important limits
 
 - **Data stays on the salon's device.** GitHub Pages has no server or database, so each salon's clients and bills are saved in the browser they use. They won't appear on another phone, and you can't see them. Clearing browser data deletes them. Salons should use **Setup → Copy backup** regularly; **Restore from backup** brings data back on another device.
