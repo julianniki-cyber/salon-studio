@@ -42,6 +42,18 @@ Codes are tied to the salon's phone number, so a code made for one salon doesn't
 
 The app works in English, Tamil (தமிழ்) and Hindi (हिन्दी). The language picker is at the top of the welcome page, the login screens and the app. Each device remembers its choice. Screens, buttons and the WhatsApp message templates switch language. Things you type in (service names, client names, plans) stay as written. All text lives in `i18n.js`, one row per phrase: `[English, Tamil, Hindi]`.
 
+## Trial usage tracking (optional)
+
+See which trial salons are actually using the app on the admin page (`?admin`): last active, days used, clients added, bills, bookings, members and sales. Salons send counts and totals only, never their clients' names or phone numbers, and the trial screen tells them so.
+
+1. Create a new Google Sheet. Open **Extensions → Apps Script**, delete what's there, and paste in all of `usage-sheet.gs`.
+2. On the `ADMIN_KEY` line, replace the text with a long private key of your own. Click **Save**.
+3. Click **Deploy → New deployment**, choose type **Web app**, set *Execute as* **Me** and *Who has access* **Anyone**, then **Deploy**. Allow the permissions Google asks for, and copy the **Web app URL** (it ends in `/exec`).
+4. In `index.html`, paste that URL into `USAGE_URL="..."` and publish.
+5. Open `?admin`, enter the team PIN, then the admin key from step 2.
+
+The sheet's **Salons** tab also shows every salon's numbers directly. A salon appears after it opens the app with an internet connection.
+
 ## Important limits
 
 - **Data stays on the salon's device.** GitHub Pages has no server or database, so each salon's clients and bills are saved in the browser they use. They won't appear on another phone, and you can't see them. Clearing browser data deletes them. Salons should use **Setup → Copy backup** regularly; **Restore from backup** brings data back on another device.

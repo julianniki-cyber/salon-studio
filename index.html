@@ -404,6 +404,7 @@ const TRIAL_DAYS=14;          // length of a self-started trial
 const ALLOW_SELF_TRIAL=false; // true = salons can start a trial without your link
 const ADMIN_PIN="2580";       // team PIN for ?admin (change it!)
 const CODE_SECRET="change-this-to-a-long-random-phrase"; // signs trial links (change it!)
+const USAGE_URL="";           // Google Sheet web app URL for trial usage (see README). Empty = off
 /* ======================================================== */
 const I18=window.I18N||{lang:"en",loc:"en-IN",t:(s,v)=>v?s.replace(/\{(\w+)\}/g,(m,k)=>v[k]??m):s,m:k=>k,picker:()=>""};
 const LOC=I18.loc,T=I18.t,MSG=I18.m;
@@ -433,8 +434,23 @@ function loadLocal(){try{const o=JSON.parse(localStorage.getItem(LK)||'{}');COLS
 function saveLocal(){if(mode!=='local'||!LK)return;try{const o={};COLS.forEach(c=>o[c]=all(c));localStorage.setItem(LK,JSON.stringify(o))}catch(e){}}
 function useLocal(){mode='local';loadLocal();render()}
 async function put(c,o){o.id=o.id||uid();o=JSON.parse(JSON.stringify(o));S[c].set(o.id,o);render();
- if(mode==='db'){const {id,...rest}=o;try{await db.doc(c+'/'+id).set(rest)}catch(e){toast('Could not save: '+(e.message||e))}}else saveLocal();return o}
-async function del(c,id){S[c].delete(id);render();if(mode==='db'){try{await db.doc(c+'/'+id).delete()}catch(e){toast('Could not delete')}}else saveLocal()}
+ if(mode==='db'){const {id,...rest}=o;try{await db.doc(c+'/'+id).set(rest)}catch(e){toast('Could not save: '+(e.message||e))}}else saveLocal();changed();return o}
+async function del(c,id){S[c].delete(id);render();if(mode==='db'){try{await db.doc(c+'/'+id).delete()}catch(e){toast('Could not delete')}}else saveLocal();changed()}
+/* ---------- trial usage report (counts only, no client names or phones) ---------- */
+let repAt=0,repTimer=null;
+function changed(){if(!ACC)return;try{localStorage.setItem('salon:changed:'+ACC.id,new Date().toISOString())}catch(e){}report('change')}
+function report(ev,force){if(!USAGE_URL||!ACC||ACC.id==='demo')return;const now=Date.now();
+ if(!force&&now-repAt<5*60e3){if(!repTimer)repTimer=setTimeout(()=>{repTimer=null;report('change',true)},5*60e3-(now-repAt));return}
+ clearTimeout(repTimer);repTimer=null;repAt=now;
+ try{const t=today(),vs=all('visits'),svc=vs.filter(v=>v.kind!=='membership'),sum=a=>a.reduce((x,v)=>x+(+v.total||0),0),ua=navigator.userAgent;
+  const d={ev,id:ACC.id,salon:ACC.name,owner:ACC.owner||'',phone:ACC.phone||'',city:ST().city||ACC.city||'',created:ACC.created||'',ends:ACC.ends||'',
+   clients:S.clients.size,visits:svc.length,visits7:svc.filter(v=>v.date>=addDays(t,-6)).length,rev30:sum(vs.filter(v=>v.date>=addDays(t,-29))),revTotal:sum(vs),
+   appts:S.appts.size,apptsUpcoming:all('appts').filter(a=>a.status==='booked'&&a.date>=t).length,plans:S.plans.size,members:all('clients').filter(planOf).length,
+   membershipsSold:vs.length-svc.length,rewards:S.rewards.size,redemptions:all('ledger').filter(l=>l.type==='redeem').length,bulkSends:S.campaigns.size,
+   demoClients:all('clients').filter(c=>c.demo).length,lastChange:localStorage.getItem('salon:changed:'+ACC.id)||'',lang:I18.lang,
+   device:/iPhone|iPad/.test(ua)?'iPhone':/Android/.test(ua)?'Android':'Computer'};
+  fetch(USAGE_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify(d),keepalive:true}).catch(()=>{})}catch(e){}}
+addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&repTimer)report('change',true)});
 async function initStore(){
  const t=setTimeout(()=>{if(mode==='loading')useLocal()},10000);
  try{db=window.claude&&window.claude.use?await window.claude.use('db'):null}catch(e){db=null}
@@ -857,7 +873,7 @@ function bkRun(kid){const k0=S.campaigns.get(kid);if(!k0)return;let i=Math.max(0
 /* ---------- setup ---------- */
 let setDirty=false;$('#setForm').addEventListener('input',()=>setDirty=true);
 function fillSetup(force){if(setDirty&&!force)return;const st=ST(),f=$('#setForm');['name','city','insta','review','phone','address','gst','rate','bday','ref','winback'].forEach(k=>f[k].value=st[k]??'');f.stylists.value=st.stylists.join(', ');f.services.value=st.services.map(s=>`${s.name} | ${s.price}`).join('\n');setDirty=false}
-function rSetup(){fillSetup(false);const dl=daysLeft(ACC);$('#accInfo').innerHTML=`<b>${esc(ACC.name)}</b> · ${esc(ACC.owner||'')} · ${esc(ACC.phone||'')}<br>${dl!==null?`Trial ends ${fmtD(ACC.ends)} (${Math.max(0,dl)} days left)`:'Full access'}`;$('#bkNote').textContent=mode==='db'?'Your data is stored with this page on your Claude account. A copy is still handy before big changes.':'Your data lives in this browser only. Copy a backup and keep it somewhere safe.'}
+function rSetup(){fillSetup(false);const dl=daysLeft(ACC);$('#accInfo').innerHTML=`<b>${esc(ACC.name)}</b> · ${esc(ACC.owner||'')} · ${esc(ACC.phone||'')}<br>${dl!==null?`Trial ends ${fmtD(ACC.ends)} (${Math.max(0,dl)} days left)`:'Full access'}${USAGE_URL&&ACC.id!=='demo'?'<br><span class="note">Usage numbers (counts and totals only, never client names or phone numbers) are shared with our team.</span>':''}`;$('#bkNote').textContent=mode==='db'?'Your data is stored with this page on your Claude account. A copy is still handy before big changes.':'Your data lives in this browser only. Copy a backup and keep it somewhere safe.'}
 $('#setForm').addEventListener('submit',e=>{e.preventDefault();const f=e.target;
  const services=f.services.value.split('\n').map(l=>l.split('|')).filter(p=>p[0].trim()).map(([n,p])=>({name:n.trim(),price:+String(p||'').replace(/[^\d.]/g,'')||0}));
  put('settings',{id:'main',name:f.name.value.trim()||'My Salon',city:f.city.value.trim(),insta:f.insta.value.trim(),phone:f.phone.value.trim(),address:f.address.value.trim(),gst:f.gst.value.trim(),review:/^https:\/\//.test(f.review.value.trim())?f.review.value.trim():'',stylists:f.stylists.value.split(',').map(s=>s.trim()).filter(Boolean),rate:+f.rate.value||100,bday:+f.bday.value||0,ref:+f.ref.value||0,winback:+f.winback.value||60,services});
@@ -1108,7 +1124,7 @@ trial:info=>auth(`<h2>${info?'Welcome, '+esc(first(info.o||info.n)):'Start your 
 <form data-f="trial"><div class="fg2" style="grid-template-columns:1fr"><label>Salon name<input name="n" required value="${esc(info?.n)}"></label><label>Owner name<input name="o" required value="${esc(info?.o)}"></label>
 <label>Phone<input name="p" required inputmode="tel" value="${esc(info?.p)}"></label><label>City<input name="c" value="${esc(info?.c)}"></label>
 <label>Create a 4-digit PIN<input name="pin" type="password" inputmode="numeric" pattern="\\d{4}" maxlength="4" required></label><label>Type the PIN again<input name="pin2" type="password" inputmode="numeric" pattern="\\d{4}" maxlength="4" required></label></div>
-<p class="sm down" id="gErr"></p><button class="btn gold" style="width:100%">Open my salon</button></form><p class="note">Your salon's data is saved on this device. Use Setup → Copy backup to keep a copy.</p><button class="lnk" data-g="home">Back</button>`),
+<p class="sm down" id="gErr"></p><button class="btn gold" style="width:100%">Open my salon</button></form><p class="note">Your salon's data is saved on this device. Use Setup → Copy backup to keep a copy.</p>${USAGE_URL?'<p class="note">During the trial, usage numbers (counts and totals only, never client names or phone numbers) are shared with our team so we can help you.</p>':''}<button class="lnk" data-g="home">Back</button>`),
 expired:acc=>auth(`<h2>Your trial has ended</h2><p class="mute sm">${esc(acc.name)}'s trial ended on ${fmtD(acc.ends)}. Your data is safe on this device. Contact us to continue, then enter the code we send you.</p>
 ${askBtn().replace('Ask for a free trial','Continue on WhatsApp')}
 <form data-f="extend" style="margin-top:14px"><label>Extension code<input name="c" required></label><p class="sm down" id="gErr"></p><button class="btn" style="width:100%">Unlock</button></form>
@@ -1118,14 +1134,46 @@ forgot:acc=>auth(`<h2>Reset your PIN</h2><p class="mute sm">Ask us for a PIN res
 admin:()=>auth(`<h2>Team login</h2><p class="mute sm">For the ${esc(BRAND.name)} team to create trial links.</p><form data-f="admin"><label>Team PIN<input name="pin" type="password" inputmode="numeric" required autofocus></label><p class="sm down" id="gErr"></p><button class="btn" style="width:100%">Continue</button></form><button class="lnk" data-g="home">Back</button>`),
 panel:()=>{let iss=[];try{iss=JSON.parse(localStorage.getItem(ISS_KEY)||'[]')}catch(e){}
  return `<div class="adm"><div class="lin"><header class="lnav">${mark()}<button class="btn ghost lgh" data-g="home">Close</button></header>
+<div class="card" style="margin-bottom:18px"><div class="row sp"><h3>Trial usage</h3><span class="row"><span class="note" id="usNote"></span><button class="btn sm ghost" id="usRefresh">Refresh</button></span></div><div id="usBody" style="margin-top:12px"></div></div>
 <div class="g3" style="margin-bottom:18px">
 <div class="card"><h3>New trial link</h3><form data-f="mkTrial"><div class="fg2" style="grid-template-columns:1fr;margin-top:10px"><label>Salon name<input name="n" required></label><label>Owner name<input name="o"></label><label>Owner phone (WhatsApp)<input name="p" required inputmode="tel"></label><label>City<input name="c"></label><label>Trial days<input name="d" type="number" min="1" value="${TRIAL_DAYS}"></label></div><button class="btn gold" style="width:100%">Create link</button></form></div>
 <div class="card"><h3>Extend a trial</h3><form data-f="mkExt"><div class="fg2" style="grid-template-columns:1fr;margin-top:10px"><label>Salon phone<input name="p" required inputmode="tel"></label><label>New end date<input name="e" type="date" required value="${addDays(today(),30)}"></label></div><button class="btn" style="width:100%">Create code</button></form></div>
 <div class="card"><h3>PIN reset code</h3><form data-f="mkReset"><div class="fg2" style="grid-template-columns:1fr;margin-top:10px"><label>Salon phone<input name="p" required inputmode="tel"></label></div><p class="note">Works for 3 days.</p><button class="btn" style="width:100%">Create code</button></form></div></div>
 <div class="card" id="admOut" hidden style="margin-bottom:18px"></div>
 <div class="card"><h3>Issued on this device</h3><table class="stack" style="margin-top:8px"><thead><tr><th>Date</th><th>Type</th><th>Salon</th><th>Phone</th><th>Valid till</th></tr></thead><tbody id="issBody">${iss.length?iss.slice().reverse().map(x=>`<tr><td>${fmtD(x.at)}</td><td>${esc(x.type)}</td><td>${esc(x.n||'')}</td><td>${esc(x.p)}</td><td>${fmtD(x.e)}</td></tr>`).join(''):'<tr><td colspan="5" class="empty">Nothing yet.</td></tr>'}</tbody></table></div></div></div>`}};
+/* ---------- admin: trial usage dashboard ---------- */
+const US_KEY='salon:admin:usagekey';
+const ago=iso=>{if(!iso)return'—';const m=Math.round((Date.now()-new Date(iso))/6e4);return m<2?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' days ago'};
+function usStatus(r){const t=today();if(r.ends&&r.ends<t)return['Trial ended','#86656e'];if(!r.lastSeen)return['Not opened yet','#86656e'];
+ const d=(Date.now()-new Date(r.lastSeen))/864e5;if(d<1&&ymd(new Date(r.lastSeen))===t)return['Active today','#237a4b'];if(d<=3)return['Active recently','#2f6b5e'];if(d<=7)return['Quiet','#b0741c'];return['Inactive','#b3263e']}
+async function loadUsage(){const body=$('#usBody'),note=$('#usNote');if(!body)return;
+ if(!USAGE_URL){body.innerHTML='<p class="sm mute">Usage tracking is off. Set up the Google Sheet (README → Trial usage tracking) and put its web app URL in <code>USAGE_URL</code> in index.html.</p>';$('#usRefresh').hidden=true;return}
+ let key='';try{key=localStorage.getItem(US_KEY)||''}catch(e){}
+ const askKey=msg=>{body.innerHTML=`<form id="usKeyF" class="row"><label style="flex:1 1 240px">Usage admin key<input name="k" type="password" required></label><button class="btn">Show usage</button></form>${msg?`<p class="sm down">${esc(msg)}</p>`:''}`;
+  $('#usKeyF').onsubmit=e=>{e.preventDefault();e.stopPropagation();try{localStorage.setItem(US_KEY,new FormData(e.target).get('k').trim())}catch(x){}loadUsage()}};
+ if(!key)return askKey('');
+ note.textContent='Loading…';let rows;
+ try{const r=await (await fetch(USAGE_URL+'?key='+encodeURIComponent(key))).json();if(!r.ok){try{localStorage.removeItem(US_KEY)}catch(e){}note.textContent='';return askKey('That key is not right.')}rows=r.rows}
+ catch(e){note.textContent='';body.innerHTML='<p class="sm down">Could not load usage. Check the internet connection and the USAGE_URL.</p>';return}
+ note.textContent='Updated '+new Date().toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'});
+ let iss=[];try{iss=JSON.parse(localStorage.getItem(ISS_KEY)||'[]')}catch(e){}
+ const seen=new Set(rows.map(r=>ten(r.phone)));const notOpened=[];const np=new Set();
+ iss.filter(x=>x.type==='Trial').forEach(x=>{const k=ten(x.p);if(!seen.has(k)&&!np.has(k)){np.add(k);notOpened.push({salon:x.n,phone:x.p,ends:x.e,issued:x.at})}});
+ const all2=[...rows.map(r=>({...r,st:usStatus(r)})),...notOpened.map(r=>({...r,st:['Not opened yet','#86656e']}))];
+ const order=['Active today','Active recently','Quiet','Inactive','Not opened yet','Trial ended'];
+ all2.sort((a,b)=>order.indexOf(a.st[0])-order.indexOf(b.st[0])||String(b.lastSeen||'').localeCompare(String(a.lastSeen||'')));
+ const n=k=>all2.filter(r=>r.st[0]===k).length,t=today();
+ const real=r=>Math.max(0,(+r.clients||0)-(+r.demoClients||0));
+ const kp=[['Trials',all2.length,'issued or opened','#8a1f4a'],['Active (3 days)',n('Active today')+n('Active recently'),n('Active today')+' today','#237a4b'],['Need a nudge',n('Quiet')+n('Inactive')+n('Not opened yet'),n('Not opened yet')+' never opened','#b3263e'],
+  ['Ending in 3 days',rows.filter(r=>r.ends&&r.ends>=t&&r.ends<=addDays(t,3)).length,'follow up to convert','#d4a24c'],['Clients added',rows.reduce((s,r)=>s+real(r),0),'across all trials (demo excluded)','#5d3a6e'],['Bills logged',rows.reduce((s,r)=>s+(+r.visits||0),0),inr(rows.reduce((s,r)=>s+(+r.revTotal||0),0))+' billed','#2f6b5e']];
+ const nudge=r=>{const msg=r.lastSeen?`Hi ${first(r.owner||r.salon)}! How is the ${BRAND.name} trial going at ${r.salon}? Reply here if you need any help adding clients or billing – happy to show you in 5 minutes.`:`Hi ${first(r.owner||r.salon)}! Your free ${BRAND.name} trial for ${r.salon} is ready. Just open the link we sent and set your PIN. Want me to resend it or help you get started?`;return `https://wa.me/${waNum(r.phone)}?text=${encodeURIComponent(msg)}`};
+ body.innerHTML=`<div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr))">${kp.map(([l,b,s2,c])=>`<div class="card kpi" style="--c:${c}"><span class="lab">${l}</span><b>${b}</b><span>${s2}</span></div>`).join('')}</div>
+ ${all2.length?`<table class="stack"><thead><tr><th>Salon</th><th>Status</th><th>Last active</th><th>Days used</th><th>Clients</th><th>Bills (7 days)</th><th>Bookings</th><th>Members</th><th>Sales (30 days)</th><th>Trial ends</th><th></th></tr></thead><tbody>${all2.map(r=>`<tr><td><b>${esc(r.salon||'')}</b><div class="note">${esc([r.owner,r.phone,r.city,r.device].filter(Boolean).join(' · '))}</div></td><td><span class="bd" style="background:${r.st[1]};color:#fff">${r.st[0]}</span></td><td>${r.lastSeen?ago(r.lastSeen):'—'}${r.lastChange?`<div class="note">last edit ${ago(r.lastChange)}</div>`:''}</td><td>${r.daysActive||0}</td><td>${r.lastSeen?real(r)+(r.demoClients?` <span class="note">+${r.demoClients} demo</span>`:''):'—'}</td><td>${r.lastSeen?(r.visits7||0)+` <span class="note">(${r.visits||0} total)</span>`:'—'}</td><td>${r.lastSeen?(r.apptsUpcoming||0)+' upcoming':'—'}</td><td>${r.lastSeen?(r.members||0)+` <span class="note">${r.plans||0} plans</span>`:'—'}</td><td>${r.lastSeen?inr(r.rev30):'—'}</td><td>${r.ends?fmtD(String(r.ends).slice(0,10)):'—'}</td><td>${r.phone?`<a class="btn sm ghost" style="text-decoration:none" target="_blank" rel="noopener" href="${nudge(r)}">Nudge</a>`:''}</td></tr>`).join('')}</tbody></table>`:'<p class="empty">No trials yet. Create a trial link below.</p>'}
+ <p class="note" style="margin-top:10px">Each salon's app reports when it opens and at most every 5 minutes while in use. Salons with no internet show up next time they open the app. Counts only, never client names or phone numbers. "Not opened yet" uses trial links made on this device. <button type="button" class="lnk" id="usForget">Forget key on this device</button></p>`;
+ $('#usForget').onclick=()=>{try{localStorage.removeItem(US_KEY)}catch(e){}loadUsage()}}
+G.addEventListener('click',e=>{if(e.target.id==='usRefresh')loadUsage()});
 const auth=inner=>`<div class="auth"><div style="width:min(440px,100%)"><div class="row sp" style="margin-bottom:18px;color:#fff">${mark()}${I18.picker()}</div><div class="authc">${inner}</div></div></div>`;
-function gate(v,arg){gView=v;gArg=arg;pinBuf='';document.body.classList.add('locked');if(dlg.open)dlg.close();closeSheet();G.hidden=false;G.innerHTML=GV[v](arg);scrollTo(0,0);const f=G.querySelector('[autofocus]');if(f)f.focus()}
+function gate(v,arg){gView=v;gArg=arg;pinBuf='';if(v==='panel')setTimeout(loadUsage,0);document.body.classList.add('locked');if(dlg.open)dlg.close();closeSheet();G.hidden=false;G.innerHTML=GV[v](arg);scrollTo(0,0);const f=G.querySelector('[autofocus]');if(f)f.focus()}
 const gErr=m=>{const e=$('#gErr');if(e)e.textContent=m};
 const drawDots=()=>{const d=$('#dots');if(d)[...d.children].forEach((i,k)=>i.classList.toggle('f',k<pinBuf.length))};
 async function pinKey(k){if(Date.now()<pinLock)return;if(k==='del')pinBuf=pinBuf.slice(0,-1);else if(pinBuf.length<4)pinBuf+=k;drawDots();
@@ -1170,7 +1218,7 @@ function enterApp(acc,fresh){if(acc.ends&&acc.ends<today())return gate('expired'
  LK='salon:data:'+acc.id;COLS.forEach(c=>S[c]=new Map());mode='local';loadLocal();bkSel=null;setDirty=false;
  if(!S.settings.get('main'))put('settings',{id:'main',name:acc.name,city:acc.city||'',phone:acc.phone||''});
  gView='';G.hidden=true;G.innerHTML='';document.body.classList.remove('locked');
- if(fresh||!location.hash)location.hash=fresh?'setup':'dash';route();
+ if(fresh||!location.hash)location.hash=fresh?'setup':'dash';route();setTimeout(()=>report('open',true),1500);
  const dl=daysLeft(acc);if(dl!==null&&dl<=3)toast(dl<=0?'Your trial ends today':`Your trial ends in ${dl} day${dl>1?'s':''}`)}
 function logout(){try{sessionStorage.removeItem(SES_KEY);localStorage.removeItem(SES_KEY)}catch(e){}ACC=null;COLS.forEach(c=>S[c]=new Map());gate('login')}
 function openDemo(){let a=accounts();let acc=a.find(x=>x.id==='demo');
