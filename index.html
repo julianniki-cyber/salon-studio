@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#4a0f27"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes">
+<title>Salon Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Manrope:wght@400;500;600;700&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff8f5,#1a0e13);--card:light-dark(#ffffff,#28161e);--ink:light-dark(#2b1219,#f7e9ec);--mute:light-dark(#7a5a63,#c4a3ad);--wine:#5a1630;--wine2:light-dark(#7a2244,#e58aa9);--blush:light-dark(#f6dcd5,#3d2029);--gold:#c8963e;--line:light-dark(#ecd6d0,#40262f);--ok:light-dark(#2e7d4f,#7fd3a0);--warn:light-dark(#b0541c,#ffb27a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "DM Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Playfair Display",Georgia,serif;line-height:1.1;margin:0}
+h2{font-size:26px;margin-bottom:12px}h3{font-size:19px}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);min-height:44px}
+textarea{min-height:90px}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:72px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+
+<style>
+:root{--bg:light-dark(#faf5f2,#150b10);--card:light-dark(#ffffff,#22121a);--ink:light-dark(#2a1119,#f6e8ec);--mute:light-dark(#86656e,#b998a3);--wine:#4a0f27;--wine2:light-dark(#8a1f4a,#f08fb2);--blush:light-dark(#f7e4de,#331a24);--rose:light-dark(#f3c6d3,#5b2a3c);--gold:#d4a24c;--line:light-dark(#efe1dc,#36202a);--sh:0 1px 2px #4a0f2710,0 8px 24px -12px #4a0f2730}
+body{font-family:"Manrope",system-ui,sans-serif}
+.app{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100vh}
+aside{background:var(--wine);color:#fff;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:22px 14px;overflow:auto}
+.brand{display:flex;gap:12px;align-items:center;padding:0 8px 22px}
+.logo{width:44px;height:44px;border-radius:14px;background:var(--gold);color:var(--wine);display:grid;place-items:center;font:700 22px "Playfair Display",serif;flex:none}
+.brand b{display:block;font:700 19px/1.15 "Playfair Display",serif}.brand span{font-size:13px;color:#e9b9c8}
+#tabs{display:flex;flex-direction:column;gap:2px}
+#tabs a{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:12px;color:#f3d6df;text-decoration:none;font-weight:500;font-size:15px}
+#tabs a svg{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#tabs a:hover{background:#ffffff14;color:#fff}#tabs a.on{background:#fff;color:var(--wine)}
+#tabs a.on svg{stroke:var(--wine2)}
+.sidefoot{margin-top:auto;padding:16px 8px 0;font-size:12px;color:#d9a6b8;line-height:1.5}
+.topbar{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:center;padding:26px 32px 6px;max-width:1300px}
+.topbar h1{font-size:clamp(30px,4vw,42px)}.topbar p{margin:4px 0 0;color:var(--mute);font-size:15px}
+.qa{display:flex;flex-wrap:wrap;gap:8px}
+main{max-width:1300px;padding:18px 32px 70px}
+@media(max-width:900px){.app{display:block}aside{position:sticky;top:0;z-index:6;height:auto;padding:10px 12px 8px;flex-direction:column}.brand{padding:2px 4px 8px}.brand .logo{width:36px;height:36px;font-size:18px}#tabs{flex-direction:row;overflow-x:auto;scrollbar-width:none}#tabs a{flex:none;padding:9px 13px}#tabs a svg{width:17px;height:17px}.sidefoot{display:none}.topbar{padding:18px 16px 4px}main{padding:14px 16px 60px}}
+.btn{border:0;border-radius:12px;padding:10px 18px;min-height:44px;cursor:pointer;background:var(--wine2);color:#fff;font-weight:600;transition:transform .1s,box-shadow .2s}
+:root .btn{background:light-dark(var(--wine),#f08fb2);color:light-dark(#fff,#2a1119)}
+.btn:hover{box-shadow:0 6px 16px -6px #4a0f2780}.btn:active{transform:translateY(1px)}
+.btn.gold{background:var(--gold);color:#2a1119}.btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.btn.ghost:hover{border-color:var(--wine2)}
+.btn.sm{padding:6px 13px;min-height:36px;font-size:14px;border-radius:10px}.btn.danger{background:#b3263e;color:#fff}
+.btn:disabled{opacity:.6;cursor:wait}
+section[data-tab]{display:none}section.show{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:var(--sh)}
+.card h3{margin-bottom:4px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.sp{justify-content:space-between}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:18px}
+.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px}
+.hero{background:var(--wine);color:#fff;border-radius:22px;padding:28px;margin-bottom:18px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:22px;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-60px;top:-60px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,#d4a24c55,transparent 70%)}
+.hero h2{font-size:clamp(28px,4vw,40px);margin:0 0 8px;color:#fff}.hero p{margin:0;color:#f0c9d6}
+.hstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:20px}
+.hstats div{background:#ffffff14;border-radius:14px;padding:12px 14px}.hstats b{display:block;font:700 26px "Playfair Display",serif;color:#fff}.hstats span{font-size:13px;color:#f0c9d6}
+.next{background:#fff;color:var(--ink);border-radius:16px;padding:18px;align-self:start;position:relative;z-index:1}
+:root[data-theme=dark] .next{background:#2c1520}
+.next small{color:var(--mute);font-size:13px}.next h3{margin:6px 0 2px;font-size:22px}
+@media(max-width:760px){.hero{grid-template-columns:1fr;padding:22px}}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:16px;margin-bottom:18px}
+.kpi{position:relative;overflow:hidden}
+.kpi b{display:block;font:700 34px/1.1 "Playfair Display",serif;color:var(--ink);margin-top:6px}.kpi span{color:var(--mute);font-size:14px}
+.kpi .lab{font-size:13px;font-weight:600;color:var(--wine2)}
+.kpi::before{content:"";position:absolute;inset:0 0 auto;height:4px;background:var(--c,var(--wine2))}
+.mute{color:var(--mute)}.sm{font-size:14px}.up{color:light-dark(#237a4b,#7fd3a0)}.down{color:light-dark(#b4501a,#ffb27a)}
+table{width:100%;border-collapse:separate;border-spacing:0}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:13px;color:var(--mute);font-weight:600;background:var(--blush)}th:first-child{border-radius:10px 0 0 10px}th:last-child{border-radius:0 10px 10px 0}
+tbody tr:last-child td{border-bottom:0}
+tr.click{cursor:pointer}tr.click:hover td{background:light-dark(#fdf3f0,#2a1720)}
+.tcard{padding:8px}
+.who{display:flex;align-items:center;gap:10px}.who small{display:block;color:var(--mute);font-size:13px}
+.av{width:38px;height:38px;border-radius:50%;display:inline-grid;place-items:center;font-weight:700;font-size:14px;flex:none;color:#fff}
+.a0{background:#8a1f4a}.a1{background:#c0607d}.a2{background:#b07a2a}.a3{background:#5d3a6e}.a4{background:#2f6b5e}.a5{background:#a2452e}
+.av.lg{width:58px;height:58px;font-size:20px}
+.bd{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;background:var(--blush);white-space:nowrap}
+.t-Platinum{background:linear-gradient(135deg,#2e2e3a,#55556a);color:#fff}.t-Gold{background:linear-gradient(135deg,#d4a24c,#f0cf7f);color:#2a1119}.t-Silver{background:linear-gradient(135deg,#c2c7cf,#e8ebef);color:#222}.t-Bronze{background:linear-gradient(135deg,#c98a5b,#ebc3a0);color:#3b2110}
+.mem{background:var(--wine);color:#fff}
+.list{list-style:none;margin:8px 0 0;padding:0}.list li{padding:12px 0;border-bottom:1px solid var(--line);display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.list li:last-child{border:0}
+.bar{display:grid;grid-template-columns:4.5em 1fr auto;gap:10px;align-items:center;margin:8px 0;font-size:14px}
+.bar i{display:block;height:12px;border-radius:6px;background:linear-gradient(90deg,var(--wine2),#d4628d)}
+.empty{padding:28px;text-align:center;color:var(--mute)}
+.note{font-size:13px;color:var(--mute)}
+.filters{display:grid;grid-template-columns:2fr repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px}
+@media(max-width:700px){.filters{grid-template-columns:1fr 1fr}.filters label:first-child{grid-column:1/-1}}
+.alert{display:flex;gap:10px;align-items:center}.dot{width:10px;height:10px;border-radius:50%;flex:none}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,10px);background:var(--wine);color:#fff;padding:12px 20px;border-radius:14px;opacity:0;transition:.25s;pointer-events:none;z-index:50;box-shadow:var(--sh)}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+dialog{border:0;border-radius:22px;padding:0;width:min(640px,calc(100% - 20px));background:var(--card);color:var(--ink);max-height:92vh;box-shadow:0 30px 80px -20px #000a}
+dialog.wide{width:min(920px,calc(100% - 20px))}
+dialog::backdrop{background:#2a111999;backdrop-filter:blur(3px)}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:18px 22px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--card);z-index:1}
+.db{padding:18px 22px}.df{padding:14px 22px 20px;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;border-top:1px solid var(--line)}
+label{display:block;font-size:13px;font-weight:600;color:var(--mute)}label>input,label>select,label>textarea{margin-top:6px;color:var(--ink);font-weight:400}
+input,select,textarea{border-radius:12px;background:light-dark(#fffdfc,#1b0e14);transition:border-color .2s}
+input:focus,select:focus,textarea:focus{border-color:var(--wine2);outline:none;box-shadow:0 0 0 3px light-dark(#8a1f4a22,#f08fb233)}
+.fg2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px;margin-bottom:14px}
+fieldset{border:1px solid var(--line);border-radius:14px;margin:0 0 14px;padding:10px 14px}
+.svcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:4px 12px}
+.chk{display:flex;gap:10px;align-items:center;color:var(--ink);font-size:15px;font-weight:500;min-height:42px;padding:0 10px;border-radius:10px}
+.chk:has(input:checked){background:var(--blush)}
+.chk input{width:18px;min-height:18px;margin:0;accent-color:var(--wine2)}.chk span{margin-left:auto;color:var(--mute);font-size:13px}
+.calc{background:var(--blush);padding:14px 16px;border-radius:14px;margin:0;font-size:15px}
+.idea{display:flex;flex-direction:column;gap:10px;border-top:4px solid var(--gold)}.idea ol{margin:0;padding-left:20px;font-size:14px;color:var(--mute)}
+.tags{color:var(--wine2);font-size:13px;font-weight:500}
+.plan{border-top:5px solid var(--wine2)}.plan:nth-child(2){border-top-color:var(--gold)}.plan:nth-child(3){border-top-color:#2e2e3a}
+.plan h3{font-size:24px}.plan .price{font:700 32px "Playfair Display",serif;margin:6px 0}.plan ul{padding-left:18px;margin:10px 0 16px}.plan li{margin:4px 0}
+.ticket{background:linear-gradient(135deg,var(--card),var(--blush));border:1px dashed var(--gold)}
+.ticket .pts{font:700 30px "Playfair Display",serif;color:var(--wine2)}
+.stat{display:flex;gap:28px;flex-wrap:wrap}.stat div b{display:block;font:700 24px "Playfair Display",serif}
+.phead{display:flex;gap:16px;align-items:center;margin-bottom:14px}
+.mini{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr));gap:10px;margin-bottom:16px}
+.mini div{background:var(--blush);border-radius:14px;padding:12px}.mini b{display:block;font:700 22px "Playfair Display",serif}
+.cols{display:flex;align-items:flex-end;gap:3px;height:220px;margin-top:14px;padding-bottom:22px;position:relative}
+.cols div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%;position:relative;min-width:3px}
+.cols i{display:block;background:linear-gradient(180deg,#d4628d,var(--wine2));border-radius:5px 5px 2px 2px;min-height:2px}
+.cols div:hover i{background:var(--gold)}
+.cols em{position:absolute;bottom:-20px;left:50%;transform:translateX(-50%);font-size:11px;font-style:normal;color:var(--mute);white-space:nowrap}
+.tl{display:grid;grid-template-columns:auto 1fr auto;gap:4px 14px;font-size:14px;color:#f6dde5}.tl b{color:#fff}
+#bnav,#fab,.mlogo{display:none}
+#sheet[hidden]{display:none}
+#sheet{position:fixed;inset:0;z-index:20}
+.sbg{position:absolute;inset:0;background:#2a111999;backdrop-filter:blur(2px)}
+.spanel{position:absolute;left:0;right:0;bottom:0;background:var(--card);border-radius:24px 24px 0 0;padding:10px 16px calc(22px + env(safe-area-inset-bottom));animation:up .25s ease;max-width:640px;margin:auto}
+.spanel h3{margin:0 0 14px}
+.grab{width:42px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 14px}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tiles a,.tiles button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 6px;border-radius:18px;background:var(--blush);color:var(--ink);text-decoration:none;font:600 13px "Manrope",sans-serif;border:0;cursor:pointer;text-align:center}
+.tiles a:active,.tiles button:active{transform:scale(.96)}
+.tiles svg{width:26px;height:26px;stroke:var(--wine2);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@keyframes up{from{transform:translateY(60px);opacity:.3}to{transform:none;opacity:1}}
+@media(max-width:900px){
+aside{display:none!important}
+body{padding-bottom:calc(86px + env(safe-area-inset-bottom));-webkit-tap-highlight-color:transparent}
+.topbar{position:sticky;top:0;z-index:7;background:var(--wine);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 12px;flex-wrap:nowrap;box-shadow:0 6px 18px -10px #000a;max-width:none}
+.topbar>div:first-child{display:flex;align-items:center;gap:12px}
+.mlogo{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:var(--gold);color:var(--wine);font:700 18px "Playfair Display",serif;flex:none}
+.topbar h1{font-size:22px;color:#fff}.topbar p{color:#f0c9d6;font-size:12px;margin:2px 0 0}
+main{padding:14px 14px 24px}
+.sh{display:none}
+#bnav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:8;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -8px 24px -14px #4a0f2766}
+#bnav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:600;color:var(--mute);text-decoration:none;min-height:54px}
+#bnav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;padding:4px 16px;box-sizing:content-box;border-radius:999px;transition:background .2s}
+#bnav a.on{color:var(--wine2)}#bnav a.on svg{background:var(--blush)}
+#fab{display:grid;place-items:center;position:fixed;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:20px;border:0;background:var(--gold);color:#2a1119;font:400 34px/1 "Manrope",sans-serif;z-index:8;box-shadow:0 12px 26px -8px #4a0f27aa;cursor:pointer}
+#fab:active{transform:scale(.94)}
+.card{border-radius:18px;padding:16px}
+.kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px}.kpi b{font-size:24px}.kpi span{font-size:12px}.kpi .lab{font-size:12px}
+.hero{border-radius:20px;padding:18px;margin-bottom:14px}.hero h2{font-size:26px}.hstats{gap:8px}.hstats div{padding:10px}.hstats b{font-size:19px}.hstats span{font-size:11px}
+.next{padding:14px}
+.g2,.g3{gap:12px}
+.btn:active{transform:scale(.97)}
+dialog,dialog.wide{width:100%;max-width:100%;margin:auto 0 0;border-radius:24px 24px 0 0;max-height:94vh;animation:up .28s ease}
+.dh{padding:14px 18px}.dh::before{content:"";position:absolute;top:6px;left:50%;width:42px;height:5px;margin-left:-21px;border-radius:3px;background:var(--line)}
+.db{padding:14px 18px}
+.df{position:sticky;bottom:0;background:var(--card);padding:12px 18px calc(14px + env(safe-area-inset-bottom))}.df .btn{flex:1}
+.clist tr{display:flex!important;flex-wrap:wrap;gap:6px 8px;align-items:center;padding:12px 6px!important;border-bottom:1px solid var(--line)}
+.clist tbody tr:last-child{border:0}
+.clist td{padding:0!important;border:0!important;background:none!important}
+.clist td::before{content:none!important}
+.clist td:first-child{flex-basis:100%}
+.clist td:nth-child(2),.clist td:nth-child(6){display:none!important}
+.clist td:nth-child(5){font-size:13px;font-weight:700;color:var(--wine2)}.clist td:nth-child(5)::after{content:" pts"}
+.clist td:nth-child(7){margin-left:auto;font-size:12px;color:var(--mute)}
+.tcard{padding:4px 10px}
+.row.sp:has(> .sh){display:none}
+.clist td:nth-child(4):has(.mute){display:none!important}
+}
+body.locked .app,body.locked #bnav,body.locked #fab{display:none!important}
+body.locked{padding-bottom:0!important}
+#gate[hidden]{display:none}
+.lin{max-width:1200px;margin:auto;padding:0 20px}
+.land{background:var(--wine);color:#fff;overflow:hidden}
+.lnav{display:flex;justify-content:space-between;align-items:center;padding:18px 0;gap:12px}
+.lbrand{display:flex;gap:10px;align-items:center;font:700 21px "Playfair Display",serif}.lbrand .logo{width:40px;height:40px;font-size:20px;border-radius:12px}
+.btn.lgh{background:transparent;color:#fff;border-color:#ffffff55}
+.lhero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:40px;align-items:center;padding:28px 0 64px}
+.lhero h1{font-size:clamp(36px,5.6vw,60px);line-height:1.04;color:#fff;margin-bottom:18px}
+.lhero p{color:#f0c9d6;font-size:18px;margin:0 0 26px;max-width:34em}.lsm{font-size:14px!important;margin-top:16px!important;color:#e7b4c4!important}
+.phone{width:min(290px,78vw);margin:auto;background:#160610;border-radius:42px;padding:10px;box-shadow:0 40px 90px -30px #000d,0 0 0 2px #ffffff22}
+.scr{background:#faf5f2;border-radius:32px;overflow:hidden;color:#2a1119;font-size:13px}
+.ph1{background:var(--wine);color:#fff;padding:22px 16px 16px}.ph1 small{color:#f0c9d6}.ph1>b{display:block;font:700 22px "Playfair Display",serif;margin-bottom:10px}
+.ps{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.ps span{background:#ffffff18;border-radius:10px;padding:8px;font-size:11px;color:#f0c9d6}.ps b{display:block;color:#fff;font-size:15px}
+.pl{padding:8px 12px}.pl div{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #efe1dc}.pl .av{width:32px;height:32px;font-size:12px}
+.pl b{display:block;font-size:13px}.pl small{color:#86656e;font-size:11px}.pl i{margin-left:auto;font-style:normal;background:var(--wine);color:#fff;border-radius:8px;padding:4px 8px;font-size:11px}
+.pb{display:flex;justify-content:space-around;padding:10px 0 14px;border-top:1px solid #efe1dc;background:#fff}.pb svg{width:20px;height:20px;stroke:#86656e;fill:none;stroke-width:1.9}.pb .on svg{stroke:#8a1f4a}
+.feat{padding:64px 20px}.feat h2{font-size:clamp(28px,4vw,42px);margin-bottom:24px}
+.fgrid,.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px}
+.fgrid svg{width:30px;height:30px;stroke:var(--wine2);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;margin-bottom:10px}
+.fgrid h3,.steps h3{margin:4px 0 6px}
+b.n{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:var(--gold);color:var(--wine);font:700 19px "Playfair Display",serif;margin-bottom:10px}
+.lfoot{background:var(--wine);color:#f0c9d6;padding:26px 0;font-size:14px}
+.lnk{background:none;border:0;color:inherit;text-decoration:underline;cursor:pointer;font:inherit;font-size:14px;padding:8px 0;min-height:36px}
+.auth{min-height:100vh;display:grid;place-items:center;padding:calc(24px + env(safe-area-inset-top)) 16px 24px;background:var(--wine)}
+.authc{background:var(--card);color:var(--ink);border-radius:24px;padding:26px;box-shadow:0 30px 80px -30px #000c}.authc h2{margin-bottom:6px}.authc form{margin-top:16px}
+.accs{display:grid;gap:8px;margin-top:14px}.accs button{display:flex;align-items:center;gap:12px;width:100%;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);cursor:pointer;text-align:left;font:inherit}
+.accs button:hover{border-color:var(--wine2)}.accs small{display:block;color:var(--mute);font-size:13px}
+.dots{display:flex;gap:16px;justify-content:center;margin:20px 0 6px}.dots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--wine2);transition:background .15s}.dots i.f{background:var(--wine2)}
+.shake{animation:shake .35s}@keyframes shake{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+.pad{display:grid;grid-template-columns:repeat(3,72px);gap:14px;justify-content:center}
+.pad button{width:72px;height:72px;border-radius:50%;border:1px solid var(--line);background:var(--blush);font:600 24px "Manrope",sans-serif;color:var(--ink);cursor:pointer}.pad button:active{transform:scale(.94)}
+.adm{min-height:100vh;background:var(--bg)}.adm .lnav{color:var(--ink)}.adm .btn.lgh{color:var(--ink);border-color:var(--line)}
+.out{background:var(--blush);border-radius:12px;padding:12px;word-break:break-all;font-size:14px}
+@media(max-width:820px){.lhero{grid-template-columns:1fr;padding-bottom:48px}}
+.sh{margin:0 0 14px}
+.bkrow{display:flex;gap:12px;align-items:center;flex:1;cursor:pointer;color:var(--ink);font-weight:500}.bkrow input{width:20px;min-height:20px;margin:0;accent-color:var(--wine2);flex:none}.bkrow small{font-weight:400}
+@media(max-width:600px){.qa{display:none}td.empty{padding:20px!important}td.empty::before{content:none!important}}
+</style>
+<div id="gate" hidden></div>
+<div class="app">
+<aside><div class="brand"><div class="logo" id="logo">S</div><div><b id="salonName">My Salon</b><span id="subcity">Client manager</span></div></div>
+<nav id="tabs"></nav>
+<div class="sidefoot" id="sideFoot"></div></aside>
+<div>
+<div class="topbar"><div><div class="mlogo" id="mlogo">S</div><div><h1 id="pageT">Dashboard</h1><p id="subline"></p></div></div>
+<div class="qa"><button class="btn gold" data-act="newClient">+ New client</button><button class="btn ghost" data-act="newVisit">Log visit</button><button class="btn ghost" data-act="newAppt">Book</button></div></div>
+<main>
+
+<section data-tab="dash">
+<div class="hero" id="hero"></div>
+<div class="kpis" id="kpis"></div>
+<div class="g2">
+<div class="card"><div class="row sp"><h3>Upcoming appointments</h3><button class="btn sm ghost" data-act="newAppt">Book</button></div><ul class="list" id="dUp"></ul></div>
+<div class="card"><h3>Needs attention</h3><p class="note" style="margin:0">Birthdays, renewals and clients to win back</p><ul class="list" id="dAlert"></ul></div>
+<div class="card"><h3>Revenue, last 6 months</h3><div id="dRev" style="margin-top:10px"></div></div>
+<div class="card"><h3>Top services this month</h3><div id="dTop" style="margin-top:10px"></div></div>
+</div>
+<p class="note" id="storeNote" style="margin-top:16px"></p>
+</section>
+
+<section data-tab="sales">
+<p class="mute sh">Today's takings at a glance, plus full reports for any period.</p>
+<div class="hero" style="grid-template-columns:1fr"><div style="position:relative;z-index:1"><div class="row sp"><h2 style="margin:0">Today's sales</h2><span id="tDate" style="color:#f0c9d6"></span></div><div class="hstats" id="tStats" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr))"></div><div id="tList" style="margin-top:16px"></div></div></div>
+<div class="card" style="margin-bottom:16px"><h3 style="margin-bottom:12px">Sales report</h3><div class="fg2" style="margin:0">
+<label>Period<select id="sP"><option value="today">Today</option><option value="yday">Yesterday</option><option value="week">This week</option><option value="month" selected>This month</option><option value="lmonth">Last month</option><option value="q">Last 90 days</option><option value="year">This year</option><option value="all">All time</option><option value="custom">Custom dates</option></select></label>
+<label>From<input type="date" id="sFrom"></label><label>To<input type="date" id="sTo"></label>
+<label>Stylist<select id="sSty"></select></label></div></div>
+<div class="kpis" id="sK" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))"></div>
+<div class="card" style="margin-bottom:18px"><div class="row sp"><h3 id="sChartT">Daily sales</h3><span class="note" id="sChartN"></span></div><div id="sChart"></div></div>
+<div class="g3" style="margin-bottom:18px">
+<div class="card"><h3>By payment method</h3><div id="sPay"></div></div>
+<div class="card"><h3>By stylist</h3><div id="sByS"></div></div>
+<div class="card"><h3>Services vs memberships</h3><div id="sMix"></div></div></div>
+<div class="g2" style="margin-bottom:18px">
+<div class="card"><h3>Top services by revenue</h3><div id="sSvc"></div></div>
+<div class="card"><h3>Top clients</h3><ul class="list" id="sCli"></ul></div></div>
+<div class="card tcard"><div class="row sp" style="padding:8px 10px 12px"><h3 id="sBillsT">Bills in this period</h3><span class="row"><button class="btn sm" data-act="csvDl" id="csvDl" hidden>Download CSV</button><button class="btn sm ghost" data-act="csvCopy">Copy CSV</button></span></div>
+<table class="stack"><thead><tr><th>Date</th><th>Client</th><th>Items</th><th>Stylist</th><th>Payment</th><th>Discount</th><th>Amount</th><th></th></tr></thead><tbody id="sBody"></tbody></table></div>
+</section>
+
+<section data-tab="clients">
+<div class="row sp" style="margin-bottom:12px"><p class="mute sh">Everyone who visits, with tier, membership and points at a glance.</p><button class="btn" data-act="newClient">+ Add client</button></div>
+<div class="filters"><label>Search<input id="cQ" placeholder="Name, phone, tag…"></label>
+<label>Tier<select id="cTier"><option value="">All tiers</option><option>Platinum</option><option>Gold</option><option>Silver</option><option>Bronze</option></select></label>
+<label>Membership<select id="cMem"><option value="">Everyone</option><option value="y">Active members</option><option value="n">Not members</option></select></label>
+<label>Sort<select id="cSort"><option value="name">Name</option><option value="last">Last visit</option><option value="spend">Lifetime spend</option><option value="pts">Points</option></select></label></div>
+<div class="card tcard"><table class="stack clist"><thead><tr><th>Name</th><th>Phone</th><th>Tier</th><th>Membership</th><th>Points</th><th>Spend</th><th>Last visit</th></tr></thead><tbody id="cBody"></tbody></table></div>
+</section>
+
+<section data-tab="visits">
+<div class="row sp" style="margin-bottom:12px"><p class="mute sh">Every bill, membership sale and the points it earned.</p><button class="btn" data-act="newVisit">+ Log visit</button></div>
+<div class="row" style="margin-bottom:12px"><label style="width:220px">Month<input type="month" id="vMonth"></label></div>
+<div class="card" style="margin-bottom:14px"><div class="stat" id="vStat"></div></div>
+<div class="card tcard"><table class="stack"><thead><tr><th>Date</th><th>Client</th><th>Services</th><th>Stylist</th><th>Paid</th><th>Amount</th><th>Points</th><th></th></tr></thead><tbody id="vBody"></tbody></table></div>
+</section>
+
+<section data-tab="appts">
+<div class="row sp" style="margin-bottom:12px"><p class="mute sh">Bookings by day. Mark them done to bill the visit.</p><button class="btn" data-act="newAppt">+ Book appointment</button></div>
+<div class="row" style="margin-bottom:12px"><label style="width:220px">Show<select id="aView"><option value="up">Upcoming</option><option value="today">Today</option><option value="past">Past</option></select></label></div>
+<div id="aList"></div>
+</section>
+
+<section data-tab="members">
+<div class="row sp" style="margin-bottom:12px"><h2 style="margin:0">Plans</h2><button class="btn" data-act="newPlan">+ Add plan</button></div>
+<div class="g3" id="mPlans" style="margin-bottom:22px"></div>
+<h2>Members</h2>
+<div class="card tcard"><table class="stack"><thead><tr><th>Client</th><th>Plan</th><th>Started</th><th>Ends</th><th>Status</th><th></th></tr></thead><tbody id="mBody"></tbody></table></div>
+</section>
+
+<section data-tab="rewards">
+<div class="g2" style="margin-bottom:18px">
+<div class="card"><h3>How points work</h3><div id="rHow" class="sm" style="margin-top:8px"></div></div>
+<div class="card"><h3>Loyalty tiers (lifetime spend)</h3><div id="rTiers" style="margin-top:8px"></div></div>
+</div>
+<div class="row sp" style="margin-bottom:12px"><h2>Reward catalogue</h2><button class="btn" data-act="newReward">+ Add reward</button></div>
+<div class="g3" id="rCat" style="margin-bottom:22px"></div>
+<div class="g2">
+<div class="card"><h3>Top point holders</h3><ul class="list" id="rTop"></ul></div>
+<div class="card"><h3>Recent redemptions &amp; bonuses</h3><ul class="list" id="rRecent"></ul></div>
+</div>
+</section>
+
+<section data-tab="content">
+<p class="mute sh">Ideas, hooks, captions and hashtags written for your salon.</p>
+<div class="card" style="margin-bottom:16px">
+<form id="ideaForm">
+<div class="fg2">
+<label>Platform<select name="platform"><option>Instagram Reels</option><option>Instagram post / carousel</option><option>Instagram Stories</option><option>Facebook</option><option>YouTube Shorts</option><option>WhatsApp Status</option></select></label>
+<label>Goal<select name="goal"><option>Get more bookings</option><option>Sell memberships</option><option>Promote loyalty rewards</option><option>Show off our work</option><option>Hair &amp; skin care tips</option><option>Boost engagement</option><option>Introduce the team</option></select></label>
+<label>Service focus<select name="service" id="iSvc"></select></label>
+<label>Occasion<select name="occasion" id="iOcc"></select></label>
+<label>Tone<select name="tone"><option>Glam &amp; aspirational</option><option>Friendly &amp; warm</option><option>Luxury &amp; calm</option><option>Fun &amp; trendy</option></select></label>
+<label>Language<select name="lang"><option>English</option><option>Hinglish</option><option>Hindi</option></select></label>
+<label>Output<select name="mode"><option value="5">5 post ideas</option><option value="7">7-day content calendar</option></select></label>
+</div>
+<div class="row"><button class="btn" type="submit" id="iGo">Generate ideas</button><span class="note" id="iNote"></span></div>
+</form></div>
+<div class="g3" id="iOut"></div>
+<h2 style="margin-top:26px">Saved ideas</h2>
+<div class="g3" id="iSaved"></div>
+</section>
+
+<section data-tab="messages">
+<p class="mute sh">Ready-to-send WhatsApp messages, filled in for each client.</p>
+<div class="g2">
+<div class="card">
+<div class="fg2"><label>Message type<select id="mTpl"></select></label><label>Client<select id="mClient"></select></label></div>
+<label>Message (edit before sending)<textarea id="mText" rows="7"></textarea></label>
+<div class="row" style="margin-top:10px"><button class="btn" id="mCopy" type="button">Copy message</button><a class="btn gold" id="mWa" href="#" target="_blank" rel="noopener" style="text-decoration:none">Open in WhatsApp</a></div>
+<p class="note" id="mPhone"></p>
+</div>
+<div class="card"><h3 id="mWhoT">Who should get this</h3><ul class="list" id="mWho"></ul></div>
+</div>
+<h2 style="margin-top:30px">Bulk message</h2>
+<p class="mute" style="margin:0 0 14px">Pick a group of clients and write one message. Each person gets it with their own name and points, and you send them one after another.</p>
+<div class="g2">
+<div class="card"><h3>1. Choose clients</h3>
+<div class="fg2" style="margin-top:12px">
+<label>Membership<select id="bkMem"><option value="">Everyone</option><option value="y">Active members</option><option value="n">Not members</option><option value="exp">Expired or ending in 30 days</option></select></label>
+<label>Tier<select id="bkTier"><option value="">All tiers</option><option>Platinum</option><option>Gold</option><option>Silver</option><option>Bronze</option></select></label>
+<label>Last visit<select id="bkLast"><option value="">Any time</option><option value="r30">In the last 30 days</option><option value="n30">Not in 30+ days</option><option value="n60">Not in 60+ days</option><option value="n90">Not in 90+ days</option><option value="never">Never visited</option></select></label>
+<label>Birthday<select id="bkBd"><option value="">Any</option><option value="this">This month</option><option value="next">Next month</option></select></label>
+<label>Stylist<select id="bkSty"></select></label>
+<label>Tag contains<input id="bkTag" placeholder="e.g. bride"></label>
+<label>Minimum points<input type="number" id="bkMin" min="0" placeholder="0"></label></div>
+<label class="chk"><input type="checkbox" id="bkCons" checked> Only clients who agreed to WhatsApp offers</label>
+<div class="row sp" style="margin:8px 0 0"><b id="bkCount"></b><span class="row"><button type="button" class="btn sm ghost" id="bkAll">Select all</button><button type="button" class="btn sm ghost" id="bkNone">Clear</button></span></div>
+<ul class="list" id="bkList" style="max-height:360px;overflow:auto"></ul></div>
+<div class="card"><h3>2. Write and send</h3>
+<label style="margin-top:12px">Start from<select id="bkTpl"></select></label>
+<label style="margin-top:12px">Message<textarea id="bkMsg" rows="7"></textarea></label>
+<p class="note">These fill in for each client: {name} {points} {tier} {stylist} {salon}</p>
+<p class="sm" style="margin:10px 0 6px"><b>Preview</b> <span class="mute" id="bkPrevWho"></span></p><div class="calc" id="bkPrev" style="white-space:pre-line"></div>
+<div class="row" style="margin-top:14px"><button class="btn" id="bkStart" type="button">Start sending</button><button class="btn ghost" id="bkNums" type="button">Copy phone numbers</button><button class="btn ghost" id="bkCsv" type="button">Copy as CSV</button></div>
+<p class="note" style="margin-top:12px">Tip: for 1–2 messages a week, a WhatsApp Business broadcast list is quicker: copy the numbers, save them as contacts, and add them to a broadcast list (up to 256 people each). Only clients who have saved your number receive broadcasts. Send only to clients who agreed, and keep it occasional, so your number isn't reported as spam.</p></div></div>
+<div class="card" style="margin-top:18px"><h3>Past bulk sends</h3><ul class="list" id="bkHist"></ul></div>
+</section>
+
+<section data-tab="setup">
+<p class="mute sh">Your salon details, service menu and loyalty rules.</p>
+<form id="setForm">
+<div class="g2">
+<div class="card"><h3>Salon profile</h3><div style="margin-top:10px" class="fg2">
+<label>Salon name<input name="name"></label><label>City<input name="city" placeholder="e.g. Pune"></label>
+<label>Instagram handle<input name="insta" placeholder="@yoursalon"></label><label>Google review link<input name="review" placeholder="https://g.page/…"></label><label>Salon phone (shown on bills)<input name="phone" inputmode="tel"></label><label>Address (shown on bills)<input name="address"></label><label>GSTIN (optional)<input name="gst"></label></div>
+<label>Stylists (comma separated)<input name="stylists"></label></div>
+<div class="card"><h3>Loyalty rules</h3><div style="margin-top:10px" class="fg2">
+<label>₹ spent per 1 point<input type="number" name="rate" min="1"></label>
+<label>Birthday bonus (points)<input type="number" name="bday" min="0"></label>
+<label>Referral bonus (points)<input type="number" name="ref" min="0"></label>
+<label>"We miss you" after (days)<input type="number" name="winback" min="7"></label></div></div>
+</div>
+<div class="card" style="margin-top:16px"><h3>Service menu</h3><p class="note">One per line: <code>Service name | price</code></p><textarea name="services" rows="10"></textarea></div>
+<div class="row" style="margin-top:12px"><button class="btn" type="submit">Save setup</button><span class="note" id="setNote"></span></div>
+</form>
+<div class="g2" style="margin-top:22px">
+<div class="card"><h3>Quick start</h3><p class="sm mute">Add ready-made membership plans and rewards you can edit, or load demo clients to try everything out.</p><div class="row"><button class="btn" data-act="starter">Add starter plans &amp; rewards</button><button class="btn ghost" data-act="demo">Load demo clients</button><button class="btn ghost" data-act="clearDemo">Remove demo clients</button></div></div>
+<div class="card"><h3>Account</h3><div id="accInfo" class="sm" style="margin:8px 0 12px"></div><div class="row"><button class="btn ghost" data-act="chPin">Change PIN</button><button class="btn ghost" data-act="logout">Log out</button><button class="btn ghost" data-act="rmSalon">Remove from this device</button></div></div>
+<div class="card"><h3>Backup</h3><p class="sm mute" id="bkNote"></p><div class="row"><button class="btn ghost" data-act="export">Copy backup</button><button class="btn ghost" data-act="import">Restore from backup</button></div></div>
+</div>
+</section>
+</main>
+</div></div>
+<nav id="bnav"></nav>
+<button id="fab" data-act="fab" aria-label="Quick add">+</button>
+<div id="sheet" hidden><div class="sbg" data-act="closeSheet"></div><div class="spanel" role="dialog" aria-modal="true"><div class="grab"></div><div id="sheetB"></div></div></div>
+<dialog id="dlg"><form id="dlgForm"><div class="dh"><h3 id="dlgT"></h3><button type="button" class="btn sm ghost" id="dlgX">Close</button></div><div class="db" id="dlgB"></div><div class="df" id="dlgF"></div></form></dialog>
+<div id="toast"></div>
+
+<script>
+{
+/* ======== SETTINGS: edit these before publishing ======== */
+const BRAND={name:"Salon Studio",tagline:"Clients, memberships, loyalty points, WhatsApp bills and sales reports for your salon, in one simple app.",whatsapp:"",email:""};
+const TRIAL_DAYS=14;          // length of a self-started trial
+const ALLOW_SELF_TRIAL=false; // true = salons can start a trial without your link
+const ADMIN_PIN="2580";       // team PIN for ?admin (change it!)
+const CODE_SECRET="change-this-to-a-long-random-phrase"; // signs trial links (change it!)
+/* ======================================================== */
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>ymd(new Date());
+const pd=s=>new Date(s+'T00:00');
+const addDays=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ymd(d)};
+const addMonths=(s,n)=>{const d=pd(s);d.setMonth(d.getMonth()+n);return ymd(d)};
+const diff=(a,b)=>Math.round((pd(b)-pd(a))/864e5);
+const inr=n=>'₹'+Math.round(+n||0).toLocaleString('en-IN');
+const fmtD=s=>s?pd(s).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}):'—';
+const fmtS=s=>s?pd(s).toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'}):'—';
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const first=n=>String(n||'').trim().split(/\s+/)[0]||'there';
+let toastT;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2600)};
+async function copy(txt){try{await navigator.clipboard.writeText(txt);toast('Copied')}catch(e){toast('Copy blocked: select the text and copy it')}}
+
+/* ---------- storage ---------- */
+const COLS=['clients','visits','ledger','plans','rewards','appts','ideas','settings','campaigns'];
+const S={};COLS.forEach(c=>S[c]=new Map());
+const all=c=>[...S[c].values()];
+let db=null,mode='loading';let LK='';
+function loadLocal(){try{const o=JSON.parse(localStorage.getItem(LK)||'{}');COLS.forEach(c=>{S[c]=new Map((o[c]||[]).map(x=>[x.id,x]))})}catch(e){}}
+function saveLocal(){if(mode!=='local'||!LK)return;try{const o={};COLS.forEach(c=>o[c]=all(c));localStorage.setItem(LK,JSON.stringify(o))}catch(e){}}
+function useLocal(){mode='local';loadLocal();render()}
+async function put(c,o){o.id=o.id||uid();o=JSON.parse(JSON.stringify(o));S[c].set(o.id,o);render();
+ if(mode==='db'){const {id,...rest}=o;try{await db.doc(c+'/'+id).set(rest)}catch(e){toast('Could not save: '+(e.message||e))}}else saveLocal();return o}
+async function del(c,id){S[c].delete(id);render();if(mode==='db'){try{await db.doc(c+'/'+id).delete()}catch(e){toast('Could not delete')}}else saveLocal()}
+async function initStore(){
+ const t=setTimeout(()=>{if(mode==='loading')useLocal()},10000);
+ try{db=window.claude&&window.claude.use?await window.claude.use('db'):null}catch(e){db=null}
+ if(mode!=='loading')return;clearTimeout(t);
+ if(!db){useLocal();return}
+ mode='db';render();
+ COLS.forEach(c=>{try{db.collection(c).onSnapshot(snap=>{const m=new Map();snap.docs.forEach(d=>m.set(d.id,{...d.data(),id:d.id}));S[c]=m;render()},e=>toast('Sync problem: '+(e.message||e)))}catch(e){}});
+}
+
+/* ---------- settings & derived data ---------- */
+const DEF={name:'My Salon',city:'',insta:'',review:'',stylists:['Priya','Rahul','Anjali'],rate:100,bday:50,ref:25,winback:60,services:[
+['Haircut (women)',800],['Haircut (men)',400],['Blow-dry',600],['Hair spa',1500],['Global colour',3500],['Highlights',4500],['Keratin treatment',6000],['Facial',2000],['Cleanup',900],['Manicure',700],['Pedicure',900],['Threading',80],['Waxing (full arms)',500],['Party makeup',3500],['Bridal makeup',15000]].map(([name,price])=>({name,price}))};
+const ST=()=>({...DEF,...(S.settings.get('main')||{})});
+const TIERS=[['Platinum',50000],['Gold',25000],['Silver',10000],['Bronze',0]];
+let IX=new Map();
+function buildIdx(){IX=new Map();for(const c of S.clients.values())IX.set(c.id,{visits:[],spend:0,pts:0,last:''});
+ for(const v of S.visits.values()){const x=IX.get(v.clientId);if(!x)continue;x.visits.push(v);x.spend+=+v.total||0;if((v.date||'')>x.last)x.last=v.date}
+ for(const l of S.ledger.values()){const x=IX.get(l.clientId);if(x)x.pts+=+l.pts||0}
+ for(const x of IX.values())x.visits.sort((a,b)=>(b.date||'').localeCompare(a.date||''))}
+const ix=id=>IX.get(id)||{visits:[],spend:0,pts:0,last:''};
+const tierOf=id=>TIERS.find(t=>ix(id).spend>=t[1])[0];
+const planOf=c=>c&&c.planId&&(c.planEnd||'')>=today()?S.plans.get(c.planId):null;
+const cname=id=>S.clients.get(id)?.name||'Removed client';
+const clients=()=>all('clients').sort((a,b)=>a.name.localeCompare(b.name));
+const daysToBday=b=>{if(!b)return null;const t=pd(today()),y=t.getFullYear();let d=new Date(y,+b.slice(5,7)-1,+b.slice(8,10));if(d<t)d=new Date(y+1,+b.slice(5,7)-1,+b.slice(8,10));return Math.round((d-t)/864e5)};
+const clientOpts=sel=>clients().map(c=>`<option value="${esc(c.id)}" ${c.id===sel?'selected':''}>${esc(c.name)}${c.phone?' · '+esc(c.phone):''}</option>`).join('');
+const stylistOpts=sel=>['',...ST().stylists].map(s=>`<option value="${esc(s)}" ${s===sel?'selected':''}>${s?esc(s):'Any stylist'}</option>`).join('');
+const av=(n,lg)=>{const s=String(n||'?');const k=[...s].reduce((a,c)=>a+c.charCodeAt(0),0)%6;const ini=s.trim().split(/\s+/).filter(w=>/^\p{L}/u.test(w)).map(w=>w[0]).slice(0,2).join('').toUpperCase();return `<span class="av a${k}${lg?' lg':''}">${esc(ini)}</span>`};
+const tierB=id=>{const t=tierOf(id);return `<span class="bd t-${t}">${t}</span>`};
+const memB=c=>{const p=planOf(c);return p?`<span class="bd mem">${esc(p.name)}</span>`:'<span class="mute sm">—</span>'};
+
+/* ---------- dialogs ---------- */
+const dlg=$('#dlg');let dOpts={};
+function modal(o){dOpts=o;$('#dlgT').textContent=o.title;$('#dlgB').innerHTML=o.body;dlg.classList.toggle('wide',!!o.wide);
+ $('#dlgF').innerHTML=o.submit?`<button type="button" class="btn ghost" id="dlgC">Cancel</button><button class="btn ${o.danger?'danger':''}" type="submit">${esc(o.submit)}</button>`:'';
+ if(!dlg.open)dlg.showModal();$('#dlgB').scrollTop=0;o.onMount&&o.onMount($('#dlgForm'));}
+$('#dlgX').onclick=()=>dlg.close();
+$('#dlgF').addEventListener('click',e=>{if(e.target.id==='dlgC')dlg.close()});
+$('#dlgForm').addEventListener('submit',async e=>{e.preventDefault();if(!dOpts.onSubmit)return;const o=dOpts;const r=await o.onSubmit(new FormData(e.target),e.target);if(r!==false){dlg.close();o.after&&o.after()}});
+const confirmBox=(title,msg,fn,after)=>modal({title,body:`<p>${msg}</p>`,submit:'Yes, delete',danger:true,onSubmit:fn,after});
+
+/* ---------- client forms ---------- */
+function clientForm(id){const c=id?S.clients.get(id):{};
+ modal({title:id?'Edit client':'New client',wide:true,submit:'Save client',body:`
+ <div class="fg2"><label>Full name *<input name="name" required value="${esc(c.name)}"></label>
+ <label>Phone (WhatsApp) *<input name="phone" required inputmode="tel" value="${esc(c.phone)}" placeholder="98765 43210"></label>
+ <label>Email<input type="email" name="email" value="${esc(c.email)}"></label>
+ <label>Birthday<input type="date" name="birthday" value="${esc(c.birthday)}"></label>
+ <label>Anniversary<input type="date" name="anniv" value="${esc(c.anniv)}"></label>
+ <label>Preferred stylist<select name="stylist">${stylistOpts(c.stylist)}</select></label>
+ <label>Referred by<select name="refBy"><option value="">No one</option>${clients().filter(x=>x.id!==id).map(x=>`<option value="${esc(x.id)}" ${x.id===c.refBy?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label>
+ <label>Tags<input name="tags" value="${esc((c.tags||[]).join(', '))}" placeholder="bride-to-be, curly hair, VIP"></label></div>
+ <div class="fg2"><label>Hair / skin notes &amp; colour formula<textarea name="notes">${esc(c.notes)}</textarea></label>
+ <label>Allergies &amp; sensitivities<textarea name="allergy">${esc(c.allergy)}</textarea></label></div>
+ <label class="chk"><input type="checkbox" name="consent" ${c.consent!==false?'checked':''}> Happy to receive WhatsApp offers and reminders</label>`,
+ onSubmit(fd){const o={...c,name:fd.get('name').trim(),phone:fd.get('phone').trim(),email:fd.get('email').trim(),birthday:fd.get('birthday'),anniv:fd.get('anniv'),stylist:fd.get('stylist'),refBy:fd.get('refBy'),tags:fd.get('tags').split(',').map(s=>s.trim()).filter(Boolean),notes:fd.get('notes'),allergy:fd.get('allergy'),consent:!!fd.get('consent')};
+  if(!id)o.created=today();
+  const dup=!id&&all('clients').find(x=>x.phone&&x.phone.replace(/\D/g,'')===o.phone.replace(/\D/g,''));
+  if(dup){toast('A client with this phone already exists: '+dup.name);return false}
+  put('clients',o).then(s=>{if(!id&&o.refBy&&ST().ref>0){put('ledger',{clientId:o.refBy,date:today(),pts:+ST().ref,type:'bonus',note:'Referral: '+o.name});toast('Referral bonus added for '+cname(o.refBy))}dOpts.__id=s.id});
+  toast(id?'Client updated':'Client added');},
+ after(){}});}
+
+function openProfile(id){const c=S.clients.get(id);if(!c)return;const x=ix(id),p=planOf(c);
+ const led=all('ledger').filter(l=>l.clientId===id).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+ const ap=all('appts').filter(a=>a.clientId===id&&a.status==='booked'&&a.date>=today()).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+ const bd=daysToBday(c.birthday);
+ modal({title:'Client profile',wide:true,body:`
+ <div class="phead">${av(c.name,1)}<div><h2 style="margin:0 0 6px">${esc(c.name)}</h2><div class="row">${tierB(id)} ${memB(c)} ${(c.tags||[]).map(t=>`<span class="bd">${esc(t)}</span>`).join(' ')}</div></div></div>
+ <div class="mini"><div><b>${x.pts}</b><span class="mute sm">points</span></div><div><b>${inr(x.spend)}</b><span class="mute sm">lifetime spend</span></div><div><b>${x.visits.filter(v=>v.kind!=='membership').length}</b><span class="mute sm">visits</span></div><div><b>${x.last?diff(x.last,today())+' days':'—'}</b><span class="mute sm">since last visit</span></div></div>
+ <div class="row" style="margin-bottom:14px">
+ <button type="button" class="btn sm" data-act="newVisit" data-id="${esc(id)}">Log visit</button>
+ <button type="button" class="btn sm ghost" data-act="newAppt" data-id="${esc(id)}">Book</button>
+ <button type="button" class="btn sm ghost" data-act="assign" data-id="${esc(id)}">${p?'Renew':'Sell'} membership</button>
+ <button type="button" class="btn sm ghost" data-act="redeem" data-id="${esc(id)}">Redeem reward</button>
+ <button type="button" class="btn sm ghost" data-act="bonus" data-id="${esc(id)}">Add bonus points</button>
+ <button type="button" class="btn sm ghost" data-act="msg" data-id="${esc(id)}" data-t="points">Message</button>
+ <button type="button" class="btn sm ghost" data-act="editClient" data-id="${esc(id)}">Edit</button>
+ <button type="button" class="btn sm ghost" data-act="delClient" data-id="${esc(id)}">Delete</button></div>
+ <div class="fg2">
+ <div><p class="sm"><b>Phone:</b> ${esc(c.phone)||'—'}<br><b>Email:</b> ${esc(c.email)||'—'}<br><b>Birthday:</b> ${fmtD(c.birthday)}${bd!==null&&bd<=30?` <span class="bd">in ${bd} days</span>`:''}<br><b>Stylist:</b> ${esc(c.stylist)||'Any'}<br><b>Membership:</b> ${p?`${esc(p.name)} until ${fmtD(c.planEnd)} (${p.disc}% off, ${p.mult}× points)`:c.planEnd?'Expired '+fmtD(c.planEnd):'None'}<br><b>Referred by:</b> ${c.refBy?esc(cname(c.refBy)):'—'}<br><b>WhatsApp offers:</b> ${c.consent===false?'No':'Yes'}</p></div>
+ <div><p class="sm"><b>Notes:</b> ${esc(c.notes)||'—'}</p><p class="sm" style="${c.allergy?'color:var(--warn)':''}"><b>Allergies:</b> ${esc(c.allergy)||'None noted'}</p>
+ ${ap.length?`<p class="sm"><b>Next booking:</b> ${fmtS(ap[0].date)} ${esc(ap[0].time)} · ${esc(ap[0].service)}</p>`:''}</div></div>
+ <h3 style="margin:10px 0 6px">Visit history</h3>
+ ${x.visits.length?`<table class="stack"><thead><tr><th>Date</th><th>Services</th><th>Stylist</th><th>Amount</th><th>Points</th><th></th></tr></thead><tbody>${x.visits.map(v=>`<tr><td>${fmtD(v.date)}</td><td>${esc((v.services||[]).join(', '))}${v.notes?`<div class="note">${esc(v.notes)}</div>`:''}</td><td>${esc(v.stylist)}</td><td>${inr(v.total)}</td><td>${v.pts||0}</td><td><button type="button" class="btn sm ghost" data-act="bill" data-id="${esc(v.id)}">Bill</button></td></tr>`).join('')}</tbody></table>`:'<p class="mute sm">No visits yet.</p>'}
+ <h3 style="margin:16px 0 6px">Points history</h3>
+ ${led.length?`<ul class="list">${led.map(l=>`<li><span class="sm">${fmtD(l.date)} · ${esc(l.note||l.type)}</span><b class="${l.pts<0?'down':'up'}">${l.pts>0?'+':''}${l.pts}</b></li>`).join('')}</ul>`:'<p class="mute sm">No points yet.</p>'}`});}
+
+/* ---------- visits ---------- */
+function calcVisit(f){const st=ST();const c=S.clients.get(f.clientId.value);const p=planOf(c);
+ const chosen=[...f.querySelectorAll('input[name=svc]:checked')].map(i=>st.services[+i.value]).filter(Boolean);
+ let sub=chosen.reduce((s,x)=>s+(+x.price||0),0)+(+f.otherAmt.value||0);
+ const disc=p?+p.disc||0:0;const total=Math.max(0,Math.round(sub*(1-disc/100)-(+f.extra.value||0)));
+ const pts=Math.floor(total/(+st.rate||100)*(p?+p.mult||1:1));
+ const items=chosen.map(x=>({name:x.name,price:+x.price||0}));if(f.other.value.trim())items.push({name:f.other.value.trim(),price:+f.otherAmt.value||0});const names=items.map(x=>x.name);
+ return{c,p,sub,disc,total,pts,names,items}}
+function visitForm(pre={}){if(!S.clients.size){toast('Add a client first');clientForm();return}const st=ST();
+ modal({title:'Log a visit',wide:true,submit:'Save visit',body:`
+ <div class="fg2"><label>Client<select name="clientId" required>${clientOpts(pre.clientId)}</select></label>
+ <label>Date<input type="date" name="date" value="${esc(pre.date||today())}" required></label></div>
+ <fieldset><legend class="sm mute">Services</legend><div class="svcs">${st.services.map((s,i)=>`<label class="chk"><input type="checkbox" name="svc" value="${i}" ${pre.service===s.name?'checked':''}> ${esc(s.name)} <span>${inr(s.price)}</span></label>`).join('')}</div></fieldset>
+ <div class="fg2"><label>Other service<input name="other" placeholder="e.g. Hair extensions"></label>
+ <label>Other amount (₹)<input type="number" name="otherAmt" min="0" inputmode="numeric"></label>
+ <label>Stylist<select name="stylist">${stylistOpts(pre.stylist)}</select></label>
+ <label>Payment<select name="pay"><option>UPI</option><option>Cash</option><option>Card</option><option>Wallet</option></select></label>
+ <label>Extra discount (₹)<input type="number" name="extra" min="0" value="0"></label>
+ <label>Notes<input name="notes" placeholder="Formula, products used…"></label></div>
+ <p class="calc" id="calc"></p>`,
+ onMount(f){const upd=()=>{const r=calcVisit(f);$('#calc').innerHTML=`Subtotal <b>${inr(r.sub)}</b>${r.disc?` − ${r.disc}% ${esc(r.p.name)} member discount`:''} → <b>${inr(r.total)}</b> to pay · earns <b>${r.pts} points</b>${r.p&&r.p.mult>1?` (${r.p.mult}× member rate)`:''}`};f.addEventListener('input',upd);f.addEventListener('change',upd);upd()},
+ onSubmit(fd,f){const r=calcVisit(f);if(!r.names.length){toast('Pick at least one service');return false}
+  const vid=uid();put('visits',{id:vid,clientId:r.c.id,date:fd.get('date'),services:r.names,items:r.items,time:pad(new Date().getHours())+':'+pad(new Date().getMinutes()),subtotal:r.sub,disc:r.disc,extra:+fd.get('extra')||0,total:r.total,stylist:fd.get('stylist'),pay:fd.get('pay'),notes:fd.get('notes'),pts:r.pts});
+  if(r.pts)put('ledger',{clientId:r.c.id,date:fd.get('date'),pts:r.pts,type:'earn',note:r.names.join(', '),visitId:vid});
+  if(pre.apptId){const a=S.appts.get(pre.apptId);if(a)put('appts',{...a,status:'done'})}
+  toast(`Saved · ${r.c.name} earned ${r.pts} points`);dOpts.after=()=>billModal(vid);}});}
+
+/* ---------- appointments ---------- */
+function apptForm(pre={},id){const a=id?S.appts.get(id):pre;if(!S.clients.size){toast('Add a client first');clientForm();return}
+ modal({title:id?'Edit appointment':'Book appointment',submit:'Save',body:`
+ <div class="fg2"><label>Client<select name="clientId">${clientOpts(a.clientId)}</select></label>
+ <label>Service<input name="service" list="svcList" value="${esc(a.service)}" required><datalist id="svcList">${ST().services.map(s=>`<option value="${esc(s.name)}">`).join('')}</datalist></label>
+ <label>Date<input type="date" name="date" value="${esc(a.date||today())}" required></label>
+ <label>Time<input type="time" name="time" value="${esc(a.time||'11:00')}" required></label>
+ <label>Stylist<select name="stylist">${stylistOpts(a.stylist)}</select></label>
+ <label>Notes<input name="notes" value="${esc(a.notes)}"></label></div>`,
+ onSubmit(fd){put('appts',{...(id?a:{}),clientId:fd.get('clientId'),service:fd.get('service'),date:fd.get('date'),time:fd.get('time'),stylist:fd.get('stylist'),notes:fd.get('notes'),status:id?a.status:'booked'});toast('Appointment saved')}});}
+
+/* ---------- memberships & rewards ---------- */
+function planForm(id){const p=id?S.plans.get(id):{months:12,disc:10,mult:1.5,bonus:0};
+ modal({title:id?'Edit plan':'New membership plan',submit:'Save plan',body:`
+ <div class="fg2"><label>Plan name<input name="name" required value="${esc(p.name)}"></label>
+ <label>Price (₹)<input type="number" name="price" min="0" required value="${esc(p.price)}"></label>
+ <label>Duration (months)<input type="number" name="months" min="1" required value="${esc(p.months)}"></label>
+ <label>Discount on services (%)<input type="number" name="disc" min="0" max="100" value="${esc(p.disc)}"></label>
+ <label>Points multiplier<input type="number" name="mult" min="1" step="0.25" value="${esc(p.mult)}"></label>
+ <label>Welcome bonus points<input type="number" name="bonus" min="0" value="${esc(p.bonus)}"></label></div>
+ <label>Perks (one per line)<textarea name="perks">${esc((p.perks||[]).join('\n'))}</textarea></label>`,
+ onSubmit(fd){put('plans',{...p,name:fd.get('name'),price:+fd.get('price'),months:+fd.get('months'),disc:+fd.get('disc'),mult:+fd.get('mult')||1,bonus:+fd.get('bonus')||0,perks:fd.get('perks').split('\n').map(s=>s.trim()).filter(Boolean)});toast('Plan saved')}});}
+function assignForm(cid){const plans=all('plans');if(!plans.length){toast('Create a membership plan first');location.hash='members';return}
+ const c=S.clients.get(cid);const start=planOf(c)?addDays(c.planEnd,1):today();
+ modal({title:'Membership for '+c.name,submit:'Confirm sale',body:`
+ <div class="fg2"><label>Plan<select name="plan">${plans.map(p=>`<option value="${esc(p.id)}">${esc(p.name)} · ${inr(p.price)} · ${p.months} mo</option>`).join('')}</select></label>
+ <label>Starts<input type="date" name="start" value="${start}"></label>
+ <label>Payment<select name="pay"><option>UPI</option><option>Cash</option><option>Card</option></select></label></div>
+ <p class="note">The sale is recorded as revenue and any welcome bonus is added to their points.</p>`,
+ onSubmit(fd){const p=S.plans.get(fd.get('plan'));const st=fd.get('start');const end=addDays(addMonths(st,p.months),-1);
+  put('clients',{...c,planId:p.id,planStart:st,planEnd:end});
+  put('visits',{clientId:cid,date:today(),services:['Membership: '+p.name],items:[{name:'Membership: '+p.name+' ('+p.months+' months)',price:p.price}],subtotal:p.price,disc:0,extra:0,total:p.price,pay:fd.get('pay'),pts:0,kind:'membership'});
+  if(p.bonus)put('ledger',{clientId:cid,date:today(),pts:p.bonus,type:'bonus',note:p.name+' welcome bonus'});
+  toast(`${c.name} is now a ${p.name} member until ${fmtD(end)}`)},after:()=>openProfile(cid)});}
+function rewardForm(id){const r=id?S.rewards.get(id):{};
+ modal({title:id?'Edit reward':'New reward',submit:'Save reward',body:`<div class="fg2"><label>Reward<input name="name" required value="${esc(r.name)}" placeholder="Free hair spa"></label><label>Points needed<input type="number" name="cost" min="1" required value="${esc(r.cost)}"></label></div><label>Details<input name="desc" value="${esc(r.desc)}"></label>`,
+ onSubmit(fd){put('rewards',{...r,name:fd.get('name'),cost:+fd.get('cost'),desc:fd.get('desc')});toast('Reward saved')}});}
+function redeemForm(cid){const pts=ix(cid).pts;const rw=all('rewards').sort((a,b)=>a.cost-b.cost);
+ if(!rw.length){toast('Add rewards first');location.hash='rewards';dlg.close();return}
+ const ok=rw.filter(r=>r.cost<=pts);
+ modal({title:`Redeem for ${cname(cid)} · ${pts} points`,submit:ok.length?'Redeem':null,body:ok.length?`<label>Reward<select name="rw">${ok.map(r=>`<option value="${esc(r.id)}">${esc(r.name)} · ${r.cost} pts</option>`).join('')}</select></label><p class="note">Not enough yet for: ${rw.filter(r=>r.cost>pts).map(r=>`${esc(r.name)} (${r.cost-pts} more)`).join(', ')||'—'}</p>`:`<p>Not enough points for any reward yet. The closest is <b>${esc(rw[0].name)}</b>, ${rw[0].cost-pts} points away.</p>`,
+ onSubmit(fd){const r=S.rewards.get(fd.get('rw'));put('ledger',{clientId:cid,date:today(),pts:-r.cost,type:'redeem',note:'Redeemed: '+r.name});toast('Redeemed '+r.name)},after:()=>openProfile(cid)});}
+function bonusForm(cid){const st=ST();
+ modal({title:'Bonus points for '+cname(cid),submit:'Add points',body:`<div class="fg2"><label>Reason<select name="why" id="bWhy"><option value="${st.bday}">Birthday bonus</option><option value="${st.ref}">Referral</option><option value="20">Review posted</option><option value="20">Social media tag</option><option value="10">Goodwill</option><option value="0">Correction (can be negative)</option></select></label><label>Points<input type="number" name="pts" id="bPts" value="${st.bday}" required></label></div>`,
+ onMount(){$('#bWhy').onchange=e=>$('#bPts').value=e.target.value},
+ onSubmit(fd,f){put('ledger',{clientId:cid,date:today(),pts:+fd.get('pts'),type:'bonus',note:f.why.selectedOptions[0].text});toast('Points updated')},after:()=>openProfile(cid)});}
+
+/* ---------- renderers ---------- */
+const TABS=[['dash','Dashboard'],['sales','Sales'],['clients','Clients'],['visits','Visits'],['appts','Appointments'],['members','Memberships'],['rewards','Rewards'],['content','Content ideas'],['messages','Messages'],['setup','Setup']];
+const IC={sales:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',dash:'<rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/>',clients:'<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6"/><path d="M16 4a4 4 0 0 1 0 8M22 21c0-3-2-5-4-5.5"/>',visits:'<path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 8h6M9 12h6"/>',appts:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',members:'<path d="M3 8l4 4 5-7 5 7 4-4-2 11H5z"/>',rewards:'<rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 13h18M12 8c-2-5-7-4-6-1 1 2 6 1 6 1zm0 0c2-5 7-4 6-1-1 2-6 1-6 1z"/>',content:'<path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/><path d="M19 3v4M17 5h4"/>',messages:'<path d="M21 12a8 8 0 0 1-11.5 7.2L4 21l1.8-5.5A8 8 0 1 1 21 12z"/>',setup:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>'};
+$('#tabs').innerHTML=TABS.map(([k,n])=>`<a href="#${k}" data-k="${k}"><svg viewBox="0 0 24 24">${IC[k]}</svg>${n}</a>`).join('');
+
+const BN=[['dash','Home'],['sales','Sales'],['clients','Clients'],['appts','Bookings'],['more','More']];
+const MORE=['visits','members','rewards','content','messages','setup'];
+$('#bnav').innerHTML=BN.map(([k,n])=>`<a href="#${k}" data-k="${k}" ${k==='more'?'data-act="more"':''}><svg viewBox="0 0 24 24">${k==='more'?'<circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/>':IC[k]}</svg><span>${n}</span></a>`).join('');
+const openSheet=html=>{$('#sheetB').innerHTML=html;$('#sheet').hidden=false};
+const closeSheet=()=>{$('#sheet').hidden=true};
+const tile=(k,n,act)=>act?`<button type="button" data-act="${act}"><svg viewBox="0 0 24 24">${IC[k]}</svg>${n}</button>`:`<a href="#${k}"><svg viewBox="0 0 24 24">${IC[k]}</svg>${n}</a>`;
+addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
+let cur='dash';
+function route(){const h=location.hash.slice(1);cur=TABS.some(t=>t[0]===h)?h:'dash';$$('section[data-tab]').forEach(s=>s.classList.toggle('show',s.dataset.tab===cur));$$('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.k===cur));$('#pageT').textContent=TABS.find(t=>t[0]===cur)[1];$$('#bnav a').forEach(a=>a.classList.toggle('on',a.dataset.k===cur||(a.dataset.k==='more'&&MORE.includes(cur))));closeSheet();scrollTo(0,0);if(cur==='setup')fillSetup(true);render();}
+addEventListener('hashchange',route);
+
+function render(){if(!ACC)return;buildIdx();const st=ST();$('#salonName').textContent=st.name;
+ $('#subline').textContent=new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});$('#subcity').textContent=st.city||'Client manager';$('#logo').textContent=$('#mlogo').textContent=(st.name.trim()[0]||'S').toUpperCase();const dl=daysLeft(ACC);$('#sideFoot').innerHTML=`${dl!==null?`<b style="color:#fff">Trial: ${dl<=0?'ends today':dl+' day'+(dl>1?'s':'')+' left'}</b><br>`:''}Saved on this device only. Back up from Setup.<br><button class="lnk" data-act="logout" style="color:#fff">Log out</button>`;if(dl!==null)$('#subline').textContent+=` · Trial: ${dl<=0?'ends today':dl+' days left'}`;
+ document.title=st.name+' · '+BRAND.name;
+ const R={dash:rDash,sales:rSales,clients:rClients,visits:rVisits,appts:rAppts,members:rMembers,rewards:rRewards,content:rContent,messages:rMessages,setup:rSetup};
+ try{R[cur]()}catch(e){console.error(e)}}
+
+const monthKey=d=>d.slice(0,7);
+function rDash(){const t=today(),mk=monthKey(t);const lm=new Date();lm.setDate(1);lm.setMonth(lm.getMonth()-1);const lmk=ymd(lm).slice(0,7);
+ const vs=all('visits');const rev=k=>vs.filter(v=>monthKey(v.date||'')===k).reduce((s,v)=>s+(+v.total||0),0);
+ const rm=rev(mk),rl=rev(lmk);const chg=rl?Math.round((rm-rl)/rl*100):null;
+ const mem=all('clients').filter(planOf).length;const pts=[...IX.values()].reduce((s,x)=>s+Math.max(0,x.pts),0);
+ const newC=all('clients').filter(c=>(c.created||'').slice(0,7)===mk).length;
+ $('#kpis').innerHTML=[['Revenue this month',inr(rm),chg!==null?`<span class="${chg>=0?'up':'down'}">${chg>=0?'▲':'▼'} ${Math.abs(chg)}%</span> vs last month`:'First month of data','#8a1f4a'],['Clients',S.clients.size,`${newC} new this month`,'#c0607d'],['Active members',mem,`${S.clients.size?Math.round(mem/S.clients.size*100):0}% of clients`,'#d4a24c'],['Points unredeemed',pts.toLocaleString('en-IN'),'ready to bring clients back','#5d3a6e']].map(([l,b,s,c])=>`<div class="card kpi" style="--c:${c}"><span class="lab">${l}</span><b>${b}</b><span>${s}</span></div>`).join('');
+ const hr=new Date().getHours();const tA=all('appts').filter(a=>a.date===t&&a.status==='booked').sort((a,b)=>a.time.localeCompare(b.time));const now=pad(new Date().getHours())+':'+pad(new Date().getMinutes());const nx=tA.find(a=>a.time>=now)||all('appts').filter(a=>a.status==='booked'&&a.date>t).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time))[0];
+ const tRev=vs.filter(v=>v.date===t).reduce((s,v)=>s+(+v.total||0),0);const bw=all('clients').filter(c=>{const b=daysToBday(c.birthday);return b!==null&&b<=7}).length;
+ $('#hero').innerHTML=`<div style="position:relative;z-index:1"><h2>Good ${hr<12?'morning':hr<17?'afternoon':'evening'}${ST().name&&ST().name!=='My Salon'?', '+esc(ST().name):''}</h2><p>${S.clients.size?'Here is how the salon is doing today.':'Welcome! Start in Setup, or load demo clients to explore.'}</p><div class="hstats"><div><b>${tA.length}</b><span>bookings today</span></div><div><a href="#sales" style="color:inherit;text-decoration:none"><b>${inr(tRev)}</b><span>billed today · see report</span></a></div><div><b>${bw}</b><span>birthdays this week</span></div></div></div>
+ <div class="next">${nx?`<small>Next appointment · ${nx.date===t?'today':fmtS(nx.date)}</small><div class="who" style="margin-top:10px">${av(cname(nx.clientId))}<div><h3>${esc(cname(nx.clientId))}</h3><span class="mute sm">${esc(nx.time)} · ${esc(nx.service)}${nx.stylist?' · '+esc(nx.stylist):''}</span></div></div><div class="row" style="margin-top:14px"><button class="btn sm" data-act="done" data-id="${esc(nx.id)}">Done &amp; bill</button><button class="btn sm ghost" data-act="profile" data-id="${esc(nx.clientId)}">Profile</button></div>`:`<small>Next appointment</small><h3>Nothing booked</h3><p class="mute sm" style="color:var(--mute)">Fill the diary: book a client or send a "we miss you" message.</p><div class="row" style="margin-top:12px"><button class="btn sm" data-act="newAppt">Book now</button></div>`}</div>`;
+ const up=all('appts').filter(a=>a.status==='booked'&&a.date>=t&&a.date<=addDays(t,7)).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+ $('#dUp').innerHTML=up.length?up.slice(0,8).map(a=>`<li><span class="who">${av(cname(a.clientId))}<span><b>${esc(cname(a.clientId))}</b><small>${a.date===t?'Today':fmtS(a.date)}, ${esc(a.time)} · ${esc(a.service)}${a.stylist?' · '+esc(a.stylist):''}</small></span></span><span class="row"><button class="btn sm" data-act="done" data-id="${esc(a.id)}">Done</button><button class="btn sm ghost" data-act="msg" data-t="reminder" data-id="${esc(a.clientId)}">Remind</button></span></li>`).join(''):'<li class="empty">No appointments in the next 7 days.</li>';
+ const st=ST();const al=[];
+ for(const c of all('clients')){const b=daysToBday(c.birthday);if(b!==null&&b<=14)al.push([b,`<b>${esc(c.name)}</b> has a birthday ${b===0?'today':'in '+b+' days'}`,'birthday',c.id]);
+  const p=planOf(c);if(p){const d=diff(t,c.planEnd);if(d<=14)al.push([d,`<b>${esc(c.name)}</b>'s ${esc(p.name)} membership ends ${d===0?'today':'in '+d+' days'}`,'renewal',c.id])}
+  const l=ix(c.id).last;if(l&&diff(l,t)>=st.winback)al.push([99,`<b>${esc(c.name)}</b> hasn't visited in ${diff(l,t)} days`,'winback',c.id]);}
+ al.sort((a,b)=>a[0]-b[0]);
+ const DC={birthday:'#d4a24c',renewal:'#8a1f4a',winback:'#5d3a6e'};$('#dAlert').innerHTML=al.length?al.slice(0,10).map(a=>`<li><span class="sm alert"><i class="dot" style="background:${DC[a[2]]}"></i><span>${a[1]}</span></span><button class="btn sm ghost" data-act="msg" data-t="${a[2]}" data-id="${esc(a[3])}">Message</button></li>`).join(''):'<li class="empty">All clear: no birthdays, renewals or lapsed clients to chase.</li>';
+ const ms=[];for(let i=5;i>=0;i--){const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-i);const k=ymd(d).slice(0,7);ms.push([d.toLocaleDateString('en-IN',{month:'short'}),rev(k)])}
+ const mx=Math.max(1,...ms.map(m=>m[1]));$('#dRev').innerHTML=ms.map(([n,v])=>`<div class="bar"><span>${n}</span><i style="width:${Math.max(1,v/mx*100)}%"></i><span>${inr(v)}</span></div>`).join('');
+ const cnt={};vs.filter(v=>monthKey(v.date||'')===mk&&v.kind!=='membership').forEach(v=>(v.services||[]).forEach(s=>cnt[s]=(cnt[s]||0)+1));
+ const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,6);const tm=Math.max(1,...top.map(x=>x[1]));
+ $('#dTop').innerHTML=top.length?top.map(([n,v])=>`<div class="bar" style="grid-template-columns:9em 1fr auto"><span>${esc(n)}</span><i style="width:${v/tm*100}%;background:var(--gold)"></i><span>${v}</span></div>`).join(''):'<p class="empty">No visits logged this month yet.</p>';
+ $('#storeNote').textContent=mode==='db'?'Data is saved to this page on your Claude account, so it is there on every device and for anyone you share the page with.':mode==='local'?'Data is saved in this browser only. Use Setup → Copy backup regularly so you don\'t lose it.':'Connecting to saved data…';}
+
+function rClients(){const q=$('#cQ').value.toLowerCase().trim(),tr=$('#cTier').value,mm=$('#cMem').value,so=$('#cSort').value;
+ let cs=all('clients').filter(c=>(!q||[c.name,c.phone,c.email,...(c.tags||[])].join(' ').toLowerCase().includes(q))&&(!tr||tierOf(c.id)===tr)&&(!mm||(mm==='y')===!!planOf(c)));
+ const k={name:(a,b)=>a.name.localeCompare(b.name),last:(a,b)=>ix(b.id).last.localeCompare(ix(a.id).last),spend:(a,b)=>ix(b.id).spend-ix(a.id).spend,pts:(a,b)=>ix(b.id).pts-ix(a.id).pts}[so];cs.sort(k);
+ $('#cBody').innerHTML=cs.length?cs.map(c=>{const x=ix(c.id);return `<tr class="click" data-act="profile" data-id="${esc(c.id)}"><td><span class="who">${av(c.name)}<span><b>${esc(c.name)}</b>${c.allergy?'<small class="down">Allergy noted</small>':c.tags&&c.tags.length?`<small>${esc(c.tags.join(', '))}</small>`:''}</span></span></td><td>${esc(c.phone)}</td><td>${tierB(c.id)}</td><td>${memB(c)}</td><td>${x.pts}</td><td>${inr(x.spend)}</td><td>${x.last?fmtD(x.last):'—'}</td></tr>`}).join(''):`<tr><td colspan="7" class="empty">${S.clients.size?'No clients match.':'No clients yet. Add your first client, or load demo clients from Setup.'}</td></tr>`;}
+['#cQ','#cTier','#cMem','#cSort'].forEach(s=>$(s).addEventListener('input',rClients));
+
+function rVisits(){const m=$('#vMonth');if(!m.value)m.value=today().slice(0,7);
+ const vs=all('visits').filter(v=>monthKey(v.date||'')===m.value).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+ const rev=vs.reduce((s,v)=>s+(+v.total||0),0),svc=vs.filter(v=>v.kind!=='membership');
+ const by={};vs.forEach(v=>{if(v.stylist)by[v.stylist]=(by[v.stylist]||0)+(+v.total||0)});
+ $('#vStat').innerHTML=`<div><b>${inr(rev)}</b><span class="mute sm">revenue</span></div><div><b>${svc.length}</b><span class="mute sm">service visits</span></div><div><b>${inr(svc.length?svc.reduce((s,v)=>s+(+v.total||0),0)/svc.length:0)}</b><span class="mute sm">average bill</span></div><div><b>${vs.length-svc.length}</b><span class="mute sm">memberships sold</span></div>${Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([n,v])=>`<div><b>${inr(v)}</b><span class="mute sm">${esc(n)}</span></div>`).join('')}`;
+ $('#vBody').innerHTML=vs.length?vs.map(v=>`<tr><td>${fmtD(v.date)}</td><td><a href="#visits" data-act="profile" data-id="${esc(v.clientId)}">${esc(cname(v.clientId))}</a></td><td>${esc((v.services||[]).join(', '))}${v.disc?` <span class="note">(${v.disc}% member off)</span>`:''}</td><td>${esc(v.stylist)}</td><td>${esc(v.pay)}</td><td>${inr(v.total)}</td><td>${v.pts||0}</td><td class="row" style="gap:6px"><button class="btn sm" data-act="bill" data-id="${esc(v.id)}">Bill</button><button class="btn sm ghost" data-act="delVisit" data-id="${esc(v.id)}">Delete</button></td></tr>`).join(''):'<tr><td colspan="8" class="empty">No visits this month.</td></tr>';}
+$('#vMonth').addEventListener('input',rVisits);
+
+function rAppts(){const v=$('#aView').value,t=today();
+ let as=all('appts').filter(a=>v==='today'?a.date===t:v==='up'?a.date>=t&&a.status==='booked':a.date<t||a.status!=='booked');
+ as.sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));if(v==='past')as.reverse();
+ const g={};as.forEach(a=>(g[a.date]=g[a.date]||[]).push(a));
+ $('#aList').innerHTML=as.length?Object.entries(g).map(([d,list])=>`<div class="card" style="margin-bottom:12px"><h3>${d===t?'Today · ':''}${fmtS(d)}</h3><ul class="list">${list.map(a=>`<li><span><b>${esc(a.time)}</b> · <a href="#appts" data-act="profile" data-id="${esc(a.clientId)}">${esc(cname(a.clientId))}</a> · ${esc(a.service)}${a.stylist?' · '+esc(a.stylist):''} ${a.status!=='booked'?`<span class="bd">${esc(a.status)}</span>`:''}${a.notes?`<br><span class="note">${esc(a.notes)}</span>`:''}</span><span class="row">${a.status==='booked'?`<button class="btn sm" data-act="done" data-id="${esc(a.id)}">Done &amp; bill</button><button class="btn sm ghost" data-act="msg" data-t="reminder" data-id="${esc(a.clientId)}">Remind</button><button class="btn sm ghost" data-act="apptStatus" data-s="no-show" data-id="${esc(a.id)}">No-show</button><button class="btn sm ghost" data-act="apptStatus" data-s="cancelled" data-id="${esc(a.id)}">Cancel</button><button class="btn sm ghost" data-act="editAppt" data-id="${esc(a.id)}">Edit</button>`:`<button class="btn sm ghost" data-act="delAppt" data-id="${esc(a.id)}">Delete</button>`}</span></li>`).join('')}</ul></div>`).join(''):'<div class="card empty">Nothing here.</div>';}
+$('#aView').addEventListener('input',rAppts);
+
+function rMembers(){const ps=all('plans').sort((a,b)=>a.price-b.price);
+ $('#mPlans').innerHTML=ps.length?ps.map(p=>{const n=all('clients').filter(c=>planOf(c)?.id===p.id).length;return `<div class="card plan"><h3>${esc(p.name)}</h3><div class="price">${inr(p.price)}<span class="sm mute"> / ${p.months} months</span></div><ul class="sm"><li>${p.disc}% off every service</li><li>${p.mult}× loyalty points</li>${p.bonus?`<li>${p.bonus} welcome bonus points</li>`:''}${(p.perks||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul><div class="row sp"><span class="mute sm">${n} active</span><span class="row"><button class="btn sm ghost" data-act="editPlan" data-id="${esc(p.id)}">Edit</button><button class="btn sm ghost" data-act="delPlan" data-id="${esc(p.id)}">Delete</button></span></div></div>`}).join(''):'<div class="card empty">No plans yet. Add one, or use Setup → Add starter plans &amp; rewards.</div>';
+ const ms=all('clients').filter(c=>c.planId).sort((a,b)=>(a.planEnd||'').localeCompare(b.planEnd||''));const t=today();
+ $('#mBody').innerHTML=ms.length?ms.map(c=>{const d=diff(t,c.planEnd);const p=S.plans.get(c.planId);return `<tr><td><a href="#members" data-act="profile" data-id="${esc(c.id)}">${esc(c.name)}</a></td><td>${esc(p?.name||'Deleted plan')}</td><td>${fmtD(c.planStart)}</td><td>${fmtD(c.planEnd)}</td><td>${d<0?'<span class="down">Expired</span>':d<=14?`<span class="down">${d} days left</span>`:`<span class="up">Active</span>`}</td><td class="row"><button class="btn sm ghost" data-act="assign" data-id="${esc(c.id)}">Renew</button>${d<=14?`<button class="btn sm ghost" data-act="msg" data-t="renewal" data-id="${esc(c.id)}">Remind</button>`:''}</td></tr>`}).join(''):'<tr><td colspan="6" class="empty">No members yet. Open a client and choose "Sell membership".</td></tr>';}
+
+function rRewards(){const st=ST();
+ $('#rHow').innerHTML=`<p style="margin:0 0 6px">Clients earn <b>1 point for every ${inr(st.rate)}</b> they pay. Members earn faster: ${all('plans').map(p=>`${esc(p.name)} ${p.mult}×`).join(', ')||'set multipliers on each plan'}.</p><p style="margin:0">Bonuses: <b>${st.bday}</b> on their birthday, <b>${st.ref}</b> for each friend they refer, plus any you add by hand. Change these in Setup.</p>`;
+ const cnt={};all('clients').forEach(c=>{const t=tierOf(c.id);cnt[t]=(cnt[t]||0)+1});const mx=Math.max(1,...Object.values(cnt));
+ $('#rTiers').innerHTML=TIERS.map(([n,v])=>`<div class="bar" style="grid-template-columns:6em 1fr 7em"><span class="bd t-${n}">${n}</span><i style="width:${Math.max(2,(cnt[n]||0)/mx*100)}%"></i><span class="sm">${cnt[n]||0} · ${v?inr(v)+'+':'start'}</span></div>`).join('');
+ const rw=all('rewards').sort((a,b)=>a.cost-b.cost);
+ $('#rCat').innerHTML=rw.length?rw.map(r=>`<div class="card ticket"><div class="pts">${r.cost} <span class="sm mute">points</span></div><h3>${esc(r.name)}</h3><p class="sm mute">${esc(r.desc)||'&nbsp;'}</p><p class="sm">${all('clients').filter(c=>ix(c.id).pts>=r.cost).length} clients can redeem now</p><div class="row"><button class="btn sm ghost" data-act="editReward" data-id="${esc(r.id)}">Edit</button><button class="btn sm ghost" data-act="delReward" data-id="${esc(r.id)}">Delete</button></div></div>`).join(''):'<div class="card empty">No rewards yet.</div>';
+ const top=all('clients').map(c=>[c,ix(c.id).pts]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,8);
+ $('#rTop').innerHTML=top.length?top.map(([c,p])=>`<li><a href="#rewards" class="who" style="color:inherit;text-decoration:none" data-act="profile" data-id="${esc(c.id)}">${av(c.name)}<b>${esc(c.name)}</b></a><span class="row"><b>${p}</b><button class="btn sm ghost" data-act="redeem" data-id="${esc(c.id)}">Redeem</button></span></li>`).join(''):'<li class="empty">No points earned yet.</li>';
+ const rec=all('ledger').filter(l=>l.type!=='earn').sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,10);
+ $('#rRecent').innerHTML=rec.length?rec.map(l=>`<li><span class="sm">${fmtD(l.date)} · ${esc(cname(l.clientId))} · ${esc(l.note)}</span><b class="${l.pts<0?'down':'up'}">${l.pts>0?'+':''}${l.pts}</b></li>`).join(''):'<li class="empty">Nothing yet.</li>';}
+
+/* ---------- content ideas ---------- */
+const OCC=['New Year glow-up','Lohri & Makar Sankranti','Republic Day',"Valentine's Day",'Holi hair & skin rescue',"Women's Day",'Summer skin care','Bridal season','Monsoon frizz control','Raksha Bandhan','Independence Day','Ganesh Chaturthi','Navratri & Durga Puja','Karva Chauth','Diwali','Wedding season','Christmas','New Year\'s Eve party looks','Eid'];
+const MONTH_OCC=[[0,1,2],[3],[4,5],[6,7],[6,7],[8],[8],[9,10],[11,12],[12,13,14],[14,15],[15,16,17]];
+function fillSel(sel,html){const v=sel.value;sel.innerHTML=html;if([...sel.options].some(o=>o.value===v))sel.value=v}
+function rContent(){const st=ST();fillSel($('#iSvc'),`<option value="">Any / mix of services</option>`+st.services.map(s=>`<option>${esc(s.name)}</option>`).join('')+'<option>Memberships</option><option>Loyalty rewards</option>');
+ const m=new Date().getMonth();const sug=MONTH_OCC[m].map(i=>OCC[i]);
+ fillSel($('#iOcc'),`<option value="">No occasion</option><optgroup label="This month">${sug.map(o=>`<option ${o===sug[0]&&!$('#iOcc').dataset.set?'selected':''}>${esc(o)}</option>`).join('')}</optgroup><optgroup label="All year">${OCC.filter(o=>!sug.includes(o)).map(o=>`<option>${esc(o)}</option>`).join('')}</optgroup>`);$('#iOcc').dataset.set=1;
+ const sv=all('ideas').sort((a,b)=>(b.saved||'').localeCompare(a.saved||''));
+ $('#iSaved').innerHTML=sv.length?sv.map(i=>ideaCard(i,true)).join(''):'<div class="card empty">Save ideas you like and they\'ll be kept here.</div>';}
+let lastIdeas=[];
+function ideaCard(i,saved,k){return `<div class="card idea"><div class="row sp"><span class="bd">${esc(i.day?i.day+' · ':'')}${esc(i.format)}</span><span class="note">${esc(i.bestTime)}</span></div><h3>${esc(i.title)}</h3><p class="sm" style="margin:0"><b>Hook:</b> ${esc(i.hook)}</p>${(i.shots||[]).length?`<ol>${i.shots.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`:''}<p class="sm" style="margin:0;white-space:pre-line">${esc(i.caption)}</p><p class="tags" style="margin:0">${esc((i.hashtags||[]).map(h=>h.startsWith('#')?h:'#'+h).join(' '))}</p><p class="sm" style="margin:0"><b>CTA:</b> ${esc(i.cta)}</p><div class="row"><button class="btn sm" data-act="copyIdea" data-id="${esc(saved?i.id:k)}" data-s="${saved?1:0}">Copy caption</button>${saved?`<button class="btn sm ghost" data-act="delIdea" data-id="${esc(i.id)}">Remove</button>`:`<button class="btn sm ghost" data-act="saveIdea" data-id="${k}">Save</button>`}</div></div>`}
+function localIdeas(o,n){const st=ST();const s=o.service||'hair transformation',oc=o.occasion,city=(st.city||'').replace(/\s+/g,'');
+ const tag=['#salon','#hairtransformation','#beautysalon','#haircare','#skincare','#'+(s.replace(/[^a-z]/gi,'').toLowerCase()||'glowup')].concat(city?['#'+city.toLowerCase()+'salon','#'+city.toLowerCase()+'beauty']:[]);
+ const forOcc=oc?` for ${oc}`:'';const plan=all('plans')[0];const rw=all('rewards').sort((a,b)=>a.cost-b.cost)[0];
+ const B=[
+ ['Before → after reveal','Reel','Wait for the final flip…',['Client walks in: honest "before" in daylight','Close-ups of the process','Stylist finishing touches','Slow-motion reveal and smile'],`From everyday to show-stopper ✨ This ${s.toLowerCase()} came out gorgeous${forOcc}. Want yours? Tap the link or DM us to book.`,'DM "BOOK" to grab a slot','Fri 7–9 pm'],
+ ['3 mistakes ruining your hair','Reel','Stop doing this after a salon visit!',['Stylist to camera: mistake #1','Mistake #2 with a quick demo','Mistake #3','"Do this instead" tip'],`Our stylists see these every week 🙈 Save this so you remember! Got questions about ${s.toLowerCase()}? Drop them below 👇`,'Save + share with a friend who needs it','Tue 8–9 pm'],
+ ['Myth vs fact','Carousel','Myth: you should wash your hair every day',['Cover: "Myth vs fact"','Myth 1 + fact','Myth 2 + fact','Myth 3 + fact','Book your consultation'],`Let's clear things up 💁‍♀️ Swipe for the truth about ${s.toLowerCase()} and hair care.`,'Comment your hair question','Wed 1–2 pm'],
+ ['Meet the stylist','Reel','Meet the hands behind your favourite look',['Stylist intro shot','Their signature service at work','Fun fact / favourite product','Their best transformation'],`Say hi to our team! 💖 ${st.stylists.slice(0,3).join(', ')} – who's your favourite? Tag them below.`,'Book with your favourite stylist','Sun 11 am–1 pm'],
+ [`Get ready with us${forOcc}`,'Reel','POV: you booked the full glam package',['Arrival and welcome drink','Hair, makeup and nails in quick cuts','Outfit + final look','Walk out shot'],`The full pamper day${forOcc} 💅 Hair, makeup and nails sorted in one visit. Limited slots – book early!`,'Book your slot now','Sat 6–8 pm'],
+ ['What\'s on our shelf','Carousel','The products we actually use on you',['Shelf overview','Product 1 and why','Product 2 and why','Product 3 and why','Ask us what suits your hair'],`Ever wondered what goes into your ${s.toLowerCase()}? Here's our honest shelf tour 🧴`,'Ask us for a personal recommendation','Thu 12–1 pm'],
+ ['Aftercare checklist','Static post','Make your salon look last 2× longer',['Checklist graphic with 5 tips','Brand colours and logo'],`Just had your ${s.toLowerCase()}? Follow these steps so it stays fresh for weeks ✅ Save for later!`,'Save this post','Mon 7–8 pm'],
+ [plan?`Why our ${plan.name} membership pays for itself`:'Join our loyalty club','Carousel','You could be saving on every visit',['Cover: "Are you overpaying?"',plan?`${plan.disc}% off every service`:'Points on every rupee',plan?`${plan.mult}× loyalty points`:'Free rewards as you go','Example: a year of visits, before vs after','How to join'],plan?`Regular at the salon? Our ${plan.name} membership gives you ${plan.disc}% off every service plus ${plan.mult}× points. Ask at the front desk or DM us.`:'Every visit earns you points towards free treats 🎁 Ask us how it works!','DM "MEMBER" to know more','Sun 7–9 pm'],
+ ['Your loyalty points = free treats','Story','Did you know your visits add up?',['Poll: "Did you know you earn points?"',`1 point for every ₹${st.rate}`,rw?`${rw.cost} points = ${rw.name}`:'Redeem for free services','Reply to check your balance'],`Every visit earns you points 🎁 ${rw?`Just ${rw.cost} points gets you a ${rw.name.toLowerCase()}! `:''}Reply to this story to check your balance.`,'Reply to check your points','Daily 9–10 pm'],
+ ['This or that?','Story','Which look would you pick?',['Two looks side by side','Poll sticker','Reveal the most popular','Link to book'],`Help us decide! Vote for your favourite look${forOcc} 👀`,'Vote in the poll','Thu 8–10 pm'],
+ ['A day behind the scenes','Reel','6 am to close: a day at the salon',['Opening up and setup','Morning clients (with permission)','Lunch-break moments with the team','Last client and lights off'],`Ever wondered what a day at ${st.name} looks like? This is our happy place 💕`,'Follow for more behind the scenes','Sun 6–8 pm'],
+ [`Trend lookbook${forOcc}`,'Carousel','5 looks everyone will ask about',['Cover with the occasion','Look 1','Look 2','Look 3','Look 4','Book your look'],`Planning your look${forOcc}? Here are the styles our clients are loving right now. Which one is you? 💫`,'Comment the number you love','Sat 12–2 pm']];
+ const pref={['Sell memberships']:[7],['Promote loyalty rewards']:[8],['Introduce the team']:[3,10],['Hair & skin care tips']:[1,2,6],['Show off our work']:[0,4,11],['Boost engagement']:[9,2],['Get more bookings']:[4,0,11]}[o.goal]||[];
+ const order=[...pref,...[...B.keys()].filter(i=>!pref.includes(i)).sort(()=>Math.random()-.5)].slice(0,n);
+ const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+ return order.map((i,k)=>{const b=B[i];return{day:n===7?days[k]:'',title:b[0],format:o.platform.includes('Stor')?'Story':b[1],hook:b[2],shots:b[3],caption:b[4],hashtags:tag,cta:b[5],bestTime:b[6]}})}
+$('#ideaForm').addEventListener('submit',async e=>{e.preventDefault();const fd=new FormData(e.target);const o=Object.fromEntries(fd);const n=+o.mode;const st=ST();
+ const btn=$('#iGo');btn.disabled=true;btn.textContent='Generating…';$('#iNote').textContent='';
+ let ideas=null,ai=false;
+ try{const sample=window.claude&&window.claude.use?await window.claude.use('sample'):null;
+  if(sample){const pop={};all('visits').forEach(v=>(v.services||[]).forEach(s=>pop[s]=(pop[s]||0)+1));
+   const prompt=`You are a social media strategist for a beauty salon in India.
+Salon: ${st.name}${st.city?', '+st.city:''}${st.insta?' ('+st.insta+')':''}.
+Services and prices: ${st.services.map(s=>s.name+' ₹'+s.price).join('; ')}.
+Membership plans: ${all('plans').map(p=>`${p.name} ₹${p.price}/${p.months} months, ${p.disc}% off, ${p.mult}x points`).join('; ')||'none'}.
+Loyalty: 1 point per ₹${st.rate}; rewards: ${all('rewards').map(r=>r.name+' for '+r.cost+' points').join('; ')||'none'}.
+Most booked services: ${Object.entries(pop).sort((a,b)=>b[1]-a[1]).slice(0,5).map(x=>x[0]).join(', ')||'unknown'}.
+Stylists: ${st.stylists.join(', ')}. Today is ${today()}.
+Platform: ${o.platform}. Goal: ${o.goal}. Service focus: ${o.service||'any'}. Occasion: ${o.occasion||'none'}. Tone: ${o.tone}. Caption language: ${o.lang}.
+${n===7?'Make a 7-day content calendar, Monday to Sunday, mixing formats.':'Give 5 distinct, specific post ideas.'}
+Return JSON only: an array of ${n} objects with keys: day (${n===7?'"Mon".."Sun"':'""'}), title, format (Reel, Carousel, Static post, Story or Short), hook (the first line or first 3 seconds), shots (array of 3-5 short shot or slide descriptions), caption (ready to post, 40-90 words, in ${o.lang}, 1-3 emoji), hashtags (array of 8-12${st.city?', including 2-3 for '+st.city:''}), cta, bestTime (day and time window, Indian audience).
+Only mention prices, discounts or offers listed above. Never invent client reviews or testimonials.`;
+   let v=await sample.json(prompt,{modelTier:'default'});if(v&&!Array.isArray(v))v=v.ideas||Object.values(v).find(Array.isArray);
+   if(Array.isArray(v)&&v.length){ideas=v;ai=true}}}
+ catch(err){if(err&&err.code==='rate_limited')$('#iNote').textContent='Claude is busy, showing ready-made ideas instead.'}
+ if(!ideas){ideas=localIdeas(o,n);if(!$('#iNote').textContent)$('#iNote').textContent='Fresh ideas for your salon. Tap Generate again for a new mix.'}
+ else $('#iNote').textContent='Written by Claude for your salon. Check every detail before posting.';
+ lastIdeas=ideas.map(i=>({...i,shots:Array.isArray(i.shots)?i.shots:[],hashtags:Array.isArray(i.hashtags)?i.hashtags:String(i.hashtags||'').split(/\s+/).filter(Boolean)}));
+ $('#iOut').innerHTML=lastIdeas.map((i,k)=>ideaCard(i,false,k)).join('');btn.disabled=false;btn.textContent='Generate again';});
+
+/* ---------- messages ---------- */
+const nextReward=pts=>{const rw=all('rewards').sort((a,b)=>a.cost-b.cost);const can=rw.filter(r=>r.cost<=pts).pop();const nx=rw.find(r=>r.cost>pts);return can?`That's enough for a ${can.name.toLowerCase()}! Just mention it at your next visit.`:nx?`Only ${nx.cost-pts} more points to a free ${nx.name.toLowerCase()}!`:''};
+const TPL={
+ points:['Points balance',(c,x,st)=>`Hi ${first(c.name)}! You have ${x.pts} loyalty points at ${st.name}. ${nextReward(x.pts)} 💖`],
+ reminder:['Appointment reminder',(c,x,st)=>{const a=all('appts').filter(a=>a.clientId===c.id&&a.status==='booked'&&a.date>=today()).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time))[0];return a?`Hi ${first(c.name)}, a friendly reminder of your ${a.service} appointment at ${st.name} on ${fmtS(a.date)} at ${a.time}${a.stylist?' with '+a.stylist:''}. Reply here if you need to reschedule. See you soon! ✨`:`Hi ${first(c.name)}, just checking in from ${st.name}! Would you like to book your next appointment? Reply with a day and time that suits you.`}],
+ birthday:['Birthday wish',(c,x,st)=>`Happy birthday, ${first(c.name)}! 🎂 Wishing you a gorgeous year ahead from all of us at ${st.name}. We've added ${st.bday} bonus points to your account – come treat yourself this month! ✨`],
+ renewal:['Membership renewal',(c,x,st)=>{const p=S.plans.get(c.planId);return p?`Hi ${first(c.name)}, your ${p.name} membership at ${st.name} ends on ${fmtD(c.planEnd)}. Renew before then to keep your ${p.disc}% discount and ${p.mult}× points on every visit. Reply YES and we'll set it up for you 💖`:`Hi ${first(c.name)}, did you know our members save on every visit at ${st.name}? Reply to hear about our membership plans.`}],
+ winback:['We miss you',(c,x,st)=>`Hi ${first(c.name)}, we've missed you at ${st.name}! It's been a while since your last visit${x.last?' on '+fmtD(x.last):''}. ${c.stylist?c.stylist+' would':'We would'} love to see you again – and you have ${x.pts} points waiting. Reply to book a slot 💇‍♀️`],
+ thanks:['Thank you + review',(c,x,st)=>{const v=x.visits[0];return `Thank you for visiting ${st.name} today, ${first(c.name)}! 💖 ${v&&v.pts?`You earned ${v.pts} points (balance: ${x.pts}). `:''}If you loved your ${v?(v.services||[])[0]?.toLowerCase()||'look':'look'}, a quick Google review would mean the world to us${st.review?': '+st.review:'.'}`}],
+ referral:['Refer a friend',(c,x,st)=>`Hi ${first(c.name)}! Loving your look? Refer a friend to ${st.name} and you'll get ${st.ref} bonus points when they visit. Just ask them to mention your name at the front desk 🌸`],
+ anniv:['Anniversary wish',(c,x,st)=>`Happy anniversary, ${first(c.name)}! 💐 Planning a celebration? Let ${st.name} get you ready – reply to book your hair and makeup.`]};
+$('#mTpl').innerHTML=Object.entries(TPL).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('');
+function genMsg(){const c=S.clients.get($('#mClient').value);const k=$('#mTpl').value;if(!c){$('#mText').value='';updWa();return}$('#mText').value=TPL[k][1](c,ix(c.id),ST());updWa()}
+function updWa(){const c=S.clients.get($('#mClient').value);let d=(c?.phone||'').replace(/\D/g,'');if(d.length===10)d='91'+d;const a=$('#mWa');
+ a.href=d?`https://wa.me/${d}?text=${encodeURIComponent($('#mText').value)}`:'https://wa.me/';$('#mPhone').textContent=c?(c.consent===false?'Note: this client opted out of WhatsApp offers. Send only service messages like reminders.':`Sends to ${c.phone||'no phone saved'}.`):''}
+$('#mTpl').addEventListener('change',()=>{genMsg();rWho()});$('#mClient').addEventListener('change',genMsg);$('#mText').addEventListener('input',updWa);
+$('#mCopy').onclick=()=>copy($('#mText').value);
+function rWho(){const k=$('#mTpl').value,t=today(),st=ST();let list=[];
+ const cs=all('clients');
+ if(k==='birthday')list=cs.filter(c=>{const b=daysToBday(c.birthday);return b!==null&&b<=14});
+ else if(k==='anniv')list=cs.filter(c=>{const b=daysToBday(c.anniv);return b!==null&&b<=14});
+ else if(k==='renewal')list=cs.filter(c=>c.planEnd&&diff(t,c.planEnd)<=14&&diff(t,c.planEnd)>=-30);
+ else if(k==='winback')list=cs.filter(c=>{const l=ix(c.id).last;return l&&diff(l,t)>=st.winback});
+ else if(k==='reminder')list=cs.filter(c=>all('appts').some(a=>a.clientId===c.id&&a.status==='booked'&&a.date>=t&&a.date<=addDays(t,2)));
+ else if(k==='thanks')list=cs.filter(c=>ix(c.id).last===t);
+ else if(k==='points'){const mn=Math.min(...all('rewards').map(r=>r.cost),Infinity);list=cs.filter(c=>ix(c.id).pts>=(isFinite(mn)?mn*0.8:1))}
+ else if(k==='referral')list=cs.filter(c=>['Gold','Platinum'].includes(tierOf(c.id))||planOf(c));
+ $('#mWhoT').textContent='Who should get "'+TPL[k][0]+'"';
+ $('#mWho').innerHTML=list.length?list.map(c=>`<li><span>${esc(c.name)} <span class="note">${esc(c.phone)}</span>${c.consent===false?' <span class="bd">opted out</span>':''}</span><button class="btn sm ghost" data-act="pickMsg" data-id="${esc(c.id)}">Write</button></li>`).join(''):'<li class="empty">No one right now.</li>';}
+function rMessages(){fillSel($('#mClient'),'<option value="">Choose a client…</option>'+clientOpts());rWho();rBulk()}
+/* ---------- bulk messages ---------- */
+const BT={festive:['Festive & wedding season',"Hi {name}! ✨ Wedding and party season is here at {salon}. Book your hair, makeup and nail appointments early to get your favourite slot. Reply to this message to book!"],
+ points:['Use your points',"Hi {name}! You have {points} loyalty points waiting at {salon} 🎁 Use them on your next visit. Reply to book a slot!"],
+ member:['Membership promotion',"Hi {name}! Did you know {salon} members save on every single visit and earn points faster? Reply MEMBER and we'll share the plans 💖"],
+ winback:['We miss you',"Hi {name}, we've missed you at {salon}! 💇‍♀️ Come back for some me-time – your {points} points are still waiting. Reply to book."],
+ newsvc:['New service launch',"Hi {name}! We've just launched something new at {salon}: (add the service and details here). Reply to book your slot ✨"],
+ thanks:['Thank you note',"Hi {name}, thank you for being a {tier} client at {salon}! 💖 We really appreciate you."],
+ custom:['Blank message','']};
+$('#bkTpl').innerHTML=Object.entries(BT).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('');
+$('#bkMsg').value=BT.festive[1];
+const fillMsg=(t,c)=>{const x=ix(c.id);return t.replace(/\{name\}/g,first(c.name)).replace(/\{points\}/g,x.pts).replace(/\{tier\}/g,tierOf(c.id)).replace(/\{stylist\}/g,c.stylist||'our team').replace(/\{salon\}/g,ST().name)};
+const waLink=(c,t)=>{let d=(c.phone||'').replace(/\D/g,'');if(d.length===10)d='91'+d;return d?`https://wa.me/${d}?text=${encodeURIComponent(t)}`:''};
+let bkSel=null,bkKey='';
+function bkFiltered(){const t=today(),m=pd(t).getMonth(),mem=$('#bkMem').value,tr=$('#bkTier').value,la=$('#bkLast').value,bd=$('#bkBd').value,sty=$('#bkSty').value,tag=$('#bkTag').value.toLowerCase().trim(),mn=+$('#bkMin').value||0,cons=$('#bkCons').checked;
+ return clients().filter(c=>{const x=ix(c.id),p=planOf(c);
+  if(cons&&c.consent===false)return false;if(!c.phone)return false;
+  if(mem==='y'&&!p||mem==='n'&&p)return false;
+  if(mem==='exp'&&!(c.planEnd&&diff(t,c.planEnd)<=30&&diff(t,c.planEnd)>=-60))return false;
+  if(tr&&tierOf(c.id)!==tr)return false;
+  if(la){const d=x.last?diff(x.last,t):null;if(la==='never'?d!==null:d===null||(la==='r30'?d>30:d<+la.slice(1)))return false}
+  if(bd){if(!c.birthday)return false;const bm=+c.birthday.slice(5,7)-1;if(bm!==(bd==='this'?m:(m+1)%12))return false}
+  if(sty&&c.stylist!==sty)return false;
+  if(tag&&!(c.tags||[]).join(' ').toLowerCase().includes(tag))return false;
+  if(x.pts<mn)return false;return true})}
+const bkChosen=()=>bkFiltered().filter(c=>bkSel.has(c.id));
+function rBulk(){fillSel($('#bkSty'),'<option value="">Any stylist</option>'+ST().stylists.map(s=>`<option>${esc(s)}</option>`).join(''));
+ const list=bkFiltered();const key=['#bkMem','#bkTier','#bkLast','#bkBd','#bkSty','#bkTag','#bkMin'].map(s=>$(s).value).join('|')+$('#bkCons').checked;
+ if(bkSel===null||key!==bkKey){bkSel=new Set(list.map(c=>c.id));bkKey=key}
+ const n=list.filter(c=>bkSel.has(c.id)).length;$('#bkCount').textContent=`${n} of ${list.length} selected`;
+ $('#bkList').innerHTML=list.length?list.map(c=>`<li><label class="bkrow"><input type="checkbox" data-bk="${esc(c.id)}" ${bkSel.has(c.id)?'checked':''}> <span class="who">${av(c.name)}<span><b style="color:var(--ink)">${esc(c.name)}</b><small>${esc(c.phone)} · ${tierOf(c.id)} · ${ix(c.id).pts} pts</small></span></span></label></li>`).join(''):'<li class="empty">No clients match these filters.</li>';
+ bkPrev();
+ const hs=all('campaigns').sort((a,b)=>(b.at||'').localeCompare(a.at||''));
+ $('#bkHist').innerHTML=hs.length?hs.slice(0,10).map(k=>`<li><span class="sm"><b>${esc(k.name)}</b> · ${fmtD(k.date)}<br><span class="mute">${(k.sent||[]).length} of ${(k.ids||[]).length} sent</span></span><span class="row">${(k.sent||[]).length<(k.ids||[]).length?`<button class="btn sm" data-act="bkResume" data-id="${esc(k.id)}">Continue</button>`:'<span class="bd">Done</span>'}<button class="btn sm ghost" data-act="bkDel" data-id="${esc(k.id)}">Remove</button></span></li>`).join(''):'<li class="empty">No bulk sends yet.</li>';}
+function bkPrev(){const c=bkChosen()[0];$('#bkPrevWho').textContent=c?'for '+c.name:'';$('#bkPrev').textContent=c?fillMsg($('#bkMsg').value,c):'Select at least one client.'}
+['#bkMem','#bkTier','#bkLast','#bkBd','#bkSty','#bkCons'].forEach(s=>$(s).addEventListener('change',rBulk));['#bkTag','#bkMin'].forEach(s=>$(s).addEventListener('input',rBulk));
+$('#bkList').addEventListener('change',e=>{const id=e.target.dataset.bk;if(!id)return;e.target.checked?bkSel.add(id):bkSel.delete(id);const list=bkFiltered();$('#bkCount').textContent=`${list.filter(c=>bkSel.has(c.id)).length} of ${list.length} selected`;bkPrev()});
+$('#bkAll').onclick=()=>{bkFiltered().forEach(c=>bkSel.add(c.id));rBulk()};$('#bkNone').onclick=()=>{bkSel.clear();rBulk()};
+$('#bkTpl').onchange=e=>{$('#bkMsg').value=BT[e.target.value][1];bkPrev()};$('#bkMsg').addEventListener('input',bkPrev);
+$('#bkNums').onclick=()=>{const cs=bkChosen();if(!cs.length)return toast('Select clients first');copy(cs.map(c=>{let d=c.phone.replace(/\D/g,'');if(d.length===10)d='+91'+d;else d='+'+d;return d}).join('\n'))};
+$('#bkCsv').onclick=()=>{const cs=bkChosen();if(!cs.length)return toast('Select clients first');const q=s=>/[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;copy(['Name,Phone,Message',...cs.map(c=>[c.name,c.phone,fillMsg($('#bkMsg').value,c)].map(v=>q(String(v))).join(','))].join('\n'))};
+$('#bkStart').onclick=async()=>{const cs=bkChosen();const t=$('#bkMsg').value.trim();if(!cs.length)return toast('Select at least one client');if(!t)return toast('Write a message first');
+ const k=await put('campaigns',{name:BT[$('#bkTpl').value][0],date:today(),at:new Date().toISOString(),msg:t,ids:cs.map(c=>c.id),sent:[]});bkRun(k.id)};
+function bkRun(kid){const k0=S.campaigns.get(kid);if(!k0)return;let i=Math.max(0,(k0.ids||[]).findIndex(id=>!(k0.sent||[]).includes(id)));
+ const draw=()=>{const k=S.campaigns.get(kid);const ids=k.ids||[],sent=new Set(k.sent||[]);if(i>=ids.length){$('#dlgT').textContent='All done';$('#dlgB').innerHTML=`<p class="empty" style="font-size:18px;color:var(--ink)">Sent ${sent.size} of ${ids.length} messages.</p><div class="row" style="justify-content:center"><button type="button" class="btn" id="bkClose">Close</button></div>`;$('#bkClose').onclick=()=>dlg.close();return}
+  const c=S.clients.get(ids[i]);const msg=c?fillMsg(k.msg,c):'';const link=c?waLink(c,msg):'';
+  $('#dlgT').textContent=`Sending ${i+1} of ${ids.length}`;
+  $('#dlgB').innerHTML=`<div style="height:8px;background:var(--blush);border-radius:4px;overflow:hidden;margin-bottom:16px"><i style="display:block;height:100%;width:${sent.size/ids.length*100}%;background:var(--wine2)"></i></div>
+  ${c?`<div class="who" style="margin-bottom:12px">${av(c.name,1)}<div><h3>${esc(c.name)}</h3><span class="mute sm">${esc(c.phone)}${sent.has(c.id)?' · <span class="up">sent</span>':''}</span></div></div>
+  <div class="calc" style="white-space:pre-line;margin-bottom:16px">${esc(msg)}</div>
+  ${link?`<a class="btn gold" id="bkGo" href="${link}" target="_blank" rel="noopener" style="display:flex;justify-content:center;align-items:center;text-decoration:none;font-size:17px">Open WhatsApp &amp; send</a>`:'<p class="down">No phone number.</p>'}`:'<p class="mute">This client was removed.</p>'}
+  <div class="row sp" style="margin-top:14px"><button type="button" class="btn ghost sm" id="bkBack" ${i?'':'disabled'}>Back</button><span class="note">${sent.size} sent</span><button type="button" class="btn ghost sm" id="bkSkip">Skip</button></div>
+  <p class="note" style="margin-top:12px">Tap the gold button, press send in WhatsApp, then come back here: the next client will be ready.</p>`;
+  if($('#bkGo'))$('#bkGo').onclick=()=>{const kk=S.campaigns.get(kid);put('campaigns',{...kk,sent:[...new Set([...(kk.sent||[]),c.id])]});setTimeout(()=>{i++;draw()},400)};
+  $('#bkBack').onclick=()=>{i=Math.max(0,i-1);draw()};$('#bkSkip').onclick=()=>{i++;draw()};};
+ modal({title:'Sending',body:''});draw();}
+
+
+/* ---------- setup ---------- */
+let setDirty=false;$('#setForm').addEventListener('input',()=>setDirty=true);
+function fillSetup(force){if(setDirty&&!force)return;const st=ST(),f=$('#setForm');['name','city','insta','review','phone','address','gst','rate','bday','ref','winback'].forEach(k=>f[k].value=st[k]??'');f.stylists.value=st.stylists.join(', ');f.services.value=st.services.map(s=>`${s.name} | ${s.price}`).join('\n');setDirty=false}
+function rSetup(){fillSetup(false);const dl=daysLeft(ACC);$('#accInfo').innerHTML=`<b>${esc(ACC.name)}</b> · ${esc(ACC.owner||'')} · ${esc(ACC.phone||'')}<br>${dl!==null?`Trial ends ${fmtD(ACC.ends)} (${Math.max(0,dl)} days left)`:'Full access'}`;$('#bkNote').textContent=mode==='db'?'Your data is stored with this page on your Claude account. A copy is still handy before big changes.':'Your data lives in this browser only. Copy a backup and keep it somewhere safe.'}
+$('#setForm').addEventListener('submit',e=>{e.preventDefault();const f=e.target;
+ const services=f.services.value.split('\n').map(l=>l.split('|')).filter(p=>p[0].trim()).map(([n,p])=>({name:n.trim(),price:+String(p||'').replace(/[^\d.]/g,'')||0}));
+ put('settings',{id:'main',name:f.name.value.trim()||'My Salon',city:f.city.value.trim(),insta:f.insta.value.trim(),phone:f.phone.value.trim(),address:f.address.value.trim(),gst:f.gst.value.trim(),review:/^https:\/\//.test(f.review.value.trim())?f.review.value.trim():'',stylists:f.stylists.value.split(',').map(s=>s.trim()).filter(Boolean),rate:+f.rate.value||100,bday:+f.bday.value||0,ref:+f.ref.value||0,winback:+f.winback.value||60,services});
+ setDirty=false;toast('Setup saved');});
+
+function starter(){if(!all('plans').length){[['Glow',1499,6,10,1.25,50,['Priority weekend booking']],['Luxe',2999,12,15,1.5,100,['One free blow-dry every month','Priority booking']],['Elite',5999,12,20,2,200,['Free hair spa every quarter','Birthday month facial','Priority booking']]].forEach(([name,price,months,disc,mult,bonus,perks])=>put('plans',{name,price,months,disc,mult,bonus,perks}))}
+ if(!all('rewards').length){[['Free blow-dry',50,'Any length'],['₹500 off any service',100,'One bill, not combinable'],['Free hair spa',150,''],['Free cleanup facial',250,''],['Free global colour',400,'Up to shoulder length']].forEach(([name,cost,desc])=>put('rewards',{name,cost,desc}))}
+ toast('Starter plans and rewards added – edit them any time');}
+function demo(){if(all('clients').some(c=>c.demo)){toast('Demo clients are already loaded');return}starter();const t=today(),st=ST();
+ const people=[['Ananya Sharma','98200 11223','1994-'+t.slice(5,7)+'-'+pad(Math.min(28,+t.slice(8,10)+5)),'Priya','Gold'],['Rohan Mehta','98111 22334','1990-03-14','Rahul',''],['Kavya Iyer','99870 33445','1998-07-22','Anjali','Luxe'],['Meera Kapoor','98330 44556','1987-11-02','Priya','Elite'],['Sana Khan','97690 55667','1996-05-30','Anjali',''],['Ishita Patel','98920 66778','2000-01-09','Priya','Glow'],['Arjun Nair','99200 77889','1992-09-18','Rahul',''],['Diya Reddy','98450 88990','1995-12-25','Anjali','']];
+ const plans=Object.fromEntries(all('plans').map(p=>[p.name,p]));
+ people.forEach(([name,phone,bd,sty,pl],i)=>{const id=uid()+i;const p=plans[pl];const start=addDays(t,-(i===2?350:60+i*10));
+  put('clients',{id,name,phone,birthday:bd,stylist:sty,created:addDays(t,-200+i*20),tags:i===0?['bride-to-be']:i===4?['curly hair']:[],consent:true,allergy:i===3?'PPD hair dye – patch test first':'',notes:i===0?'Colour: 6.3 + 20 vol':'',demo:true,...(p?{planId:p.id,planStart:start,planEnd:addDays(addMonths(start,p.months),-1)}:{})});
+  const n=i===6?2:3+(i%4);for(let k=0;k<n;k++){const ago=i===6?95+k*40:5+k*28+i*3;const s1=st.services[(i*3+k)%st.services.length],s2=st.services[(i+k*5)%st.services.length];const sub=s1.price+(k%2?s2.price:0);const disc=p?p.disc:0;const total=Math.round(sub*(1-disc/100));const pts=Math.floor(total/st.rate*(p?p.mult:1));const vid=uid()+i+k;const d=addDays(t,-ago);
+   put('visits',{id:vid,clientId:id,date:d,services:k%2?[s1.name,s2.name]:[s1.name],subtotal:sub,disc,extra:0,total,stylist:sty,pay:['UPI','Cash','Card'][k%3],pts,demo:true});if(pts)put('ledger',{clientId:id,date:d,pts,type:'earn',note:s1.name,visitId:vid,demo:true})}
+  if(i<4)put('appts',{clientId:id,service:st.services[i+2].name,date:addDays(t,i===0?0:i),time:['11:00','14:30','17:00','12:15'][i],stylist:sty,status:'booked',demo:true});});
+ toast('Demo clients loaded');location.hash='dash';}
+function clearDemo(){const ids=new Set(all('clients').filter(c=>c.demo).map(c=>c.id));if(!ids.size){toast('No demo clients to remove');return}
+ confirmBox('Remove demo clients?',`This deletes the ${ids.size} demo clients with their visits, points and appointments. Your own clients stay.`,()=>{ids.forEach(id=>del('clients',id));['visits','ledger','appts'].forEach(c=>all(c).filter(x=>x.demo||ids.has(x.clientId)).forEach(x=>del(c,x.id)));toast('Demo data removed')})}
+
+/* ---------- sales reports ---------- */
+function range(p){const t=today(),d=pd(t);let a=t,b=t;
+ if(p==='yday'){a=b=addDays(t,-1)}
+ else if(p==='week'){a=addDays(t,-((d.getDay()+6)%7))}
+ else if(p==='month'){a=t.slice(0,8)+'01'}
+ else if(p==='lmonth'){const x=new Date(d.getFullYear(),d.getMonth()-1,1);a=ymd(x);b=ymd(new Date(d.getFullYear(),d.getMonth(),0))}
+ else if(p==='q'){a=addDays(t,-89)}
+ else if(p==='year'){a=t.slice(0,4)+'-01-01'}
+ else if(p==='all'){a=all('visits').reduce((m,v)=>v.date&&v.date<m?v.date:m,t)}
+ return[a,b]}
+const isMem=v=>v.kind==='membership';
+const disc=v=>Math.max(0,(+v.subtotal||0)-(+v.total||0));
+function hbars(rows,fmt=inr,color){const mx=Math.max(1,...rows.map(r=>r[1]));const tot=rows.reduce((s,r)=>s+r[1],0)||1;
+ return rows.length?rows.map(([n,v,sub])=>`<div class="bar" style="grid-template-columns:minmax(0,8em) 1fr auto"><span>${esc(n)}</span><i style="width:${Math.max(2,v/mx*100)}%${color?';background:'+color:''}"></i><span><b>${fmt(v)}</b> <span class="note">${sub||Math.round(v/tot*100)+'%'}</span></span></div>`).join(''):'<p class="empty">No sales in this period.</p>'}
+function svcRevenue(vs){const pr=Object.fromEntries(ST().services.map(s=>[s.name,+s.price||1]));const m={};
+ vs.filter(v=>!isMem(v)).forEach(v=>{const ss=v.services||[];const w=ss.map(s=>pr[s]||1);const W=w.reduce((a,b)=>a+b,0)||1;ss.forEach((s,i)=>{m[s]=m[s]||[0,0];m[s][0]+=(+v.total||0)*w[i]/W;m[s][1]++})});
+ return Object.entries(m).sort((a,b)=>b[1][0]-a[1][0])}
+let sRows=[],sLabel='';
+function rSales(){const t=today();
+ // today
+ const tv=all('visits').filter(v=>v.date===t);const tSvc=tv.filter(v=>!isMem(v));const tRev=tv.reduce((s,v)=>s+(+v.total||0),0);
+ const pay={};tv.forEach(v=>pay[v.pay||'Other']=(pay[v.pay||'Other']||0)+(+v.total||0));
+ const yRev=all('visits').filter(v=>v.date===addDays(t,-1)).reduce((s,v)=>s+(+v.total||0),0);
+ $('#tDate').textContent=fmtS(t);
+ $('#tStats').innerHTML=[[inr(tRev),'total sales'+(yRev?` · ${tRev>=yRev?'▲':'▼'} vs yesterday ${inr(yRev)}`:'')],[tSvc.length,'bills'],[inr(tSvc.length?tSvc.reduce((s,v)=>s+(+v.total||0),0)/tSvc.length:0),'average bill'],...['UPI','Cash','Card'].map(k=>[inr(pay[k]||0),k])].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
+ const pend=all('appts').filter(a=>a.date===t&&a.status==='booked').length;
+ $('#tList').innerHTML=tv.length?`<div class="tl">${tv.map(v=>`<span>${esc(v.pay||'')}</span><span><b>${esc(cname(v.clientId))}</b> · ${esc((v.services||[]).join(', '))}${v.stylist?' · '+esc(v.stylist):''}</span><a href="#sales" data-act="bill" data-id="${esc(v.id)}" style="color:#fff;font-weight:700">${inr(v.total)} · bill</a>`).join('')}</div>${pend?`<p style="margin-top:10px">${pend} more booking${pend>1?'s':''} still to come today.</p>`:''}`:`<p>No bills yet today.${pend?` ${pend} booking${pend>1?'s':''} scheduled.`:''}</p>`;
+ // report
+ const p=$('#sP').value;if(p!=='custom'){const[a,b]=range(p);$('#sFrom').value=a;$('#sTo').value=b}
+ let a=$('#sFrom').value||t,b=$('#sTo').value||t;if(a>b)[a,b]=[b,a];
+ fillSel($('#sSty'),'<option value="">All stylists</option>'+[...new Set([...ST().stylists,...all('visits').map(v=>v.stylist).filter(Boolean)])].map(s=>`<option>${esc(s)}</option>`).join(''));
+ const sty=$('#sSty').value;
+ const inR=(v,x,y)=>v.date>=x&&v.date<=y&&(!sty||v.stylist===sty);
+ const vs=all('visits').filter(v=>inR(v,a,b)).sort((x,y)=>(y.date||'').localeCompare(x.date||''));
+ const len=diff(a,b)+1;const pa=addDays(a,-len),pb=addDays(a,-1);
+ const prev=all('visits').filter(v=>inR(v,pa,pb)).reduce((s,v)=>s+(+v.total||0),0);
+ const rev=vs.reduce((s,v)=>s+(+v.total||0),0);const svc=vs.filter(v=>!isMem(v)),mem=vs.filter(isMem);
+ const svcRev=svc.reduce((s,v)=>s+(+v.total||0),0),memRev=rev-svcRev;
+ const chg=prev?Math.round((rev-prev)/prev*100):null;
+ const led=all('ledger').filter(l=>l.date>=a&&l.date<=b);const issued=led.filter(l=>l.pts>0).reduce((s,l)=>s+l.pts,0),redeemed=Math.abs(led.filter(l=>l.type==='redeem').reduce((s,l)=>s+l.pts,0));
+ const newC=all('clients').filter(c=>c.created>=a&&c.created<=b).length;const uniq=new Set(svc.map(v=>v.clientId)).size;
+ $('#sK').innerHTML=[['Total sales',inr(rev),chg!==null?`<span class="${chg>=0?'up':'down'}">${chg>=0?'▲':'▼'} ${Math.abs(chg)}%</span> vs previous ${len} day${len>1?'s':''} (${inr(prev)})`:'No earlier period to compare','#8a1f4a'],
+ ['Bills',svc.length,`${uniq} different clients · ${newC} new clients`,'#c0607d'],
+ ['Average bill',inr(svc.length?svcRev/svc.length:0),`${inr(len?rev/len:0)} per day on average`,'#d4a24c'],
+ ['Memberships sold',mem.length,`${inr(memRev)} in membership fees`,'#5d3a6e'],
+ ['Discounts given',inr(svc.reduce((s,v)=>s+disc(v),0)),'member discounts and extra discounts','#a2452e'],
+ ['Loyalty points',issued.toLocaleString('en-IN'),`issued · ${redeemed.toLocaleString('en-IN')} redeemed`,'#2f6b5e']].map(([l,v,s,c])=>`<div class="card kpi" style="--c:${c}"><span class="lab">${l}</span><b>${v}</b><span>${s}</span></div>`).join('');
+ // chart
+ const monthly=len>62;const buckets=[];
+ if(monthly){let d=pd(a.slice(0,8)+'01');while(ymd(d)<=b){const k=ymd(d).slice(0,7);buckets.push([k,d.toLocaleDateString('en-IN',{month:'short',year:'2-digit'})]);d.setMonth(d.getMonth()+1)}}
+ else for(let i=0;i<len;i++){const k=addDays(a,i);buckets.push([k,len<=7?pd(k).toLocaleDateString('en-IN',{weekday:'short'}):String(+k.slice(8))])}
+ const sums=Object.fromEntries(buckets.map(x=>[x[0],0]));vs.forEach(v=>{const k=monthly?v.date.slice(0,7):v.date;if(k in sums)sums[k]+=+v.total||0});
+ const mx=Math.max(1,...Object.values(sums));const every=Math.ceil(buckets.length/16);
+ const best=buckets.reduce((m,x)=>sums[x[0]]>(m?sums[m[0]]:-1)?x:m,null);
+ $('#sChartT').textContent=monthly?'Monthly sales':'Daily sales';
+ $('#sChartN').textContent=rev&&best?`Best ${monthly?'month':'day'}: ${monthly?best[1]:fmtS(best[0])} · ${inr(sums[best[0]])}`:'';
+ $('#sChart').innerHTML=`<div class="cols">${buckets.map(([k,l],i)=>`<div title="${esc(monthly?l:fmtS(k))}: ${inr(sums[k])}"><i style="height:${sums[k]/mx*100}%"></i>${i%every===0?`<em>${esc(l)}</em>`:''}</div>`).join('')}</div>`;
+ // breakdowns
+ const grp=(arr,f)=>{const m={};arr.forEach(v=>{const k=f(v)||'Not set';m[k]=(m[k]||0)+(+v.total||0)});return Object.entries(m).sort((x,y)=>y[1]-x[1])};
+ $('#sPay').innerHTML=hbars(grp(vs,v=>v.pay));
+ $('#sByS').innerHTML=hbars(grp(svc,v=>v.stylist).map(([n,v])=>[n,v,svc.filter(x=>(x.stylist||'Not set')===n).length+' bills']),inr,'var(--gold)');
+ $('#sMix').innerHTML=hbars([['Services',svcRev,svc.length+' bills'],['Memberships',memRev,mem.length+' sold']].filter(r=>r[1]>0),inr,'#5d3a6e');
+ const sr=svcRevenue(vs).slice(0,8);$('#sSvc').innerHTML=hbars(sr.map(([n,[r,c]])=>[n,r,c+'×']));
+ const cl=grp(vs,v=>v.clientId).slice(0,6);
+ $('#sCli').innerHTML=cl.length?cl.map(([id,v])=>`<li><a href="#sales" class="who" style="color:inherit;text-decoration:none" data-act="profile" data-id="${esc(id)}">${av(cname(id))}<span><b>${esc(cname(id))}</b><small>${vs.filter(x=>x.clientId===id).length} bills</small></span></a><b>${inr(v)}</b></li>`).join(''):'<li class="empty">No sales in this period.</li>';
+ // bills
+ $('#sBillsT').textContent=`${vs.length} bill${vs.length===1?'':'s'} · ${fmtD(a)}${a!==b?' – '+fmtD(b):''}`;
+ const shown=vs.slice(0,300);
+ $('#sBody').innerHTML=vs.length?shown.map(v=>`<tr><td>${fmtD(v.date)}</td><td><a href="#sales" data-act="profile" data-id="${esc(v.clientId)}">${esc(cname(v.clientId))}</a></td><td>${esc((v.services||[]).join(', '))}</td><td>${esc(v.stylist)}</td><td>${esc(v.pay)}</td><td>${disc(v)?inr(disc(v)):'—'}</td><td><b>${inr(v.total)}</b></td><td><button class="btn sm ghost" data-act="bill" data-id="${esc(v.id)}">Bill</button></td></tr>`).join('')+(vs.length>300?`<tr><td colspan="8" class="note">Showing the latest 300 bills. The CSV has all ${vs.length}.</td></tr>`:'')+`<tr><td colspan="6"><b>Total</b></td><td><b>${inr(rev)}</b></td></tr>`:'<tr><td colspan="7" class="empty">No bills in this period.</td></tr>';
+ sRows=vs;sLabel=a+(a!==b?'_to_'+b:'');}
+$('#sP').addEventListener('change',rSales);
+['#sFrom','#sTo'].forEach(s=>$(s).addEventListener('change',()=>{$('#sP').value='custom';rSales()}));
+$('#sSty').addEventListener('change',rSales);
+function csv(){const q=x=>{const s=String(x??'');return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
+ const L=[['Date','Client','Phone','Items','Type','Stylist','Payment','Subtotal','Discount','Amount','Points']];
+ sRows.forEach(v=>{const c=S.clients.get(v.clientId)||{};L.push([v.date,c.name||'Removed client',c.phone||'',(v.services||[]).join('; '),isMem(v)?'Membership':'Service',v.stylist||'',v.pay||'',+v.subtotal||+v.total||0,disc(v),+v.total||0,v.pts||0])});
+ return L.map(r=>r.map(q).join(',')).join('\n')}
+const dlNS={save:async({filename,data})=>{const b=data instanceof Blob?data:new Blob([data],{type:/\.csv$/.test(filename)?'text/csv':'text/plain'});const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000)}};$('#csvDl').hidden=false;
+
+/* ---------- bills as images ---------- */
+function billItems(v){if(v.items&&v.items.length)return v.items;const pr=Object.fromEntries(ST().services.map(s=>[s.name,+s.price]));const ss=v.services||[];
+ if(ss.length===1)return[{name:ss[0],price:+v.subtotal||+v.total||0}];return ss.map(n=>({name:n,price:pr[n]??null}))}
+const billNo=v=>'INV-'+(v.date||'').replace(/-/g,'').slice(2)+'-'+String(v.id).slice(-4).toUpperCase();
+async function drawBill(v){
+ try{await Promise.all(['700 26px "Playfair Display"','400 16px "Courier Prime"','700 16px "Courier Prime"'].map(f=>document.fonts.load(f)))}catch(e){}
+ const st=ST(),c=S.clients.get(v.clientId)||{name:'Client'},items=billItems(v),x=ix(v.clientId);
+ const W=460,P=30,M='"Courier Prime","Courier New",monospace',PF='"Playfair Display",Georgia,serif',INK='#1f1a1c';
+ const cv=document.createElement('canvas');cv.width=W*2;cv.height=3200*2;const g=cv.getContext('2d');g.scale(2,2);
+ g.fillStyle='#fff';g.fillRect(0,0,W,3200);
+ const F=(w,s,f=M)=>g.font=`${w} ${s}px ${f}`;
+ const C=(t,yy)=>{g.textAlign='center';g.fillText(t,W/2,yy);g.textAlign='left'};
+ const Rt=(t,yy)=>{g.textAlign='right';g.fillText(t,W-P,yy);g.textAlign='left'};
+ const wrap=(t,max)=>{const out=[];let cur='';String(t).split(' ').forEach(w=>{const tr=cur?cur+' '+w:w;if(g.measureText(tr).width>max&&cur){out.push(cur);cur=w}else cur=tr});if(cur)out.push(cur);return out};
+ let y=36;
+ const dash=()=>{y+=14;g.strokeStyle='#8a8a8a';g.lineWidth=1;g.setLineDash([5,4]);g.beginPath();g.moveTo(P,y);g.lineTo(W-P,y);g.stroke();g.setLineDash([]);y+=8};
+ const dbl=()=>{y+=12;g.fillStyle=INK;g.fillRect(P,y,W-2*P,1.5);g.fillRect(P,y+4,W-2*P,1.5);y+=8};
+ const kv=(l,r,s=16,w=400,col=INK)=>{y+=s+8;g.fillStyle=col;F(w,s);const ls=wrap(l,W-2*P-(r?g.measureText(r).width+14:0));ls.forEach((t,i)=>{if(i)y+=s+4;g.fillText(t,P,y);if(!i&&r)Rt(r,y)})};
+ const dmy=s=>s?s.slice(8,10)+'/'+s.slice(5,7)+'/'+s.slice(0,4):'';
+ // header
+ g.fillStyle='#4a0f27';g.beginPath();g.arc(W/2,y+24,24,0,7);g.fill();g.fillStyle='#d4a24c';F(700,24,PF);C((st.name.trim()[0]||'S').toUpperCase(),y+33);y+=82;
+ g.fillStyle=INK;F(700,26,PF);wrap(st.name,W-2*P).forEach((l,i)=>{if(i)y+=30;C(l,y)});
+ F(400,14);g.fillStyle='#444';
+ [st.address,[st.city,st.phone?'Ph: '+st.phone:''].filter(Boolean).join('  |  '),st.gst?'GSTIN: '+st.gst:''].filter(Boolean).forEach(t=>wrap(t,W-2*P).forEach(l=>{y+=20;C(l,y)}));
+ dash();y+=22;g.fillStyle=INK;F(700,18);C('BILL',y);y+=4;dash();
+ kv('Bill No: '+billNo(v).replace('INV-',''),'');kv('Date: '+dmy(v.date),v.time?'Time: '+v.time:'');
+ kv('Name: '+c.name,'');if(c.phone)kv('Phone: '+c.phone,'');
+ if(v.stylist)kv('Stylist: '+v.stylist,'');const pl=S.plans.get(c.planId);if(v.disc&&pl)kv('Member: '+pl.name+' ('+v.disc+'% off)','');
+ dash();kv('Item','Amount',16,700);dash();
+ items.forEach((it,i)=>kv((i+1)+'. '+it.name,it.price==null?'':inr(it.price)));
+ dash();
+ kv('Subtotal',inr(v.subtotal||v.total));
+ if(v.disc)kv(`Member discount ${v.disc}%`,'-'+inr(Math.round((+v.subtotal||0)*v.disc/100)));
+ if(v.extra)kv('Discount','-'+inr(v.extra));
+ dbl();kv('TOTAL',inr(v.total),24,700);dbl();
+ kv('Paid by: '+(v.pay||'-'),'Items: '+items.length,15);
+ const sv=Math.max(0,(+v.subtotal||0)-(+v.total||0));
+ if(sv){y+=30;g.fillStyle='#1f6f43';F(700,16);C(`** You saved ${inr(sv)} today **`,y)}
+ dash();
+ kv('Points earned','+'+(v.pts||0),15,700,'#8a1f4a');kv('Points balance',String(x.pts),15);
+ const nx=all('rewards').sort((a,b)=>a.cost-b.cost).find(r=>r.cost>x.pts);
+ if(nx){F(400,14);g.fillStyle='#555';wrap(`${nx.cost-x.pts} more points for a free ${nx.name.toLowerCase()}`,W-2*P).forEach(l=>{y+=20;C(l,y)})}
+ dash();y+=30;g.fillStyle=INK;F(700,22,PF);C('Thank you, '+first(c.name)+'!',y);
+ y+=22;F(400,14);g.fillStyle='#444';C('Please visit again',y);if(st.insta){y+=20;C('Follow us '+st.insta,y)}
+ y+=26;F(400,11);g.fillStyle='#888';C('Computer generated bill. No signature needed.',y);
+ const fh=y+28,Z=9,O=26,OW=W+O*2,OH=fh+O*2;
+ const out=document.createElement('canvas');out.width=OW*2;out.height=OH*2;const o=out.getContext('2d');o.scale(2,2);
+ o.fillStyle='#f3e3dd';o.fillRect(0,0,OW,OH);
+ const path=new Path2D();path.moveTo(O,O+Z);for(let i=0,xx=O;xx<O+W;i++){xx=Math.min(O+W,xx+Z);path.lineTo(xx,i%2?O+Z:O)}
+ path.lineTo(O+W,O+fh-Z);for(let i=0,xx=O+W;xx>O;i++){xx=Math.max(O,xx-Z);path.lineTo(xx,i%2?O+fh-Z:O+fh)}path.closePath();
+ o.save();o.shadowColor='#4a0f2740';o.shadowBlur=18;o.shadowOffsetY=6;o.fillStyle='#fff';o.fill(path);o.restore();
+ o.save();o.clip(path);o.drawImage(cv,0,0,W*2,fh*2,O,O,W,fh);o.restore();
+ return out}
+let billBlob=null;
+async function billModal(id){const v=S.visits.get(id);if(!v)return;const c=S.clients.get(v.clientId)||{};const st=ST();
+ modal({title:'Bill · '+(c.name||''),body:'<p class="empty">Making the bill…</p>'});const tok=dOpts;
+ const cv=await drawBill(v);if(dOpts!==tok)return;const url=cv.toDataURL('image/png');billBlob=null;cv.toBlob(b=>billBlob=b,'image/png');
+ const x=ix(v.clientId);const msg=`Hi ${first(c.name)}, thank you for visiting ${st.name}! 💖 Here is your bill for ${fmtD(v.date)}: ${inr(v.total)}${v.pts?`. You earned ${v.pts} points (balance: ${x.pts})`:''}. See you again soon!`;
+ let d=(c.phone||'').replace(/\D/g,'');if(d.length===10)d='91'+d;
+ $('#dlgB').innerHTML=`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px;align-items:start">
+ <img src="${url}" alt="Bill image for ${esc(c.name)}" style="width:100%;max-width:360px;justify-self:center;border-radius:14px;border:1px solid var(--line);box-shadow:var(--sh)">
+ <div><h3 style="margin-bottom:10px">Send on WhatsApp</h3>
+ <ol class="sm" style="padding-left:20px;margin:0 0 14px"><li>${dlNS?'Download or copy':'Copy'} the bill image${' '}<span class="mute">(on a phone you can also press and hold the bill → Save or Share)</span></li><li>Open the WhatsApp chat: the message is already typed</li><li>Tap the attach icon and pick the image, or paste it, then send</li></ol>
+ <div class="row">${dlNS?'<button type="button" class="btn" id="bDl">Download image</button>':''}<button type="button" class="btn ghost" id="bCp">Copy image</button>
+ <a class="btn gold" style="text-decoration:none" target="_blank" rel="noopener" href="${d?`https://wa.me/${d}?text=${encodeURIComponent(msg)}`:'https://wa.me/'}">Open WhatsApp chat</a></div>
+ <label style="margin-top:14px">Message<textarea id="bMsg" rows="4">${esc(msg)}</textarea></label>
+ ${c.phone?'':'<p class="note down">No phone number saved for this client.</p>'}</div></div>`;
+ const getBlob=()=>billBlob?Promise.resolve(billBlob):new Promise(r=>cv.toBlob(r,'image/png'));
+ if($('#bDl'))$('#bDl').onclick=async()=>{try{await dlNS.save({filename:`${billNo(v)}_${(c.name||'client').replace(/[^a-z0-9]+/gi,'_')}.png`,data:await getBlob()});toast('Bill image saved')}catch(e){toast('Not saved. Press and hold the bill to save it instead')}};
+ $('#bCp').onclick=async()=>{try{await navigator.clipboard.write([new ClipboardItem({'image/png':getBlob()})]);toast('Bill copied: paste it in the WhatsApp chat')}catch(e){toast('Copy not allowed here. Use Download, or press and hold the bill')}};
+ $('#bMsg').oninput=e=>{const a=$('#dlgB a.btn.gold');if(d)a.href=`https://wa.me/${d}?text=${encodeURIComponent(e.target.value)}`};}
+
+/* ---------- actions ---------- */
+document.addEventListener('click',e=>{if(e.target.closest('.spanel a,.spanel [data-act]'))closeSheet();const el=e.target.closest('[data-act]');if(!el)return;const a=el.dataset.act,id=el.dataset.id;
+ if(el.tagName==='A')e.preventDefault();
+ const F={
+ newClient:()=>clientForm(),editClient:()=>clientForm(id),profile:()=>openProfile(id),
+ delClient:()=>confirmBox('Delete client?',`Delete <b>${esc(cname(id))}</b> and all their visits, points and appointments? This can't be undone.`,()=>{['visits','ledger','appts'].forEach(c=>all(c).filter(x=>x.clientId===id).forEach(x=>del(c,x.id)));del('clients',id);toast('Client deleted')}),
+ newVisit:()=>visitForm({clientId:id}),newAppt:()=>apptForm({clientId:id}),editAppt:()=>apptForm({},id),
+ done:()=>{const ap=S.appts.get(id);visitForm({clientId:ap.clientId,service:ap.service,stylist:ap.stylist,apptId:id})},
+ apptStatus:()=>{const ap=S.appts.get(id);put('appts',{...ap,status:el.dataset.s});toast('Marked '+el.dataset.s)},
+ delAppt:()=>del('appts',id),
+ delVisit:()=>confirmBox('Delete visit?','The visit and the points it earned will be removed.',()=>{all('ledger').filter(l=>l.visitId===id).forEach(l=>del('ledger',l.id));del('visits',id)}),
+ assign:()=>assignForm(id),redeem:()=>redeemForm(id),bonus:()=>bonusForm(id),
+ newPlan:()=>planForm(),editPlan:()=>planForm(id),delPlan:()=>confirmBox('Delete plan?','Clients on this plan keep their dates but lose the discount.',()=>del('plans',id)),
+ newReward:()=>rewardForm(),editReward:()=>rewardForm(id),delReward:()=>confirmBox('Delete reward?','It will be removed from the catalogue.',()=>del('rewards',id)),
+ msg:()=>{if(dlg.open)dlg.close();location.hash='messages';setTimeout(()=>{rMessages();$('#mTpl').value=el.dataset.t||'points';$('#mClient').value=id;genMsg();rWho()},0)},
+ pickMsg:()=>{$('#mClient').value=id;genMsg()},
+ saveIdea:()=>{put('ideas',{...lastIdeas[+id],saved:new Date().toISOString()});toast('Idea saved')},
+ delIdea:()=>del('ideas',id),
+ copyIdea:()=>{const i=el.dataset.s==='1'?S.ideas.get(id):lastIdeas[+id];copy(i.caption+'\n\n'+(i.hashtags||[]).map(h=>h.startsWith('#')?h:'#'+h).join(' '))},
+ starter,demo,clearDemo,
+ closeSheet,
+ logout:()=>logout(),
+ chPin:()=>modal({title:'Change PIN',submit:'Save PIN',body:'<div class="fg2"><label>Current PIN<input name="o" type="password" inputmode="numeric" maxlength="4" required></label><label>New 4-digit PIN<input name="n" type="password" inputmode="numeric" pattern="\\d{4}" maxlength="4" required></label></div>',async onSubmit(fd){if((await sha(ACC.id+':'+fd.get('o')))!==ACC.pin){toast('Current PIN is wrong');return false}if(!/^\d{4}$/.test(fd.get('n'))){toast('PIN must be 4 digits');return false}ACC.pin=await sha(ACC.id+':'+fd.get('n'));updAcc(ACC);toast('PIN changed')}}),
+ rmSalon:()=>confirmBox('Remove this salon from this device?',`All of <b>${esc(ACC.name)}</b>'s clients, visits and settings on this device will be deleted. Copy a backup first if you need it.`,()=>{try{localStorage.removeItem(LK)}catch(e){}saveAccounts(accounts().filter(a=>a.id!==ACC.id));setTimeout(logout,0)}),
+ bill:()=>billModal(id),
+ bkResume:()=>bkRun(id),bkDel:()=>del('campaigns',id),
+ more:()=>openSheet(`<h3>More</h3><div class="tiles">${MORE.map(k=>tile(k,TABS.find(t=>t[0]===k)[1])).join('')}${tile('clients','Log out','logout')}</div>`),
+ fab:()=>openSheet(`<h3>Quick add</h3><div class="tiles">${tile('clients','New client','newClient')}${tile('visits','Log visit','newVisit')}${tile('appts','Book appointment','newAppt')}${tile('members','Sell membership','pickMember')}${tile('messages','Send message')}${tile('content','Content idea')}</div>`),
+ pickMember:()=>{if(!S.clients.size){toast('Add a client first');clientForm();return}modal({title:'Sell membership',submit:'Next',body:`<label>Client<select name="c">${clientOpts()}</select></label>`,onSubmit(fd){setTimeout(()=>assignForm(fd.get('c')),0)}})},
+ csvCopy:()=>copy(csv()),
+ csvDl:async()=>{try{await dlNS.save({filename:`sales_${sLabel}.csv`,data:csv()});toast('Download started')}catch(err){toast('Download was not saved')}},
+ export:()=>{const o={};COLS.forEach(c=>o[c]=all(c));const txt=JSON.stringify(o);modal({title:'Backup',body:`<p class="sm mute">Copy this text and keep it in a safe place (notes app, email to yourself).</p><textarea readonly rows="8" id="bkT">${esc(txt)}</textarea><div class="row" style="margin-top:10px"><button type="button" class="btn" id="bkC">Copy backup</button></div>`,onMount(){$('#bkC').onclick=()=>copy(txt)}})},
+ import:()=>modal({title:'Restore from backup',submit:'Restore',body:'<p class="sm mute">Paste a backup copied from this app. Records with the same id are replaced; nothing else is deleted.</p><textarea name="j" rows="8" required></textarea>',onSubmit(fd){try{const o=JSON.parse(fd.get('j'));let n=0;COLS.forEach(c=>(o[c]||[]).forEach(x=>{if(x&&x.id){put(c,x);n++}}));toast(`Restored ${n} records`)}catch(err){toast('That backup could not be read');return false}}})};
+ F[a]&&F[a]();});
+
+/* ---------- welcome page, PIN login, trials ---------- */
+const ACC_KEY='salon:accounts',SES_KEY='salon:session',ISS_KEY='salon:admin:issued';
+const accounts=()=>{try{return JSON.parse(localStorage.getItem(ACC_KEY)||'[]')}catch(e){return[]}};
+const saveAccounts=a=>{try{localStorage.setItem(ACC_KEY,JSON.stringify(a))}catch(e){toast('This browser is blocking storage')}};
+const updAcc=acc=>saveAccounts(accounts().map(a=>a.id===acc.id?acc:a));
+async function sha(s){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return'x'+(h>>>0).toString(16)}}
+const b64e=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const b64d=s=>JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/')))));
+async function makeCode(o){const p=b64e(o);return p+'.'+(await sha(CODE_SECRET+p)).slice(0,10)}
+async function readCode(c){try{c=String(c||'').trim();const m=c.match(/[?&]trial=([^&\s#]+)/);if(m)c=decodeURIComponent(m[1]);const[p,s]=c.split('.');if(!p||!s||(await sha(CODE_SECRET+p)).slice(0,10)!==s)return null;return b64d(p)}catch(e){return null}}
+const ten=s=>String(s||'').replace(/\D/g,'').slice(-10);
+const waNum=s=>{let d=String(s||'').replace(/\D/g,'');return d.length===10?'91'+d:d};
+const daysLeft=acc=>acc&&acc.ends?diff(today(),acc.ends):null;
+let ACC=null,gView='',gArg=null,pinBuf='',pinFails=0,pinLock=0;
+const G=$('#gate');
+const BI=k=>`<svg viewBox="0 0 24 24">${IC[k]}</svg>`;
+const mark=()=>`<div class="lbrand"><div class="logo">${esc((BRAND.name||'S')[0])}</div><b>${esc(BRAND.name)}</b></div>`;
+const askBtn=(cls='gold')=>BRAND.whatsapp?`<a class="btn ${cls}" style="text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/${waNum(BRAND.whatsapp)}?text=${encodeURIComponent('Hi, I would like a free trial of '+BRAND.name+' for my salon.')}">Ask for a free trial</a>`:'';
+const GV={
+home:()=>`<section class="land"><div class="lin"><header class="lnav">${mark()}<button class="btn ghost lgh" data-g="login">Log in</button></header>
+<div class="lhero"><div><h1>Your salon's clients, memberships and bills in one app.</h1><p>${esc(BRAND.tagline)}</p>
+<div class="row">${ALLOW_SELF_TRIAL?'<button class="btn gold" data-g="trial">Start free trial</button>':askBtn()}<button class="btn ghost lgh" data-g="code">I have a trial link</button></div>
+<p class="lsm">Works on any phone or computer. Nothing to install. ${TRIAL_DAYS}-day free trial.</p></div>
+<div><div class="phone"><div class="scr"><div class="ph1"><small>Good evening</small><b>Glow Studio</b><div class="ps"><span><b>6</b>bookings</span><span><b>₹14,200</b>today</span><span><b>2</b>birthdays</span></div></div>
+<div class="pl">${[['AS','Ananya S.','11:00 · Hair spa','a0'],['RM','Rohan M.','12:30 · Haircut','a5'],['KI','Kavya I.','14:00 · Facial','a1'],['DR','Diya R.','16:15 · Colour','a3']].map(r=>`<div><span class="av ${r[3]}">${r[0]}</span><span><b>${r[1]}</b><small>${r[2]}</small></span><i>Done</i></div>`).join('')}</div>
+<div class="pb">${['dash','sales','clients','appts'].map((k,i)=>`<span class="${i?'':'on'}">${BI(k)}</span>`).join('')}</div></div></div><p class="lsm" style="text-align:center">Sample screen</p></div></div></div></section>
+<section class="lin feat"><h2>Everything a salon needs at the front desk</h2><div class="fgrid">${[['clients','Client profiles','Visit history, colour formulas, allergies, birthdays and preferred stylist.'],['members','Memberships & points','Sell plans with automatic discounts. Clients earn points and redeem rewards.'],['appts','Appointments','Book, remind and bill in one tap. Track no-shows.'],['messages','WhatsApp bills & messages','Send receipt-style bills, birthday wishes and offers to the right clients.'],['sales','Sales reports','Today\'s takings, payment split, stylist sales and CSV export.'],['content','Social media ideas','Reels, captions and hashtags for every festival and season.']].map(f=>`<div class="card">${BI(f[0])}<h3>${f[1]}</h3><p class="mute sm">${f[2]}</p></div>`).join('')}</div></section>
+<section class="lin feat" style="padding-top:0"><h2>How the trial works</h2><div class="steps">${[['We send you a trial link','Usually on WhatsApp, with your salon name already filled in.'],['Open it and set a 4-digit PIN','Only someone with the PIN can open your salon on that device.'],['Add clients and start billing','Try every feature free for '+TRIAL_DAYS+' days.']].map((s,i)=>`<div class="card"><b class="n">${i+1}</b><h3>${s[0]}</h3><p class="mute sm">${s[1]}</p></div>`).join('')}</div></section>
+<footer class="lfoot"><div class="lin row sp"><span>${esc(BRAND.name)}${BRAND.email?' · '+esc(BRAND.email):''}${BRAND.whatsapp?' · WhatsApp '+esc(BRAND.whatsapp):''}</span><button class="lnk" data-g="admin">Team login</button></div></footer>`,
+login:()=>{const a=accounts();return auth(`<h2>Log in</h2><p class="mute sm">Choose your salon on this device.</p>
+<div class="accs">${a.length?a.map(x=>`<button data-g="acc" data-id="${esc(x.id)}">${av(x.name)}<span><b>${esc(x.name)}</b><small>${esc(x.owner||'')}${x.ends?' · trial till '+fmtD(x.ends):''}</small></span></button>`).join(''):'<p class="empty">No salon is set up on this device yet.</p>'}</div>
+<div class="row" style="margin-top:16px">${ALLOW_SELF_TRIAL?'<button class="btn" data-g="trial">Start a free trial</button>':''}<button class="btn ghost" data-g="code">I have a trial link</button></div>`)},
+pin:acc=>auth(`<div style="text-align:center">${av(acc.name,1)}<h2 style="margin:10px 0 4px">${esc(acc.name)}</h2><p class="mute sm">Enter your 4-digit PIN</p>
+<div class="dots" id="dots">${'<i></i>'.repeat(4)}</div><p class="sm down" id="pinMsg" style="min-height:22px"></p>
+<div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-g="key" data-k="${n}">${n}</button>`).join('')}<button data-g="forgot" class="sm" style="font-size:13px">Forgot</button><button data-g="key" data-k="0">0</button><button data-g="key" data-k="del" aria-label="Delete">⌫</button></div>
+<label class="chk" style="justify-content:center;margin-top:14px"><input type="checkbox" id="remember"> Keep me logged in on this device</label>
+<button class="lnk" data-g="login" style="margin-top:8px">Not your salon?</button></div>`),
+code:()=>auth(`<h2>Your trial link</h2><p class="mute sm">Paste the link or code we sent you on WhatsApp.</p>
+<form data-f="code"><label>Trial link or code<textarea name="c" rows="3" required autofocus></textarea></label><p class="sm down" id="gErr"></p><button class="btn" style="width:100%">Continue</button></form>
+${!ALLOW_SELF_TRIAL&&BRAND.whatsapp?`<p class="sm mute" style="margin-top:16px">No link yet? ${askBtn('ghost sm')}</p>`:''}<button class="lnk" data-g="home">Back</button>`),
+trial:info=>auth(`<h2>${info?'Welcome, '+esc(first(info.o||info.n)):'Start your free trial'}</h2><p class="mute sm">${info?`Your trial of ${esc(BRAND.name)} runs until <b>${fmtD(info.e)}</b>. Check your details and set a PIN.`:`Try everything free for ${TRIAL_DAYS} days.`}</p>
+<form data-f="trial"><div class="fg2" style="grid-template-columns:1fr"><label>Salon name<input name="n" required value="${esc(info?.n)}"></label><label>Owner name<input name="o" required value="${esc(info?.o)}"></label>
+<label>Phone<input name="p" required inputmode="tel" value="${esc(info?.p)}"></label><label>City<input name="c" value="${esc(info?.c)}"></label>
+<label>Create a 4-digit PIN<input name="pin" type="password" inputmode="numeric" pattern="\\d{4}" maxlength="4" required></label><label>Type the PIN again<input name="pin2" type="password" inputmode="numeric" pattern="\\d{4}" maxlength="4" required></label></div>
+<p class="sm down" id="gErr"></p><button class="btn gold" style="width:100%">Open my salon</button></form><p class="note">Your salon's data is saved on this device. Use Setup → Copy backup to keep a copy.</p><button class="lnk" data-g="home">Back</button>`),
+expired:acc=>auth(`<h2>Your trial has ended</h2><p class="mute sm">${esc(acc.name)}'s trial ended on ${fmtD(acc.ends)}. Your data is safe on this device. Contact us to continue, then enter the code we send you.</p>
+${askBtn().replace('Ask for a free trial','Continue on WhatsApp')}
+<form data-f="extend" style="margin-top:14px"><label>Extension code<input name="c" required></label><p class="sm down" id="gErr"></p><button class="btn" style="width:100%">Unlock</button></form>
+<div class="row" style="margin-top:12px"><button class="btn ghost sm" data-g="bk">Copy my data backup</button><button class="lnk" data-g="login">Other salon</button></div>`),
+forgot:acc=>auth(`<h2>Reset your PIN</h2><p class="mute sm">Ask us for a PIN reset code for ${esc(acc.name)}, then set a new PIN.</p>
+<form data-f="reset"><div class="fg2" style="grid-template-columns:1fr"><label>Reset code<input name="c" required></label><label>New 4-digit PIN<input name="pin" type="password" inputmode="numeric" pattern="\\d{4}" maxlength="4" required></label></div><p class="sm down" id="gErr"></p><button class="btn" style="width:100%">Save new PIN</button></form><button class="lnk" data-g="back">Back</button>`),
+admin:()=>auth(`<h2>Team login</h2><p class="mute sm">For the ${esc(BRAND.name)} team to create trial links.</p><form data-f="admin"><label>Team PIN<input name="pin" type="password" inputmode="numeric" required autofocus></label><p class="sm down" id="gErr"></p><button class="btn" style="width:100%">Continue</button></form><button class="lnk" data-g="home">Back</button>`),
+panel:()=>{let iss=[];try{iss=JSON.parse(localStorage.getItem(ISS_KEY)||'[]')}catch(e){}
+ return `<div class="adm"><div class="lin"><header class="lnav">${mark()}<button class="btn ghost lgh" data-g="home">Close</button></header>
+<div class="g3" style="margin-bottom:18px">
+<div class="card"><h3>New trial link</h3><form data-f="mkTrial"><div class="fg2" style="grid-template-columns:1fr;margin-top:10px"><label>Salon name<input name="n" required></label><label>Owner name<input name="o"></label><label>Owner phone (WhatsApp)<input name="p" required inputmode="tel"></label><label>City<input name="c"></label><label>Trial days<input name="d" type="number" min="1" value="${TRIAL_DAYS}"></label></div><button class="btn gold" style="width:100%">Create link</button></form></div>
+<div class="card"><h3>Extend a trial</h3><form data-f="mkExt"><div class="fg2" style="grid-template-columns:1fr;margin-top:10px"><label>Salon phone<input name="p" required inputmode="tel"></label><label>New end date<input name="e" type="date" required value="${addDays(today(),30)}"></label></div><button class="btn" style="width:100%">Create code</button></form></div>
+<div class="card"><h3>PIN reset code</h3><form data-f="mkReset"><div class="fg2" style="grid-template-columns:1fr;margin-top:10px"><label>Salon phone<input name="p" required inputmode="tel"></label></div><p class="note">Works for 3 days.</p><button class="btn" style="width:100%">Create code</button></form></div></div>
+<div class="card" id="admOut" hidden style="margin-bottom:18px"></div>
+<div class="card"><h3>Issued on this device</h3><table class="stack" style="margin-top:8px"><thead><tr><th>Date</th><th>Type</th><th>Salon</th><th>Phone</th><th>Valid till</th></tr></thead><tbody id="issBody">${iss.length?iss.slice().reverse().map(x=>`<tr><td>${fmtD(x.at)}</td><td>${esc(x.type)}</td><td>${esc(x.n||'')}</td><td>${esc(x.p)}</td><td>${fmtD(x.e)}</td></tr>`).join(''):'<tr><td colspan="5" class="empty">Nothing yet.</td></tr>'}</tbody></table></div></div></div>`}};
+const auth=inner=>`<div class="auth"><div style="width:min(440px,100%)"><div style="margin-bottom:18px;color:#fff">${mark()}</div><div class="authc">${inner}</div></div></div>`;
+function gate(v,arg){gView=v;gArg=arg;pinBuf='';document.body.classList.add('locked');if(dlg.open)dlg.close();closeSheet();G.hidden=false;G.innerHTML=GV[v](arg);scrollTo(0,0);const f=G.querySelector('[autofocus]');if(f)f.focus()}
+const gErr=m=>{const e=$('#gErr');if(e)e.textContent=m};
+const drawDots=()=>{const d=$('#dots');if(d)[...d.children].forEach((i,k)=>i.classList.toggle('f',k<pinBuf.length))};
+async function pinKey(k){if(Date.now()<pinLock)return;if(k==='del')pinBuf=pinBuf.slice(0,-1);else if(pinBuf.length<4)pinBuf+=k;drawDots();
+ if(pinBuf.length<4)return;const acc=gArg;const ok=(await sha(acc.id+':'+pinBuf))===acc.pin;
+ if(ok){pinFails=0;const rem=$('#remember')?.checked;try{if(rem)localStorage.setItem(SES_KEY,acc.id)}catch(e){}enterApp(acc);return}
+ pinFails++;pinBuf='';const d=$('#dots');d.classList.add('shake');setTimeout(()=>{d.classList.remove('shake');drawDots()},400);
+ if(pinFails>=5){pinLock=Date.now()+30000;pinFails=0;$('#pinMsg').textContent='Too many tries. Wait 30 seconds.'}else $('#pinMsg').textContent='Wrong PIN, try again.'}
+addEventListener('keydown',e=>{if(gView==='pin'&&!G.hidden&&!e.target.closest('input,textarea')){if(/^\d$/.test(e.key))pinKey(e.key);else if(e.key==='Backspace')pinKey('del')}});
+function issue(x){let a=[];try{a=JSON.parse(localStorage.getItem(ISS_KEY)||'[]')}catch(e){}a.push({...x,at:today()});try{localStorage.setItem(ISS_KEY,JSON.stringify(a.slice(-200)))}catch(e){}const tb=$('#issBody');if(tb)tb.innerHTML=a.slice().reverse().map(x=>`<tr><td>${fmtD(x.at)}</td><td>${esc(x.type)}</td><td>${esc(x.n||'')}</td><td>${esc(x.p)}</td><td>${fmtD(x.e)}</td></tr>`).join('')}
+function admShow(title,code,msg,phone,isLink){const o=$('#admOut');o.hidden=false;
+ o.innerHTML=`<h3>${esc(title)}</h3><p class="sm mute" style="margin:6px 0">${isLink?'Link':'Code'}</p><div class="out">${esc(code)}</div><p class="sm mute" style="margin:10px 0 6px">WhatsApp message</p><div class="out" style="white-space:pre-line;overflow-wrap:anywhere;word-break:normal">${esc(msg)}</div>
+ <div class="row" style="margin-top:12px"><button class="btn ghost" id="aC1">Copy ${isLink?'link':'code'}</button><button class="btn ghost" id="aC2">Copy message</button><a class="btn gold" style="text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/${waNum(phone)}?text=${encodeURIComponent(msg)}">Send on WhatsApp</a></div>`;
+ $('#aC1').onclick=()=>copy(code);$('#aC2').onclick=()=>copy(msg);o.scrollIntoView({behavior:'smooth'})}
+const FORMS={
+ async code(fd){const info=await readCode(fd.get('c'));if(!info||info.t!=='t')return gErr('That link or code is not valid. Check it was copied fully.');if(info.e<today())return gErr('This trial link has expired. Ask us for a new one.');gate('trial',info)},
+ async trial(fd){const n=fd.get('n').trim(),p=fd.get('p').trim(),pin=fd.get('pin'),pin2=fd.get('pin2');
+  if(!/^\d{4}$/.test(pin))return gErr('The PIN must be 4 digits.');if(pin!==pin2)return gErr('The two PINs don\'t match.');if(ten(p).length<10)return gErr('Enter a 10-digit phone number.');
+  const a=accounts();if(a.some(x=>ten(x.phone)===ten(p)))return gErr('This phone already has a salon on this device. Use Log in.');
+  const info=gArg;const id=uid();const acc={id,name:n,owner:fd.get('o').trim(),phone:p,city:fd.get('c').trim(),created:today(),ends:info?info.e:addDays(today(),TRIAL_DAYS),pin:await sha(id+':'+pin)};
+  a.push(acc);saveAccounts(a);try{history.replaceState(null,'',location.pathname)}catch(e){}toast('Welcome to '+BRAND.name+'!');enterApp(acc,true)},
+ async extend(fd){const x=await readCode(fd.get('c'));const acc=gArg;if(!x||x.t!=='x'||ten(x.p)!==ten(acc.phone))return gErr('That code is not valid for this salon.');if(x.e<today())return gErr('That code has already expired.');acc.ends=x.e;updAcc(acc);toast('Unlocked until '+fmtD(x.e));gate('pin',acc)},
+ async reset(fd){const x=await readCode(fd.get('c'));const acc=gArg;if(!x||x.t!=='r'||ten(x.p)!==ten(acc.phone))return gErr('That code is not valid for this salon.');if(diff(x.i,today())>3)return gErr('That code is more than 3 days old. Ask for a new one.');
+  const pin=fd.get('pin');if(!/^\d{4}$/.test(pin))return gErr('The PIN must be 4 digits.');acc.pin=await sha(acc.id+':'+pin);updAcc(acc);toast('PIN changed');gate('pin',acc)},
+ async admin(fd){if(String(fd.get('pin'))!==String(ADMIN_PIN))return gErr('Wrong team PIN.');gate('panel')},
+ async mkTrial(fd){const d=Math.max(1,+fd.get('d')||TRIAL_DAYS);const x={t:'t',n:fd.get('n').trim(),o:fd.get('o').trim(),p:fd.get('p').trim(),c:fd.get('c').trim(),e:addDays(today(),d)};
+  const code=await makeCode(x);const link=location.origin+location.pathname+'?trial='+code;issue({type:'Trial',n:x.n,p:x.p,e:x.e});
+  admShow('Trial link for '+x.n,link,`Hi ${first(x.o||x.n)}! Here is your free ${d}-day trial of ${BRAND.name} for ${x.n} ✨\n\nOpen this link on your phone, check your details and set your own 4-digit PIN:\n${link}\n\nTip: add it to your home screen so it opens like an app.`,x.p,true)},
+ async mkExt(fd){const x={t:'x',p:fd.get('p').trim(),e:fd.get('e')};const code=await makeCode(x);issue({type:'Extension',p:x.p,e:x.e});
+  admShow('Extension code',code,`Hi! Your ${BRAND.name} access is extended until ${fmtD(x.e)}. Open the app, and on the "trial has ended" screen paste this code:\n${code}`,x.p)},
+ async mkReset(fd){const x={t:'r',p:fd.get('p').trim(),i:today()};const code=await makeCode(x);issue({type:'PIN reset',p:x.p,e:addDays(today(),3)});
+  admShow('PIN reset code',code,`Hi! Here is your ${BRAND.name} PIN reset code. On the PIN screen tap "Forgot", paste it and choose a new PIN:\n${code}`,x.p)}};
+G.addEventListener('submit',async e=>{const f=e.target.closest('form[data-f]');if(!f)return;e.preventDefault();const b=f.querySelector('button');if(b)b.disabled=true;try{await FORMS[f.dataset.f](new FormData(f))}finally{if(b)b.disabled=false}});
+G.addEventListener('click',e=>{const el=e.target.closest('[data-g]');if(!el)return;const g=el.dataset.g;
+ if(g==='key')return pinKey(el.dataset.k);
+ if(g==='acc'){const a=accounts().find(x=>x.id===el.dataset.id);if(a)gate(a.ends&&a.ends<today()?'expired':'pin',a);return}
+ if(g==='forgot')return gate('forgot',gArg);if(g==='back')return gate('pin',gArg);
+ if(g==='bk'){let raw='';try{raw=localStorage.getItem('salon:data:'+gArg.id)||'{}'}catch(e){}return copy(raw)}
+ if(g==='trial')return gate('trial',null);
+ gate(g)});
+function enterApp(acc,fresh){if(acc.ends&&acc.ends<today())return gate('expired',acc);
+ ACC=acc;try{sessionStorage.setItem(SES_KEY,acc.id)}catch(e){}
+ LK='salon:data:'+acc.id;COLS.forEach(c=>S[c]=new Map());mode='local';loadLocal();bkSel=null;setDirty=false;
+ if(!S.settings.get('main'))put('settings',{id:'main',name:acc.name,city:acc.city||'',phone:acc.phone||''});
+ gView='';G.hidden=true;G.innerHTML='';document.body.classList.remove('locked');
+ if(fresh||!location.hash)location.hash=fresh?'setup':'dash';route();
+ const dl=daysLeft(acc);if(dl!==null&&dl<=3)toast(dl<=0?'Your trial ends today':`Your trial ends in ${dl} day${dl>1?'s':''}`)}
+function logout(){try{sessionStorage.removeItem(SES_KEY);localStorage.removeItem(SES_KEY)}catch(e){}ACC=null;COLS.forEach(c=>S[c]=new Map());gate('login')}
+function boot(){const q=new URLSearchParams(location.search);
+ if(q.has('trial')){readCode(q.get('trial')).then(info=>{if(info&&info.t==='t'&&info.e>=today())gate('trial',info);else{gate('code');gErr('This trial link is not valid or has expired.')}});return}
+ if(q.has('admin'))return gate('admin');
+ let id='';try{id=sessionStorage.getItem(SES_KEY)||localStorage.getItem(SES_KEY)||''}catch(e){}
+ const acc=accounts().find(a=>a.id===id);if(acc)return enterApp(acc);
+ gate(accounts().length?'login':'home')}
+
+boot();
+}
+</script>
+</body></html>
