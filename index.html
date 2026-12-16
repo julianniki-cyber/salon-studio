@@ -1124,7 +1124,7 @@ const FORMS={
 G.addEventListener('submit',async e=>{const f=e.target.closest('form[data-f]');if(!f)return;e.preventDefault();const b=f.querySelector('button');if(b)b.disabled=true;try{await FORMS[f.dataset.f](new FormData(f))}finally{if(b)b.disabled=false}});
 G.addEventListener('click',e=>{const el=e.target.closest('[data-g]');if(!el)return;const g=el.dataset.g;
  if(g==='key')return pinKey(el.dataset.k);
- if(g==='acc'){const a=accounts().find(x=>x.id===el.dataset.id);if(a)gate(a.ends&&a.ends<today()?'expired':'pin',a);return}
+ if(g==='acc'){const a=accounts().find(x=>x.id===el.dataset.id);if(a&&a.id==='demo')return openDemo();if(a)gate(a.ends&&a.ends<today()?'expired':'pin',a);return}
  if(g==='forgot')return gate('forgot',gArg);if(g==='back')return gate('pin',gArg);
  if(g==='bk'){let raw='';try{raw=localStorage.getItem('salon:data:'+gArg.id)||'{}'}catch(e){}return copy(raw)}
  if(g==='trial')return gate('trial',null);
@@ -1137,9 +1137,13 @@ function enterApp(acc,fresh){if(acc.ends&&acc.ends<today())return gate('expired'
  if(fresh||!location.hash)location.hash=fresh?'setup':'dash';route();
  const dl=daysLeft(acc);if(dl!==null&&dl<=3)toast(dl<=0?'Your trial ends today':`Your trial ends in ${dl} day${dl>1?'s':''}`)}
 function logout(){try{sessionStorage.removeItem(SES_KEY);localStorage.removeItem(SES_KEY)}catch(e){}ACC=null;COLS.forEach(c=>S[c]=new Map());gate('login')}
+function openDemo(){let a=accounts();let acc=a.find(x=>x.id==='demo');
+ if(!acc){acc={id:'demo',name:'Glow Studio',owner:'Demo',phone:'0000000000',city:'Chennai',created:today(),pin:'',demo:true};a.push(acc);saveAccounts(a)}
+ enterApp(acc);if(!S.clients.size){put('settings',{...ST(),id:'main',name:'Glow Studio',city:'Chennai',insta:'@glowstudio',phone:'98765 43210',address:'12 Anna Nagar Main Road, Chennai'});demo()}}
 function boot(){const q=new URLSearchParams(location.search);
  if(q.has('trial')){readCode(q.get('trial')).then(info=>{if(info&&info.t==='t'&&info.e>=today())gate('trial',info);else{gate('code');gErr('This trial link is not valid or has expired.')}});return}
  if(q.has('admin'))return gate('admin');
+ if(q.has('demo'))return openDemo();
  let id='';try{id=sessionStorage.getItem(SES_KEY)||localStorage.getItem(SES_KEY)||''}catch(e){}
  const acc=accounts().find(a=>a.id===id);if(acc)return enterApp(acc);
  gate(accounts().length?'login':'home')}

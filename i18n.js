@@ -4,6 +4,7 @@
 (function(){
 const LANGS=[['en','English'],['ta','தமிழ்'],['hi','हिन्दी']];
 let lang='en';try{lang=localStorage.getItem('salon:lang')||'en'}catch(e){}
+try{const q=new URLSearchParams(location.search).get('lang');if(q&&LANGS.some(l=>l[0]===q)){lang=q;localStorage.setItem('salon:lang',q)}}catch(e){}
 if(!LANGS.some(l=>l[0]===lang))lang='en';
 const li={en:0,ta:1,hi:2}[lang];
 document.documentElement.lang=lang;
