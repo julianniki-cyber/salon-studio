@@ -262,7 +262,7 @@ tr.pout td{background:#c0392b17}tr.plow td{background:#e9a23b14}
 .slip{white-space:pre-line;font:15px/1.6 "Courier Prime","Courier New",monospace;background:var(--blush);border-radius:12px;padding:14px 16px}
 .incbig{font:700 34px/1.1 "Playfair Display",serif;color:var(--wine2);margin-bottom:6px}
 .cu-logo{width:min(250px,72%);border-radius:18px;display:block;margin:0 auto 10px}
-#sideLogo{width:100%;border-radius:16px;margin:0 0 18px;display:block;border:1px solid #d4af3740}
+#sideLogo{width:70%;max-width:160px;border-radius:14px;margin:10px auto 26px;display:block;border:1px solid #d4af3740}
 #sideLogo[hidden]{display:none}
 .logo img,.mlogo img{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}
 
@@ -309,6 +309,8 @@ tr.pout td{background:#c0392b17}tr.plow td{background:#e9a23b14}
 :root[data-brand=gold] .bar i,:root[data-brand=gold] .cols i{background:var(--gg)}
 :root[data-brand=gold] .cols div:hover i{background:#14120e}
 :root[data-brand=gold] .tags{color:#8f6b12}
+:root[data-brand=gold] a[data-act=profile]:not(.who):not(.btn){display:inline-block;color:#8f6b12;text-decoration:none;font-weight:600;border:1px solid #e3d6b6;background:#fffaf0;border-radius:999px;padding:3px 12px;line-height:1.45;transition:background .15s,border-color .15s}
+:root[data-brand=gold] a[data-act=profile]:not(.who):not(.btn):hover{background:#f7f0e0;border-color:#b8912a;color:#6d510c}
 :root[data-brand=gold] #toast{background:#14120e;color:#f3d98b;border:1px solid #d4af3788}
 :root[data-brand=gold] dialog::backdrop{background:#0d0c0a99}
 :root[data-brand=gold] .logo,:root[data-brand=gold] .mlogo{background:#000;color:#d4af37;border:1px solid #d4af3788;overflow:hidden}
@@ -788,7 +790,7 @@ const MORE=['visits','members','rewards','content','messages','setup'];
 $('#bnav').innerHTML=BN.map(([k,n])=>`<a href="#${k}" data-k="${k}" ${k==='more'?'data-act="more"':''}><svg viewBox="0 0 24 24">${k==='more'?'<circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/>':IC[k]}</svg><span>${I18.s?I18.s(n):n}</span></a>`).join('');
 const openSheet=html=>{$('#sheetB').innerHTML=html;$('#sheet').hidden=false};
 const closeSheet=()=>{$('#sheet').hidden=true};
-const tile=(k,n,act)=>act?`<button type="button" data-act="${act}"><svg viewBox="0 0 24 24">${IC[k]}</svg>${n}</button>`:`<a href="#${k}"><svg viewBox="0 0 24 24">${IC[k]}</svg>${n}</a>`;
+const tile=(k,n,act)=>CU&&CU.hide&&CU.hide.includes(k)?'':act?`<button type="button" data-act="${act}"><svg viewBox="0 0 24 24">${IC[k]}</svg>${n}</button>`:`<a href="#${k}"><svg viewBox="0 0 24 24">${IC[k]}</svg>${n}</a>`;
 addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
 let cur='dash';
 function route(){const h=location.hash.slice(1);cur=TABS.some(t=>t[0]===h)?h:'dash';$$('section[data-tab]').forEach(s=>s.classList.toggle('show',s.dataset.tab===cur));$$('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.k===cur));$('#pageT').textContent=TABS.find(t=>t[0]===cur)[1];$$('#bnav a').forEach(a=>a.classList.toggle('on',a.dataset.k===cur||(a.dataset.k==='more'&&MORE.includes(cur))));closeSheet();scrollTo(0,0);if(cur==='setup')fillSetup(true);render();}
@@ -1373,7 +1375,7 @@ function boot(){const q=new URLSearchParams(location.search);
    A salon listed here gets its own look and extra tabs. It is matched by the
    owner's phone number on the account (last 10 digits). Everyone else is unchanged.
    Preview any build with ?demo=<key>, e.g. ?demo=iniglow */
-const CUSTOM=[{key:'iniglow',phones:['8072067837'],name:'IniGlow Unisex Salon',theme:'gold',dir:'clients/iniglow/',features:['stock','staff']}];
+const CUSTOM=[{key:'iniglow',phones:['8072067837'],name:'IniGlow Unisex Salon',theme:'gold',dir:'clients/iniglow/',features:['stock','staff'],hide:['content']}];
 const custOf=acc=>acc?CUSTOM.find(c=>acc.custom===c.key||c.phones.includes(ten(acc.phone)))||null:null;
 let CU=null;const FEAT=f=>!!(CU&&CU.features.includes(f));
 const BASE_TABS=TABS.slice(),BASE_MORE=MORE.slice();
@@ -1387,6 +1389,7 @@ function applyCustom(acc){CU=custOf(acc);setBrand(CU);
  TABS.splice(0,TABS.length,...BASE_TABS);MORE.splice(0,MORE.length,...BASE_MORE);
  const add=(k,n)=>{TABS.splice(TABS.length-1,0,[k,n]);MORE.splice(MORE.length-1,0,k)};
  if(FEAT('stock'))add('stock','Inventory');if(FEAT('staff'))add('staff','Staff');
+ const hid=(CU&&CU.hide)||[];TABS.splice(0,TABS.length,...TABS.filter(t=>!hid.includes(t[0])));MORE.splice(0,MORE.length,...MORE.filter(k=>!hid.includes(k)));
  buildNav();const sl=$('#sideLogo');sl.hidden=!CU;if(CU)sl.src=CU.dir+'logo.jpg';
  if(!CU){$('#logo').textContent=$('#mlogo').textContent='S';$('#bnav a[data-k=more]')?.classList.remove('alertdot');$('#stockAlert').innerHTML=''}}
 const kpi=([l,b,s,c,cls])=>`<div class="card kpi ${cls||''}" style="--c:${c}"><span class="lab">${l}</span><b>${b}</b><span>${s}</span></div>`;
