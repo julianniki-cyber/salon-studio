@@ -59,3 +59,16 @@ The sheet's **Salons** tab also shows every salon's numbers directly. A salon ap
 - **Data stays on the salon's device.** GitHub Pages has no server or database, so each salon's clients and bills are saved in the browser they use. They won't appear on another phone, and you can't see them. Clearing browser data deletes them. Salons should use **Setup → Copy backup** regularly; **Restore from backup** brings data back on another device.
 - **The PIN is a lock, not strong security.** It stops other people using the same phone from opening the salon. Anyone who reads the page's code can see `ADMIN_PIN` and `CODE_SECRET`, and trial end dates are checked in the browser, so a technical person could get around them. This is fine for trials. For paying customers with shared data across devices, move to a real backend with logins (for example Firebase or Supabase).
 - **Bills and messages are sent by hand.** WhatsApp links open a chat with the message typed; the bill image is attached by the user.
+
+## Custom builds for individual salons
+
+A salon can get its own look and extra tabs. They switch on only for that salon's account, which is matched by the owner's phone number (the last 10 digits). Every other salon sees the standard app.
+
+Custom builds are listed in `CUSTOM` near the end of `index.html`. Each salon's logo files go in `clients/<key>/` (`logo.jpg`, `mark-96.png`, `mark-180.png`, `mark-192.png`).
+
+| Salon | Phone | Look | Extra tabs | Preview |
+|---|---|---|---|---|
+| IniGlow Unisex Salon | 8072067837 | Black and gold, IniGlow logo | Inventory, Staff | `?demo=iniglow` |
+
+- **Inventory:** products, stock in/out, and supplier details. A product linked to a service goes down by itself when that service is billed, and goes back up if the visit is deleted. When anything is low or out of stock, a large alert shows on every page, a pop-up appears once a day, and the alert has buttons to order from the supplier or tell the owner on WhatsApp.
+- **Staff:** daily attendance (present, half day, absent, leave, week off), monthly salary with leave cuts for unpaid leave, advances and payments, salary slips on WhatsApp, and an incentive calculator (a % of sales above a monthly target, plus an optional bonus). Sales are counted from bills where the staff member is picked as the stylist.

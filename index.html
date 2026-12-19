@@ -224,16 +224,114 @@ b.n{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;bac
 .sh{margin:0 0 14px}
 .bkrow{display:flex;gap:12px;align-items:center;flex:1;cursor:pointer;color:var(--ink);font-weight:500}.bkrow input{width:20px;min-height:20px;margin:0;accent-color:var(--wine2);flex:none}.bkrow small{font-weight:400}
 @media(max-width:600px){.qa{display:none}td.empty{padding:20px!important}td.empty::before{content:none!important}}
+/* ---------- stock alert, inventory & staff (custom builds) ---------- */
+#stockAlert:empty{display:none}
+.salert{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px 16px;align-items:start;padding:18px 20px;border-radius:18px;margin-bottom:18px;color:#fff;background:linear-gradient(135deg,#8e1b1b,#c0392b);border:2px solid #ff8a7a;box-shadow:0 14px 34px -14px #c0392baa;animation:sapulse 2.2s ease-in-out infinite}
+.salert.low{background:linear-gradient(135deg,#7a4a06,#c27c0e);border-color:#ffd27a;box-shadow:0 14px 34px -14px #c27c0eaa}
+@keyframes sapulse{50%{box-shadow:0 0 0 7px #ff6b5a30,0 14px 34px -14px #c0392baa}}
+.sa-i{width:54px;height:54px;border-radius:50%;background:#fff;color:#b3261e;display:grid;place-items:center;font:800 32px/1 "Manrope",sans-serif}
+.salert.low .sa-i{color:#a36605}
+.sa-t h3{font:800 23px/1.2 "Manrope","Noto Sans Tamil","Noto Sans Devanagari",sans-serif;margin:0 0 4px;color:#fff;letter-spacing:.02em;text-transform:uppercase}
+.sa-n{display:flex;gap:6px 16px;flex-wrap:wrap;font-weight:700;font-size:16px}
+.sa-chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px}
+.sa-chips span{background:#00000038;border:1px solid #ffffff55;border-radius:999px;padding:4px 11px;font-size:13px;font-weight:600}
+.sa-chips span.o{background:#fff;color:#a01d1d;border-color:#fff}
+.salert .btn{background:#fff!important;color:#1a0d05!important;border:0;text-decoration:none}
+.salert .btn.ghost{background:transparent!important;color:#fff!important;border:1px solid #ffffffaa}
+.sa-list{margin:10px 0 0;background:#0000002e;border-radius:12px;padding:4px 12px}
+.sa-list li{border-color:#ffffff30!important;color:#fff}
+@media(max-width:600px){.salert{grid-template-columns:1fr;padding:16px}.sa-i{width:44px;height:44px;font-size:26px}.sa-t h3{font-size:20px}.salert .row .btn{flex:1 1 auto}}
+.nb{margin-left:auto;background:#d93a2b;color:#fff;border-radius:999px;font-size:12px;font-weight:800;padding:1px 8px;line-height:1.5}
+#bnav a.alertdot{position:relative}
+#bnav a.alertdot::after{content:"";position:absolute;top:5px;left:calc(50% + 10px);width:11px;height:11px;border-radius:50%;background:#e23b2b;box-shadow:0 0 0 2px var(--card)}
+.sb-out{background:#c0392b;color:#fff}.sb-low{background:#e9a23b;color:#2a1600}.sb-ok{background:light-dark(#e3f3e8,#1d3325);color:light-dark(#237a4b,#8fd19e)}
+tr.pout td{background:#c0392b17}tr.plow td{background:#e9a23b14}
+.pq{font-size:17px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:6px 11px;min-height:38px;font:600 13px "Manrope","Noto Sans Tamil","Noto Sans Devanagari",sans-serif;cursor:pointer}
+.seg button.on{color:#fff;border-color:transparent}
+.at-P{background:#2e8b57!important}.at-H{background:#c98a1b!important}.at-A{background:#c0392b!important}.at-L{background:#6b5ca5!important}.at-W{background:#6b7280!important}
+.atrow{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line)}
+.atrow:last-of-type{border-bottom:0}
+.agrid{border-collapse:collapse;font-size:12px;width:auto}
+.agrid th,.agrid td{padding:5px 1px;text-align:center;min-width:24px;border-bottom:1px solid var(--line);background:none;border-radius:0!important}
+.agrid th:first-child,.agrid td:first-child{text-align:left;min-width:96px;padding-right:10px;position:sticky;left:0;background:var(--card);font-weight:600}
+.agrid i{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:6px;font-style:normal;font-weight:700;color:#fff;font-size:11px}
+.alegend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:13px;color:var(--mute)}
+.alegend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:5px;vertical-align:-1px}
+.slip{white-space:pre-line;font:15px/1.6 "Courier Prime","Courier New",monospace;background:var(--blush);border-radius:12px;padding:14px 16px}
+.incbig{font:700 34px/1.1 "Playfair Display",serif;color:var(--wine2);margin-bottom:6px}
+.cu-logo{width:min(250px,72%);border-radius:18px;display:block;margin:0 auto 10px}
+#sideLogo{width:100%;border-radius:16px;margin:0 0 18px;display:block;border:1px solid #d4af3740}
+#sideLogo[hidden]{display:none}
+.logo img,.mlogo img{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}
+
+/* ---------- black & gold theme ---------- */
+:root[data-brand=gold]{color-scheme:dark;--bg:#0a0908;--card:#15130f;--ink:#f6ecd6;--mute:#b3a383;--wine:#000;--wine2:#dcb54f;--blush:#241e14;--rose:#3a2f1c;--gold:#d4af37;--line:#342b1c;--ok:#8fd19e;--warn:#ffb86b;--sh:0 1px 2px #0009,0 10px 28px -14px #d4af3726;--gg:linear-gradient(135deg,#f6dc8e,#d4af37 48%,#a77a1c)}
+:root[data-brand=gold] body{background:radial-gradient(1100px 520px at 100% -8%,#d4af3714,transparent 62%),var(--bg);scrollbar-color:#5a4824 #0a0908}
+:root[data-brand=gold] h1,:root[data-brand=gold] main h2{color:#ecd08a}
+:root[data-brand=gold] aside{background:#000;border-right:1px solid #d4af3733}
+:root[data-brand=gold] .brand{display:none}
+:root[data-brand=gold] #tabs a{color:#cdbb92}
+:root[data-brand=gold] #tabs a:hover{background:#d4af3714;color:#f6dc8e}
+:root[data-brand=gold] #tabs a.on{background:var(--gg);color:#140f05;font-weight:700}
+:root[data-brand=gold] #tabs a.on svg{stroke:#140f05}
+:root[data-brand=gold] .sidefoot{color:#9c8a66}
+:root[data-brand=gold] .btn{background:var(--gg);color:#140f05;box-shadow:0 6px 18px -10px #d4af37aa}
+:root[data-brand=gold] .btn:hover{box-shadow:0 8px 22px -8px #d4af37cc}
+:root[data-brand=gold] .btn.ghost{background:transparent;color:var(--ink);border:1px solid #d4af3766;box-shadow:none}
+:root[data-brand=gold] .btn.ghost:hover{border-color:#f6dc8e;color:#f6dc8e}
+:root[data-brand=gold] .btn.danger{background:#b3263e;color:#fff}
+:root[data-brand=gold] .card{border-color:#d4af3726}
+:root[data-brand=gold] .hero{background:linear-gradient(135deg,#000 30%,#1d160a);border:1px solid #d4af3755}
+:root[data-brand=gold] .hero h2{color:#f6dc8e}
+:root[data-brand=gold] .hero p,:root[data-brand=gold] .hstats span,:root[data-brand=gold] [style*="#f0c9d6"]{color:#cdbb92!important}
+:root[data-brand=gold] .hstats div{background:#d4af3712;border:1px solid #d4af3726}
+:root[data-brand=gold] .hstats b{color:#f6dc8e}
+:root[data-brand=gold] .next{background:#15130f;border:1px solid #d4af3740}
+:root[data-brand=gold] .tl{color:#e8dcc0}
+:root[data-brand=gold] .kpi{--c:var(--gg)!important}
+:root[data-brand=gold] .kpi.red{--c:#d9443a!important}
+:root[data-brand=gold] .kpi.amber{--c:#e9a23b!important}
+:root[data-brand=gold] .kpi.green{--c:#2e8b57!important}
+:root[data-brand=gold] .kpi .lab{color:#dcb54f}
+:root[data-brand=gold] th{background:#1d1810}
+:root[data-brand=gold] tr.click:hover td{background:#1f1a11}
+:root[data-brand=gold] input,:root[data-brand=gold] select,:root[data-brand=gold] textarea{background:#0e0c09;border-color:#3a3020}
+:root[data-brand=gold] input:focus,:root[data-brand=gold] select:focus,:root[data-brand=gold] textarea:focus{border-color:#d4af37;box-shadow:0 0 0 3px #d4af3733}
+:root[data-brand=gold] .chk input{accent-color:#d4af37}
+:root[data-brand=gold] .av{color:#140f05}
+:root[data-brand=gold] .a0{background:#d4af37}:root[data-brand=gold] .a1{background:#b8862b}:root[data-brand=gold] .a2{background:#e2c26b}:root[data-brand=gold] .a3{background:#9c7a35}:root[data-brand=gold] .a4{background:#f0d899}:root[data-brand=gold] .a5{background:#c9a24a}
+:root[data-brand=gold] .mem{background:#000;color:#f6dc8e;border:1px solid #d4af3788}
+:root[data-brand=gold] .bar i,:root[data-brand=gold] .cols i{background:var(--gg)}
+:root[data-brand=gold] .cols div:hover i{background:#fff3c4}
+:root[data-brand=gold] .tags{color:#dcb54f}
+:root[data-brand=gold] #toast{background:#000;color:#f6dc8e;border:1px solid #d4af3788}
+:root[data-brand=gold] dialog{border:1px solid #d4af3744}
+:root[data-brand=gold] dialog::backdrop{background:#000c}
+:root[data-brand=gold] .logo,:root[data-brand=gold] .mlogo{background:#000;color:#d4af37;border:1px solid #d4af3788;overflow:hidden}
+:root[data-brand=gold] #fab{background:var(--gg);color:#140f05;box-shadow:0 12px 26px -8px #d4af3799}
+:root[data-brand=gold] .auth{background:radial-gradient(800px 480px at 50% 0,#d4af3726,transparent 62%),#000}
+:root[data-brand=gold] .authc{border:1px solid #d4af3744}
+:root[data-brand=gold] .dots i{border-color:#d4af37}:root[data-brand=gold] .dots i.f{background:#d4af37}
+:root[data-brand=gold] .ticket{border-color:#d4af37}
+@media(max-width:900px){
+:root[data-brand=gold] .topbar{background:#000;border-bottom:1px solid #d4af3755}
+:root[data-brand=gold] .topbar h1{color:#f6dc8e}:root[data-brand=gold] .topbar p{color:#cdbb92}
+:root[data-brand=gold] #bnav{background:#0d0b08;border-top-color:#d4af3740}
+:root[data-brand=gold] #bnav a.on{color:#f6dc8e}
+}
 </style>
 <div id="gate" hidden></div>
 <div class="app">
-<aside><div class="brand"><div class="logo" id="logo">S</div><div><b id="salonName">My Salon</b><span id="subcity">Client manager</span></div></div>
+<aside><img id="sideLogo" alt="" hidden><div class="brand"><div class="logo" id="logo">S</div><div><b id="salonName">My Salon</b><span id="subcity">Client manager</span></div></div>
 <nav id="tabs"></nav>
 <div class="sidefoot" id="sideFoot"></div></aside>
 <div>
 <div class="topbar"><div><div class="mlogo" id="mlogo">S</div><div><h1 id="pageT">Dashboard</h1><p id="subline"></p></div></div>
 <div class="qa"><button class="btn gold" data-act="newClient">+ New client</button><button class="btn ghost" data-act="newVisit">Log visit</button><button class="btn ghost" data-act="newAppt">Book</button></div><div id="langTop"></div></div>
 <main>
+<div id="stockAlert"></div>
 
 <section data-tab="dash">
 <div class="hero" id="hero"></div>
@@ -365,6 +463,38 @@ b.n{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;bac
 <div class="card" style="margin-top:18px"><h3>Past bulk sends</h3><ul class="list" id="bkHist"></ul></div>
 </section>
 
+<section data-tab="stock">
+<div class="row sp" style="margin-bottom:12px"><p class="mute sh">Products you use, with stock levels. Linked products go down by themselves when a service is billed.</p><span class="row"><button class="btn ghost" data-pa="stockIn">+ Stock in</button><button class="btn" data-pa="newProduct">+ Add product</button></span></div>
+<div class="kpis" id="pK"></div>
+<div class="filters"><label>Search<input id="pQ" placeholder="Product, category, supplier…"></label>
+<label>Category<select id="pCat"><option value="">All categories</option></select></label>
+<label>Show<select id="pShow"><option value="">All products</option><option value="low">Low or out</option><option value="out">Out of stock</option></select></label>
+<div style="align-self:end"><button class="btn ghost" type="button" data-pa="order" style="width:100%">Order from supplier</button></div></div>
+<div class="card tcard"><table class="stack"><thead><tr><th>Product</th><th>Category</th><th>In stock</th><th>Alert at</th><th>Value</th><th>Status</th><th></th></tr></thead><tbody id="pBody"></tbody></table></div>
+<h2 style="margin-top:26px">Stock history</h2>
+<div class="card tcard"><table class="stack"><thead><tr><th>Date</th><th>Product</th><th>Change</th><th>Type</th><th>Note</th></tr></thead><tbody id="pHist"></tbody></table></div>
+</section>
+
+<section data-tab="staff">
+<div class="row sp" style="margin-bottom:12px"><p class="mute sh">Attendance, salary and incentives for your team.</p><button class="btn" data-pa="newStaff">+ Add staff</button></div>
+<div class="card" style="margin-bottom:16px"><div class="row sp"><h3>Attendance</h3><label style="width:200px">Date<input type="date" id="atD"></label></div><div id="atList"></div></div>
+<div class="row" style="margin-bottom:12px"><label style="width:220px">Month<input type="month" id="stM"></label></div>
+<div class="kpis" id="stK"></div>
+<div class="card tcard" style="margin-bottom:16px"><div class="row sp" style="padding:8px 10px 12px"><h3>Salary &amp; incentive</h3><span class="note">Leave cut = pay for unpaid leave days</span></div>
+<table class="stack"><thead><tr><th>Staff</th><th>Attendance</th><th>Salary</th><th>Leave cut</th><th>Sales</th><th>Incentive</th><th>Advance / paid</th><th>To pay</th><th></th></tr></thead><tbody id="stBody"></tbody></table></div>
+<div class="g2" style="margin-bottom:16px">
+<div class="card"><h3>Incentive calculator</h3><p class="note" style="margin-top:0">Pick a staff member to use their rule and this month's sales, or type any numbers.</p>
+<form id="incF" onsubmit="return false"><div class="fg2">
+<label>Staff<select id="incS"><option value="">Custom numbers</option></select></label>
+<label>Sales (₹)<input type="number" id="incSales" min="0" inputmode="numeric" value="50000"></label>
+<label>Monthly target (₹)<input type="number" id="incT" min="0" inputmode="numeric" value="30000"></label>
+<label>Incentive % above target<input type="number" id="incP" min="0" max="100" step="0.5" value="10"></label>
+<label>Bonus for reaching target (₹)<input type="number" id="incB" min="0" inputmode="numeric" value="0"></label></div></form>
+<div class="calc" id="incOut"></div></div>
+<div class="card"><h3>Payments this month</h3><ul class="list" id="payList"></ul></div></div>
+<div class="card"><h3>Attendance this month</h3><div class="scroll" id="atGrid" style="margin-top:10px"></div></div>
+</section>
+
 <section data-tab="setup">
 <p class="mute sh">Your salon details, service menu and loyalty rules.</p>
 <form id="setForm">
@@ -426,7 +556,7 @@ let toastT;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('
 async function copy(txt){try{await navigator.clipboard.writeText(txt);toast('Copied')}catch(e){toast('Copy blocked: select the text and copy it')}}
 
 /* ---------- storage ---------- */
-const COLS=['clients','visits','ledger','plans','rewards','appts','ideas','settings','campaigns'];
+const COLS=['clients','visits','ledger','plans','rewards','appts','ideas','settings','campaigns','products','stockmoves','staff','attendance','payouts'];
 const S={};COLS.forEach(c=>S[c]=new Map());
 const all=c=>[...S[c].values()];
 let db=null,mode='loading';let LK='';
@@ -439,7 +569,7 @@ async function del(c,id){S[c].delete(id);render();if(mode==='db'){try{await db.d
 /* ---------- trial usage report (counts only, no client names or phones) ---------- */
 let repAt=0,repTimer=null;
 function changed(){if(!ACC)return;try{localStorage.setItem('salon:changed:'+ACC.id,new Date().toISOString())}catch(e){}report('change')}
-function report(ev,force){if(!USAGE_URL||!ACC||ACC.id==='demo')return;const now=Date.now();
+function report(ev,force){if(!USAGE_URL||!ACC||ACC.demo||ACC.id==='demo')return;const now=Date.now();
  if(!force&&now-repAt<5*60e3){if(!repTimer)repTimer=setTimeout(()=>{repTimer=null;report('change',true)},5*60e3-(now-repAt));return}
  clearTimeout(repTimer);repTimer=null;repAt=now;
  try{const t=today(),vs=all('visits'),svc=vs.filter(v=>v.kind!=='membership'),sum=a=>a.reduce((x,v)=>x+(+v.total||0),0),ua=navigator.userAgent;
@@ -591,6 +721,7 @@ function visitForm(pre={}){const st=ST();
  onSubmit(fd,f){const r=calcVisit(f);if(!r.c){toast('Search and choose a client');return false}if(!r.names.length){toast('Pick at least one service');return false}
   const vid=uid();put('visits',{id:vid,clientId:r.c.id,date:fd.get('date'),services:r.names,items:r.items,time:pad(new Date().getHours())+':'+pad(new Date().getMinutes()),subtotal:r.sub,disc:r.disc,extra:+fd.get('extra')||0,total:r.total,stylist:fd.get('stylist'),pay:fd.get('pay'),notes:fd.get('notes'),pts:r.pts});
   if(r.pts)put('ledger',{clientId:r.c.id,date:fd.get('date'),pts:r.pts,type:'earn',note:r.names.join(', '),visitId:vid});
+  autoUse(vid,r.names,fd.get('date'),r.c.name);
   if(pre.apptId){const a=S.appts.get(pre.apptId);if(a)put('appts',{...a,status:'done'})}
   toast(`Saved · ${r.c.name} earned ${r.pts} points`);dOpts.after=()=>billModal(vid);}});}
 
@@ -660,10 +791,10 @@ function route(){const h=location.hash.slice(1);cur=TABS.some(t=>t[0]===h)?h:'da
 addEventListener('hashchange',route);
 
 function render(){if(!ACC)return;buildIdx();const st=ST();$('#salonName').textContent=st.name;
- $('#subline').textContent=new Date().toLocaleDateString(LOC,{weekday:'long',day:'numeric',month:'long',year:'numeric'});$('#subcity').textContent=st.city||'Client manager';$('#logo').textContent=$('#mlogo').textContent=(st.name.trim()[0]||'S').toUpperCase();const dl=daysLeft(ACC);$('#sideFoot').innerHTML=`${dl!==null?`<b style="color:#fff">Trial: ${dl<=0?'ends today':dl+' day'+(dl>1?'s':'')+' left'}</b><br>`:''}Saved on this device only. Back up from Setup.<br><button class="lnk" data-act="logout" style="color:#fff">Log out</button>`;if(dl!==null)$('#subline').textContent+=` · Trial: ${dl<=0?'ends today':dl+' days left'}`;
+ $('#subline').textContent=new Date().toLocaleDateString(LOC,{weekday:'long',day:'numeric',month:'long',year:'numeric'});$('#subcity').textContent=st.city||'Client manager';if(CU){if(!$('#logo img'))$('#logo').innerHTML=$('#mlogo').innerHTML=`<img src="${CU.dir}mark-96.png" alt="">`}else $('#logo').textContent=$('#mlogo').textContent=(st.name.trim()[0]||'S').toUpperCase();const dl=daysLeft(ACC);$('#sideFoot').innerHTML=`${dl!==null?`<b style="color:#fff">Trial: ${dl<=0?'ends today':dl+' day'+(dl>1?'s':'')+' left'}</b><br>`:''}Saved on this device only. Back up from Setup.<br><button class="lnk" data-act="logout" style="color:#fff">Log out</button>`;if(dl!==null)$('#subline').textContent+=` · Trial: ${dl<=0?'ends today':dl+' days left'}`;
  document.title=st.name+' · '+BRAND.name;
- const R={dash:rDash,sales:rSales,clients:rClients,visits:rVisits,appts:rAppts,members:rMembers,rewards:rRewards,content:rContent,messages:rMessages,setup:rSetup};
- try{R[cur]()}catch(e){console.error(e)}}
+ const R={dash:rDash,sales:rSales,clients:rClients,visits:rVisits,appts:rAppts,members:rMembers,rewards:rRewards,content:rContent,messages:rMessages,setup:rSetup,stock:rStock,staff:rStaff};
+ try{R[cur]()}catch(e){console.error(e)}try{rStockAlert()}catch(e){console.error(e)}}
 
 const monthKey=d=>d.slice(0,7);
 function rDash(){const t=today(),mk=monthKey(t);const lm=new Date();lm.setDate(1);lm.setMonth(lm.getMonth()-1);const lmk=ymd(lm).slice(0,7);
@@ -993,8 +1124,10 @@ async function drawBill(v){
  const kv=(l,r,s=16,w=400,col=INK)=>{y+=s+8;g.fillStyle=col;F(w,s);const ls=wrap(l,W-2*P-(r?g.measureText(r).width+14:0));ls.forEach((t,i)=>{if(i)y+=s+4;g.fillText(t,P,y);if(!i&&r)Rt(r,y)})};
  const dmy=s=>s?s.slice(8,10)+'/'+s.slice(5,7)+'/'+s.slice(0,4):'';
  // header
+ const lg=CU?await loadImg(CU.dir+'logo.jpg'):null;
+ if(lg){const lw=230,lh=Math.round(lw*lg.height/lg.width);g.drawImage(lg,(W-lw)/2,y,lw,lh);y+=lh+4}else{
  g.fillStyle='#4a0f27';g.beginPath();g.arc(W/2,y+24,24,0,7);g.fill();g.fillStyle='#d4a24c';F(700,24,PF);C((st.name.trim()[0]||'S').toUpperCase(),y+33);y+=82;
- g.fillStyle=INK;F(700,26,PF);wrap(st.name,W-2*P).forEach((l,i)=>{if(i)y+=30;C(l,y)});
+ g.fillStyle=INK;F(700,26,PF);wrap(st.name,W-2*P).forEach((l,i)=>{if(i)y+=30;C(l,y)})}
  F(400,14);g.fillStyle='#444';
  [st.address,[st.city,st.phone?'Ph: '+st.phone:''].filter(Boolean).join('  |  '),st.gst?'GSTIN: '+st.gst:''].filter(Boolean).forEach(t=>wrap(t,W-2*P).forEach(l=>{y+=20;C(l,y)}));
  dash();y+=22;g.fillStyle=INK;F(700,18);C('BILL',y);y+=4;dash();
@@ -1055,7 +1188,7 @@ document.addEventListener('click',e=>{if(e.target.closest('.spanel a,.spanel [da
  done:()=>{const ap=S.appts.get(id);visitForm({clientId:ap.clientId,service:ap.service,stylist:ap.stylist,apptId:id})},
  apptStatus:()=>{const ap=S.appts.get(id);put('appts',{...ap,status:el.dataset.s});toast('Marked '+el.dataset.s)},
  delAppt:()=>del('appts',id),
- delVisit:()=>confirmBox('Delete visit?','The visit and the points it earned will be removed.',()=>{all('ledger').filter(l=>l.visitId===id).forEach(l=>del('ledger',l.id));del('visits',id)}),
+ delVisit:()=>confirmBox('Delete visit?','The visit and the points it earned will be removed.',()=>{all('ledger').filter(l=>l.visitId===id).forEach(l=>del('ledger',l.id));undoStock(id);del('visits',id)}),
  assign:()=>assignForm(id),redeem:()=>redeemForm(id),bonus:()=>bonusForm(id),
  newPlan:()=>planForm(),editPlan:()=>planForm(id),delPlan:()=>confirmBox('Delete plan?','Clients on this plan keep their dates but lose the discount.',()=>del('plans',id)),
  newReward:()=>rewardForm(),editReward:()=>rewardForm(id),delReward:()=>confirmBox('Delete reward?','It will be removed from the catalogue.',()=>del('rewards',id)),
@@ -1112,7 +1245,7 @@ home:()=>`<section class="land"><div class="lin"><header class="lnav">${mark()}<
 login:()=>{const a=accounts();return auth(`<h2>Log in</h2><p class="mute sm">Choose your salon on this device.</p>
 <div class="accs">${a.length?a.map(x=>`<button data-g="acc" data-id="${esc(x.id)}">${av(x.name)}<span><b>${esc(x.name)}</b><small>${esc(x.owner||'')}${x.ends?' · trial till '+fmtD(x.ends):''}</small></span></button>`).join(''):'<p class="empty">No salon is set up on this device yet.</p>'}</div>
 <div class="row" style="margin-top:16px">${ALLOW_SELF_TRIAL?'<button class="btn" data-g="trial">Start a free trial</button>':''}<button class="btn ghost" data-g="code">I have a trial link</button></div>`)},
-pin:acc=>auth(`<div style="text-align:center">${av(acc.name,1)}<h2 style="margin:10px 0 4px">${esc(acc.name)}</h2><p class="mute sm">Enter your 4-digit PIN</p>
+pin:acc=>auth(`<div style="text-align:center">${custOf(acc)?`<img class="cu-logo" src="${custOf(acc).dir}logo.jpg" alt="${esc(custOf(acc).name)}">`:av(acc.name,1)}<h2 style="margin:10px 0 4px">${esc(acc.name)}</h2><p class="mute sm">Enter your 4-digit PIN</p>
 <div class="dots" id="dots">${'<i></i>'.repeat(4)}</div><p class="sm down" id="pinMsg" style="min-height:22px"></p>
 <div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-g="key" data-k="${n}">${n}</button>`).join('')}<button data-g="forgot" class="sm" style="font-size:13px">Forgot</button><button data-g="key" data-k="0">0</button><button data-g="key" data-k="del" aria-label="Delete">⌫</button></div>
 <label class="chk" style="justify-content:center;margin-top:14px"><input type="checkbox" id="remember"> Keep me logged in on this device</label>
@@ -1173,7 +1306,7 @@ async function loadUsage(){const body=$('#usBody'),note=$('#usNote');if(!body)re
  $('#usForget').onclick=()=>{try{localStorage.removeItem(US_KEY)}catch(e){}loadUsage()}}
 G.addEventListener('click',e=>{if(e.target.id==='usRefresh')loadUsage()});
 const auth=inner=>`<div class="auth"><div style="width:min(440px,100%)"><div class="row sp" style="margin-bottom:18px;color:#fff">${mark()}${I18.picker()}</div><div class="authc">${inner}</div></div></div>`;
-function gate(v,arg){gView=v;gArg=arg;pinBuf='';if(v==='panel')setTimeout(loadUsage,0);document.body.classList.add('locked');if(dlg.open)dlg.close();closeSheet();G.hidden=false;G.innerHTML=GV[v](arg);scrollTo(0,0);const f=G.querySelector('[autofocus]');if(f)f.focus()}
+function gate(v,arg){gView=v;gArg=arg;pinBuf='';setBrand(['pin','forgot','expired'].includes(v)&&arg&&arg.id?custOf(arg):null);if(v==='panel')setTimeout(loadUsage,0);document.body.classList.add('locked');if(dlg.open)dlg.close();closeSheet();G.hidden=false;G.innerHTML=GV[v](arg);scrollTo(0,0);const f=G.querySelector('[autofocus]');if(f)f.focus()}
 const gErr=m=>{const e=$('#gErr');if(e)e.textContent=m};
 const drawDots=()=>{const d=$('#dots');if(d)[...d.children].forEach((i,k)=>i.classList.toggle('f',k<pinBuf.length))};
 async function pinKey(k){if(Date.now()<pinLock)return;if(k==='del')pinBuf=pinBuf.slice(0,-1);else if(pinBuf.length<4)pinBuf+=k;drawDots();
@@ -1208,7 +1341,7 @@ const FORMS={
 G.addEventListener('submit',async e=>{const f=e.target.closest('form[data-f]');if(!f)return;e.preventDefault();const b=f.querySelector('button');if(b)b.disabled=true;try{await FORMS[f.dataset.f](new FormData(f))}finally{if(b)b.disabled=false}});
 G.addEventListener('click',e=>{const el=e.target.closest('[data-g]');if(!el)return;const g=el.dataset.g;
  if(g==='key')return pinKey(el.dataset.k);
- if(g==='acc'){const a=accounts().find(x=>x.id===el.dataset.id);if(a&&a.id==='demo')return openDemo();if(a)gate(a.ends&&a.ends<today()?'expired':'pin',a);return}
+ if(g==='acc'){const a=accounts().find(x=>x.id===el.dataset.id);if(a&&a.demo)return a.custom?openPreview(a.custom):openDemo();if(a)gate(a.ends&&a.ends<today()?'expired':'pin',a);return}
  if(g==='forgot')return gate('forgot',gArg);if(g==='back')return gate('pin',gArg);
  if(g==='bk'){let raw='';try{raw=localStorage.getItem('salon:data:'+gArg.id)||'{}'}catch(e){}return copy(raw)}
  if(g==='trial')return gate('trial',null);
@@ -1218,19 +1351,246 @@ function enterApp(acc,fresh){if(acc.ends&&acc.ends<today())return gate('expired'
  LK='salon:data:'+acc.id;COLS.forEach(c=>S[c]=new Map());mode='local';loadLocal();bkSel=null;setDirty=false;
  if(!S.settings.get('main'))put('settings',{id:'main',name:acc.name,city:acc.city||'',phone:acc.phone||''});
  gView='';G.hidden=true;G.innerHTML='';document.body.classList.remove('locked');
- if(fresh||!location.hash)location.hash=fresh?'setup':'dash';route();setTimeout(()=>report('open',true),1500);
+ applyCustom(acc);if(fresh||!location.hash)location.hash=fresh?'setup':'dash';route();if(FEAT('stock'))setTimeout(()=>stockPopup(false),900);setTimeout(()=>report('open',true),1500);
  const dl=daysLeft(acc);if(dl!==null&&dl<=3)toast(dl<=0?'Your trial ends today':`Your trial ends in ${dl} day${dl>1?'s':''}`)}
-function logout(){try{sessionStorage.removeItem(SES_KEY);localStorage.removeItem(SES_KEY)}catch(e){}ACC=null;COLS.forEach(c=>S[c]=new Map());gate('login')}
+function logout(){try{sessionStorage.removeItem(SES_KEY);localStorage.removeItem(SES_KEY)}catch(e){}ACC=null;applyCustom(null);COLS.forEach(c=>S[c]=new Map());gate('login')}
 function openDemo(){let a=accounts();let acc=a.find(x=>x.id==='demo');
  if(!acc){acc={id:'demo',name:'Glow Studio',owner:'Demo',phone:'0000000000',city:'Chennai',created:today(),pin:'',demo:true};a.push(acc);saveAccounts(a)}
  enterApp(acc);if(!S.clients.size){put('settings',{...ST(),id:'main',name:'Glow Studio',city:'Chennai',insta:'@glowstudio',phone:'98765 43210',address:'12 Anna Nagar Main Road, Chennai'});demo()}}
 function boot(){const q=new URLSearchParams(location.search);
  if(q.has('trial')){readCode(q.get('trial')).then(info=>{if(info&&info.t==='t'&&info.e>=today())gate('trial',info);else{gate('code');gErr('This trial link is not valid or has expired.')}});return}
  if(q.has('admin'))return gate('admin');
- if(q.has('demo'))return openDemo();
+ if(q.has('demo'))return q.get('demo')?openPreview(q.get('demo')):openDemo();
  let id='';try{id=sessionStorage.getItem(SES_KEY)||localStorage.getItem(SES_KEY)||''}catch(e){}
  const acc=accounts().find(a=>a.id===id);if(acc)return enterApp(acc);
  gate(accounts().length?'login':'home')}
+
+/* ======== custom builds for individual salons ========
+   A salon listed here gets its own look and extra tabs. It is matched by the
+   owner's phone number on the account (last 10 digits). Everyone else is unchanged.
+   Preview any build with ?demo=<key>, e.g. ?demo=iniglow */
+const CUSTOM=[{key:'iniglow',phones:['8072067837'],name:'IniGlow Unisex Salon',theme:'gold',dir:'clients/iniglow/',features:['stock','staff']}];
+const custOf=acc=>acc?CUSTOM.find(c=>acc.custom===c.key||c.phones.includes(ten(acc.phone)))||null:null;
+let CU=null;const FEAT=f=>!!(CU&&CU.features.includes(f));
+const BASE_TABS=TABS.slice(),BASE_MORE=MORE.slice();
+IC.stock='<path d="M3 7l9-4 9 4-9 4z"/><path d="M3 7v10l9 4 9-4V7"/><path d="M12 11v10"/>';
+IC.staff='<rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M8 17c1-2 2.4-3 4-3s3 1 4 3"/>';
+function buildNav(){$('#tabs').innerHTML=TABS.map(([k,n])=>`<a href="#${k}" data-k="${k}"><svg viewBox="0 0 24 24">${IC[k]}</svg>${n}</a>`).join('')}
+function setBrand(cu){const r=document.documentElement;if(cu)r.dataset.brand=cu.theme;else delete r.dataset.brand;
+ const mt=$('meta[name=theme-color]');if(mt)mt.content=cu?'#000000':'#4a0f27';
+ const ic=$('link[rel=icon]'),ap=$('link[rel=apple-touch-icon]');if(ic)ic.href=cu?cu.dir+'mark-192.png':'icon-192.png';if(ap)ap.href=cu?cu.dir+'mark-180.png':'icon-180.png'}
+function applyCustom(acc){CU=custOf(acc);setBrand(CU);
+ TABS.splice(0,TABS.length,...BASE_TABS);MORE.splice(0,MORE.length,...BASE_MORE);
+ const add=(k,n)=>{TABS.splice(TABS.length-1,0,[k,n]);MORE.splice(MORE.length-1,0,k)};
+ if(FEAT('stock'))add('stock','Inventory');if(FEAT('staff'))add('staff','Staff');
+ buildNav();const sl=$('#sideLogo');sl.hidden=!CU;if(CU)sl.src=CU.dir+'logo.jpg';
+ if(!CU){$('#logo').textContent=$('#mlogo').textContent='S';$('#bnav a[data-k=more]')?.classList.remove('alertdot');$('#stockAlert').innerHTML=''}}
+const kpi=([l,b,s,c,cls])=>`<div class="card kpi ${cls||''}" style="--c:${c}"><span class="lab">${l}</span><b>${b}</b><span>${s}</span></div>`;
+const loadImg=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
+
+/* ---------- inventory ---------- */
+const r3=n=>Math.round((+n||0)*1000)/1000;
+const qf=n=>r3(n).toLocaleString('en-IN',{maximumFractionDigits:2});
+const pStatus=p=>(+p.qty||0)<=0?'out':(+p.qty||0)<=(+p.min||0)?'low':'ok';
+const SORD={out:0,low:1,ok:2};
+const lowList=()=>all('products').filter(p=>pStatus(p)!=='ok').sort((a,b)=>SORD[pStatus(a)]-SORD[pStatus(b)]||a.name.localeCompare(b.name));
+const P_CATS=['Hair colour','Hair care','Skin care','Nails','Waxing','Makeup','Disposables','Retail','Other'];
+const P_UNITS=['pcs','bottle','tube','jar','ml','g','kit','box','pack','sachet'];
+const sBadge=s=>`<span class="bd sb-${s}">${s==='out'?'Out of stock':s==='low'?'Low':'In stock'}</span>`;
+const MV={open:'Opening stock',in:'Stock in',use:'Used',auto:'Used in service',adjust:'Count corrected'};
+const sugQty=p=>Math.max(1,Math.ceil((+p.min||1)*2-Math.max(0,+p.qty||0)));
+
+function saHTML(L,full){const out=L.filter(p=>pStatus(p)==='out'),low=L.length-out.length;
+ return `<div class="salert ${out.length?'out':'low'}" role="alert"><div class="sa-i" aria-hidden="true">!</div><div class="sa-t">
+ <h3>Stock alert</h3><div class="sa-n">${out.length?`<span>Out of stock: ${out.length}</span>`:''}${low?`<span>Running low: ${low}</span>`:''}</div>
+ ${full?`<ul class="list sa-list">${L.map(p=>`<li><b>${esc(p.name)}</b><span>${pStatus(p)==='out'?'Out of stock':`${qf(p.qty)} ${esc(p.unit)} left`}</span></li>`).join('')}</ul>`
+ :`<div class="sa-chips">${L.slice(0,8).map(p=>`<span class="${pStatus(p)==='out'?'o':''}">${esc(p.name)} · ${qf(Math.max(0,p.qty))} ${esc(p.unit)}</span>`).join('')}${L.length>8?`<span>+${L.length-8}</span>`:''}</div>`}
+ <div class="row" style="${full?'margin-top:12px':''}">${full?'<button type="button" class="btn sm" data-pa="view">View stock</button>':'<a class="btn sm" href="#stock">View stock</a>'}<button type="button" class="btn sm ghost" data-pa="order">Order from supplier</button><button type="button" class="btn sm ghost" data-pa="owner">Alert owner on WhatsApp</button></div></div></div>`}
+function rStockAlert(){const box=$('#stockAlert');if(!FEAT('stock')){box.innerHTML='';return}
+ const L=lowList(),a=$('#tabs a[data-k=stock]');
+ if(a){let b=a.querySelector('.nb');if(L.length){if(!b){b=document.createElement('span');b.className='nb';a.append(b)}b.textContent=L.length}else if(b)b.remove()}
+ $('#bnav a[data-k=more]')?.classList.toggle('alertdot',L.length>0);
+ const h=L.length?saHTML(L,false):'';if(box.dataset.h!==h){box.innerHTML=h;box.dataset.h=h}}
+function stockPopup(force){if(!FEAT('stock')||!ACC)return;const L=lowList();if(!L.length||dlg.open)return;
+ if(!force){const k='salon:stockpop:'+ACC.id;try{if(localStorage.getItem(k)===today())return;localStorage.setItem(k,today())}catch(e){}}
+ modal({title:'Stock alert',submit:'OK, got it',body:saHTML(L,true),onSubmit(){}})}
+function orderModal(){const L=lowList();if(!L.length){toast('Nothing is running low');return}const st=ST();
+ const groups=new Map();L.forEach(p=>{const k=(p.supplier||'').trim();if(!groups.has(k))groups.set(k,[]);groups.get(k).push(p)});
+ const body=[...groups].map(([sup,ps])=>{const ph=(ps.find(p=>p.supPhone)||{}).supPhone||'';
+  const txt=`Hello${sup?' '+sup:''},\nPlease send the following for ${st.name}:\n${ps.map(p=>`• ${p.name}: ${sugQty(p)} ${p.unit}`).join('\n')}\n\nThank you.`;
+  return `<div class="card" style="margin-bottom:12px"><div class="row sp"><h3>${sup?esc(sup):'No supplier saved'}</h3>${ph?`<span class="note">${esc(ph)}</span>`:''}</div>
+  <ul class="list">${ps.map(p=>`<li><span><b>${esc(p.name)}</b><br><small class="mute">${qf(Math.max(0,p.qty))} ${esc(p.unit)} left</small></span><span>Order ${sugQty(p)} ${esc(p.unit)}</span></li>`).join('')}</ul>
+  <div class="row" style="margin-top:8px"><a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/${ph?waNum(ph):''}?text=${encodeURIComponent(txt)}">Send on WhatsApp</a><button type="button" class="btn sm ghost" data-pa="copyTxt" data-t="${esc(txt)}">Copy list</button></div></div>`}).join('');
+ modal({title:'Order from supplier',wide:true,body:`<p class="note" style="margin-top:0">The suggested amount brings each product back to twice its alert level. You can change it in WhatsApp before sending.</p>${body}`})}
+function ownerAlert(){const L=lowList();if(!L.length){toast('Nothing is running low');return}const st=ST();const out=L.filter(p=>pStatus(p)==='out'),low=L.filter(p=>pStatus(p)==='low');
+ const txt=`⚠ Stock alert · ${st.name} · ${fmtD(today())}\n`+(out.length?`\nOUT OF STOCK:\n${out.map(p=>'• '+p.name).join('\n')}\n`:'')+(low.length?`\nRUNNING LOW:\n${low.map(p=>`• ${p.name}: ${qf(p.qty)} ${p.unit} left`).join('\n')}\n`:'')+'\nPlease arrange to order.';
+ const n=ACC.demo?'':waNum(ACC.phone);window.open('https://wa.me/'+n+'?text='+encodeURIComponent(txt),'_blank','noopener')}
+function productForm(id){const p=id?S.products.get(id):{unit:'pcs',min:2,qty:0,cat:''};if(!p)return;const st=ST();const uses=new Map((p.uses||[]).map(u=>[u.svc,u.qty]));
+ const cats=[...new Set([...P_CATS,...all('products').map(x=>x.cat).filter(Boolean)])];
+ modal({title:id?'Edit product':'Add product',wide:true,submit:'Save product',body:`<div class="fg2">
+ <label>Product name<input name="name" required value="${esc(p.name||'')}" placeholder="e.g. Hair colour 6.3"></label>
+ <label>Category<input name="cat" list="pCats" value="${esc(p.cat||'')}" placeholder="e.g. Hair colour"></label>
+ <label>Unit<select name="unit">${[...new Set([...P_UNITS,p.unit])].map(u=>`<option ${u===p.unit?'selected':''}>${esc(u)}</option>`).join('')}</select></label>
+ <label>${id?'In stock now':'Opening stock'}<input type="number" name="qty" step="any" min="0" value="${r3(Math.max(0,p.qty))}" required></label>
+ <label>Alert when stock falls to<input type="number" name="min" step="any" min="0" value="${r3(p.min)}" required></label>
+ <label>Cost per unit (₹)<input type="number" name="cost" step="any" min="0" value="${p.cost||''}"></label>
+ <label>Supplier<input name="supplier" value="${esc(p.supplier||'')}" placeholder="e.g. Chennai Beauty Traders"></label>
+ <label>Supplier WhatsApp<input name="supPhone" inputmode="tel" value="${esc(p.supPhone||'')}"></label></div>
+ <datalist id="pCats">${cats.map(c=>`<option value="${esc(c)}">`).join('')}</datalist>
+ <details ${uses.size?'open':''}><summary class="sm" style="cursor:pointer;font-weight:600;padding:6px 0">Use up by itself when a service is billed (optional)</summary>
+ <p class="note">How much of this product one service uses, in the unit above. Leave blank if the service doesn't use it.</p>
+ <div class="svcs">${st.services.map((s,i)=>`<label class="chk">${esc(s.name)}<input type="number" name="use${i}" step="any" min="0" value="${uses.get(s.name)??''}" style="width:88px;min-height:36px;margin-left:auto"></label>`).join('')}</div></details>
+ ${id?`<div class="row" style="margin-top:14px"><button type="button" class="btn sm danger" data-pa="delP" data-id="${esc(id)}">Delete product</button></div>`:''}`,
+ onSubmit(fd){const name=fd.get('name').trim();if(!name)return false;const q=r3(fd.get('qty'));
+  const o={...p,id:id||uid(),name,cat:fd.get('cat').trim(),unit:fd.get('unit'),qty:q,min:r3(fd.get('min')),cost:+fd.get('cost')||0,supplier:fd.get('supplier').trim(),supPhone:fd.get('supPhone').trim(),
+   uses:st.services.map((s,i)=>({svc:s.name,qty:r3(fd.get('use'+i))})).filter(x=>x.qty>0)};
+  const before=id?r3(p.qty):0;put('products',o);
+  if(q!==before)put('stockmoves',{productId:o.id,date:today(),at:Date.now(),qty:r3(q-before),type:id?'adjust':'open',note:''});
+  toast('Product saved');if(pStatus(o)!=='ok')dOpts.after=()=>stockPopup(true)}})}
+function moveForm(kind,pid){const ps=all('products').sort((a,b)=>a.name.localeCompare(b.name));if(!ps.length){toast('Add a product first');return productForm()}
+ modal({title:kind==='in'?'Stock in':'Use product',submit:kind==='in'?'Add to stock':'Take from stock',body:`<div class="fg2">
+ <label>Product<select name="pid" required>${ps.map(p=>`<option value="${esc(p.id)}" ${p.id===pid?'selected':''}>${esc(p.name)} · ${qf(p.qty)} ${esc(p.unit)}</option>`).join('')}</select></label>
+ <label>Quantity<input type="number" name="qty" step="any" min="0.001" required></label>
+ <label>Date<input type="date" name="date" value="${today()}" required></label>
+ ${kind==='in'?'<label>Total cost (₹, optional)<input type="number" name="cost" min="0" step="any"></label>':`<label>Used by<select name="by">${stylistOpts('')}</select></label>`}
+ <label>Note<input name="note" placeholder="${kind==='in'?'e.g. Invoice no. 2231':'e.g. Bridal trial'}"></label></div>`,
+ onSubmit(fd){const p=S.products.get(fd.get('pid'));const q=r3(fd.get('qty'));if(!p||!(q>0))return false;
+  const np={...p,qty:r3((+p.qty||0)+(kind==='in'?q:-q))};if(kind==='in'&&+fd.get('cost'))np.cost=r3(+fd.get('cost')/q);
+  put('products',np);put('stockmoves',{productId:p.id,date:fd.get('date'),at:Date.now(),qty:kind==='in'?q:-q,type:kind,note:[fd.get('by'),fd.get('note')].filter(Boolean).join(' · ')});
+  toast(kind==='in'?'Stock added':'Stock updated');if(kind!=='in'&&pStatus(np)!=='ok')dOpts.after=()=>stockPopup(true)}})}
+function autoUse(vid,names,date,who){if(!FEAT('stock'))return;const hit=[];
+ for(const p of all('products')){const u=(p.uses||[]).filter(x=>names.includes(x.svc));const q=r3(u.reduce((s,x)=>s+(+x.qty||0),0));if(!(q>0))continue;
+  const was=pStatus(p),np={...p,qty:r3((+p.qty||0)-q)};put('products',np);
+  put('stockmoves',{productId:p.id,date,at:Date.now(),qty:-q,type:'auto',note:u.map(x=>x.svc).join(', ')+' · '+who,visitId:vid});
+  if(pStatus(np)!=='ok'&&pStatus(np)!==was)hit.push(np.name)}
+ if(hit.length)setTimeout(()=>toast('Stock alert: '+hit.join(', ')),2700)}
+function undoStock(vid){for(const m of all('stockmoves').filter(m=>m.visitId===vid)){const p=S.products.get(m.productId);if(p)put('products',{...p,qty:r3((+p.qty||0)-(+m.qty||0))});del('stockmoves',m.id)}}
+function rStock(){const ps=all('products'),q=$('#pQ').value.trim().toLowerCase(),show=$('#pShow').value;
+ const cs=$('#pCat'),cat=cs.value,cats=[...new Set(ps.map(p=>p.cat).filter(Boolean))].sort();
+ cs.innerHTML='<option value="">All categories</option>'+cats.map(c=>`<option ${c===cat?'selected':''}>${esc(c)}</option>`).join('');
+ const L=ps.filter(p=>pStatus(p)!=='ok'),out=L.filter(p=>pStatus(p)==='out').length,val=ps.reduce((s,p)=>s+Math.max(0,+p.qty||0)*(+p.cost||0),0);
+ $('#pK').innerHTML=[['Products',ps.length,'in your list','#8a1f4a'],['Running low',L.length-out,'at or below the alert level','#e9a23b','amber'],['Out of stock',out,'order these now','#c0392b','red'],['Stock value',inr(val),'at cost price','#2f6b5e']].map(kpi).join('');
+ const rows=ps.filter(p=>(!q||[p.name,p.cat,p.supplier].join(' ').toLowerCase().includes(q))&&(!cat||p.cat===cat)&&(!show||(show==='low'?pStatus(p)!=='ok':pStatus(p)===show)))
+  .sort((a,b)=>SORD[pStatus(a)]-SORD[pStatus(b)]||a.name.localeCompare(b.name));
+ $('#pBody').innerHTML=rows.length?rows.map(p=>{const s=pStatus(p);return `<tr class="${s==='ok'?'':'p'+s}"><td><b>${esc(p.name)}</b>${p.supplier?`<br><small class="mute">${esc(p.supplier)}</small>`:''}${(p.uses||[]).length?`<br><small class="mute">Auto: ${esc(p.uses.map(u=>u.svc).join(', '))}</small>`:''}</td><td>${esc(p.cat||'—')}</td><td><b class="pq">${qf(Math.max(0,p.qty))}</b> ${esc(p.unit)}</td><td>${qf(p.min)}</td><td>${p.cost?inr(Math.max(0,p.qty)*p.cost):'—'}</td><td>${sBadge(s)}</td>
+ <td><span class="row" style="flex-wrap:nowrap"><button class="btn sm ghost" data-pa="use" data-id="${esc(p.id)}">Use</button><button class="btn sm" data-pa="in" data-id="${esc(p.id)}">+ Stock</button><button class="btn sm ghost" data-pa="editP" data-id="${esc(p.id)}">Edit</button></span></td></tr>`}).join('')
+ :`<tr><td colspan="7" class="empty">${ps.length?'No products match.':'No products yet. Add the products you use, with the stock you have now.'}</td></tr>`;
+ const mv=all('stockmoves').sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.at||0)-(a.at||0)).slice(0,40);
+ $('#pHist').innerHTML=mv.length?mv.map(m=>{const p=S.products.get(m.productId);return `<tr><td>${fmtD(m.date)}</td><td>${esc(p?p.name:'Removed product')}</td><td><b class="${m.qty<0?'down':'up'}">${m.qty>0?'+':''}${qf(m.qty)}</b> ${esc(p?p.unit:'')}</td><td>${MV[m.type]||esc(m.type)}</td><td class="sm">${esc(m.note||'')}</td></tr>`}).join(''):'<tr><td colspan="5" class="empty">Stock changes show here.</td></tr>'}
+['#pQ','#pCat','#pShow'].forEach(s=>$(s).addEventListener('input',()=>render()));
+
+/* ---------- staff: attendance, salary, incentive ---------- */
+const staffL=()=>all('staff').filter(s=>!s.left).sort((a,b)=>a.name.localeCompare(b.name));
+const ATT=[['P','Present'],['H','Half day'],['A','Absent'],['L','Leave'],['W','Week off']];
+const attOf=(d,sid)=>S.attendance.get(d+'_'+sid);
+const dim=m=>new Date(+m.slice(0,4),+m.slice(5,7),0).getDate();
+const curM=()=>$('#stM').value||today().slice(0,7);
+function incCalc(sales,target,pct,bonus){const over=Math.max(0,sales-target),hit=target>0?sales>=target:sales>0;const pa=Math.round(over*pct/100),b=hit&&bonus?bonus:0;return{over,pctAmt:pa,bonus:b,total:pa+b,short:Math.max(0,target-sales),hit}}
+function staffMonth(s,m){const n=dim(m),c={P:0,H:0,A:0,L:0,W:0};
+ for(let d=1;d<=n;d++){const a=attOf(m+'-'+pad(d),s.id);if(a&&c[a.st]!=null)c[a.st]++}
+ const sal=+s.salary||0,away=c.A+c.L+c.H*0.5,unpaid=Math.max(0,away-(+s.leaves||0)),lop=Math.round(unpaid*sal/n);
+ const sales=all('visits').filter(v=>v.kind!=='membership'&&v.stylist===s.name&&(v.date||'').startsWith(m)).reduce((x,v)=>x+(+v.total||0),0);
+ const inc=incCalc(sales,+s.target||0,+s.pct||0,+s.bonus||0);
+ const pays=all('payouts').filter(p=>p.staffId===s.id&&p.month===m),sum=t=>pays.filter(p=>(p.type==='advance')===t).reduce((x,p)=>x+(+p.amount||0),0);
+ const adv=sum(true),paid=sum(false),net=Math.max(0,sal-lop)+inc.total;
+ return{...c,n,sal,unpaid,lop,sales,inc,adv,paid,net,bal:net-adv-paid}}
+function rStaff(){const t=today();if(!$('#atD').value)$('#atD').value=t;if(!$('#stM').value)$('#stM').value=t.slice(0,7);
+ const d=$('#atD').value,m=curM(),L=staffL();
+ $('#atList').innerHTML=L.length?L.map(s=>{const a=attOf(d,s.id);return `<div class="atrow"><span class="who">${av(s.name)}<span><b>${esc(s.name)}</b><small>${esc(s.role||'')}${a&&a.in?' · '+esc(a.in):''}</small></span></span>
+ <div class="seg">${ATT.map(([k,l])=>`<button type="button" class="${a&&a.st===k?'on at-'+k:''}" aria-pressed="${a&&a.st===k?'true':'false'}" data-pa="att" data-id="${esc(s.id)}" data-s="${k}">${l}</button>`).join('')}</div></div>`}).join('')
+  +'<div class="row" style="margin-top:12px"><button type="button" class="btn sm ghost" data-pa="attAll">Mark everyone present</button><span class="note">Tap a marked button again to clear it.</span></div>'
+  :'<p class="empty">No staff yet. Add your team to track attendance, salary and incentives.</p>';
+ const R=L.map(s=>[s,staffMonth(s,m)]),here=L.filter(s=>{const a=attOf(t,s.id);return a&&(a.st==='P'||a.st==='H')}).length;
+ $('#stK').innerHTML=[['Team',L.length,'active staff','#8a1f4a'],['Present today',here+' / '+L.length,'present or half day','#2e8b57','green'],['Salary bill',inr(R.reduce((x,[,r])=>x+r.net,0)),'this month, with incentives','#5d3a6e'],['Incentives',inr(R.reduce((x,[,r])=>x+r.inc.total,0)),'earned this month','#d4a24c']].map(kpi).join('');
+ $('#stBody').innerHTML=R.length?R.map(([s,r])=>`<tr><td><span class="who">${av(s.name)}<span><b>${esc(s.name)}</b><small>${esc(s.role||'')}</small></span></span></td>
+ <td class="sm">P ${r.P} · H ${r.H} · A ${r.A} · L ${r.L}${r.W?' · W '+r.W:''}</td><td>${inr(r.sal)}</td>
+ <td>${r.lop?'− '+inr(r.lop):'—'}${r.unpaid?`<br><small class="mute">${qf(r.unpaid)} unpaid days</small>`:''}</td><td>${inr(r.sales)}</td>
+ <td><b>${inr(r.inc.total)}</b>${s.pct||s.bonus?`<br><small class="mute">${s.pct||0}% above ${inr(s.target||0)}</small>`:''}</td>
+ <td>${r.adv||r.paid?'− '+inr(r.adv+r.paid):'—'}</td><td><b>${inr(r.bal)}</b></td>
+ <td><span class="row" style="flex-wrap:nowrap"><button class="btn sm" data-pa="pay" data-id="${esc(s.id)}">Pay</button><button class="btn sm ghost" data-pa="slip" data-id="${esc(s.id)}">Slip</button><button class="btn sm ghost" data-pa="editStaff" data-id="${esc(s.id)}">Edit</button></span></td></tr>`).join('')
+  :'<tr><td colspan="9" class="empty">Add staff to see salaries here.</td></tr>';
+ const n=dim(m),days=Array.from({length:n},(_,i)=>i+1);
+ $('#atGrid').innerHTML=L.length?`<table class="agrid"><thead><tr><th>Staff</th>${days.map(i=>`<th>${i}</th>`).join('')}</tr></thead><tbody>${L.map(s=>`<tr><td>${esc(s.name)}</td>${days.map(i=>{const a=attOf(m+'-'+pad(i),s.id);return `<td>${a?`<i class="at-${a.st}">${a.st}</i>`:'<span class="mute">·</span>'}</td>`}).join('')}</tr>`).join('')}</tbody></table>
+ <div class="alegend">${ATT.map(([k,l])=>`<span><i class="at-${k}"></i>${l}</span>`).join('')}</div>`:'<p class="note">No staff yet.</p>';
+ const pays=all('payouts').filter(p=>p.month===m).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+ $('#payList').innerHTML=pays.length?pays.map(p=>`<li><span><b>${esc((S.staff.get(p.staffId)||{}).name||'Staff')}</b> · <span>${p.type==='advance'?'Advance':'Salary'}</span>${p.via?' · '+esc(p.via):''}${p.note?' · '+esc(p.note):''}<br><small class="mute">${fmtD(p.date)}</small></span><span class="row"><b>${inr(p.amount)}</b><button type="button" class="btn sm ghost" data-pa="delPay" data-id="${esc(p.id)}">Delete</button></span></li>`).join('')
+  :'<li class="mute">No payments recorded for this month.</li>';
+ const cs=$('#incS'),cv=cs.value;cs.innerHTML='<option value="">Custom numbers</option>'+L.map(s=>`<option value="${esc(s.id)}" ${s.id===cv?'selected':''}>${esc(s.name)}</option>`).join('');incRun()}
+function incRun(){const v=k=>Math.max(0,+$(k).value||0),sales=v('#incSales'),tg=v('#incT'),pc=v('#incP'),b=v('#incB'),r=incCalc(sales,tg,pc,b);
+ $('#incOut').innerHTML=`<div class="incbig">${inr(r.total)}</div>
+ <div>${pc}% of ${inr(r.over)} above the target = ${inr(r.pctAmt)}</div>
+ ${b?`<div>${r.hit?'Target bonus: '+inr(b):'Target bonus not reached yet'}</div>`:''}
+ ${r.short?`<div><b>${inr(r.short)} more sales to reach the target</b></div>`:tg?'<div><b>Target reached</b></div>':''}
+ ${pc?`<div class="note" style="margin-top:6px">Every extra ₹10,000 in sales adds ${inr(10000*pc/100)}</div>`:''}`}
+$('#incF').addEventListener('input',e=>{if(e.target.id==='incS'){const s=S.staff.get(e.target.value);if(s){$('#incSales').value=staffMonth(s,curM()).sales;$('#incT').value=s.target||0;$('#incP').value=s.pct||0;$('#incB').value=s.bonus||0}}incRun()});
+['#atD','#stM'].forEach(s=>$(s).addEventListener('change',()=>render()));
+function markAtt(sid,st){const d=$('#atD').value||today(),k=d+'_'+sid,a=S.attendance.get(k);if(a&&a.st===st)return del('attendance',k);
+ const now=new Date(),inT=a&&a.in?a.in:(d===today()&&(st==='P'||st==='H')?pad(now.getHours())+':'+pad(now.getMinutes()):'');
+ put('attendance',{id:k,date:d,staffId:sid,st,in:inT})}
+function staffForm(id){const s=id?S.staff.get(id):{leaves:2,svc:true,joined:today()};if(!s)return;
+ modal({title:id?'Edit staff':'Add staff',wide:true,submit:'Save',body:`<div class="fg2">
+ <label>Name<input name="name" required value="${esc(s.name||'')}"></label>
+ <label>Role<input name="role" list="roles" value="${esc(s.role||'')}" placeholder="e.g. Senior stylist"></label>
+ <label>Phone (WhatsApp)<input name="phone" inputmode="tel" value="${esc(s.phone||'')}"></label>
+ <label>Joining date<input type="date" name="joined" value="${esc(s.joined||'')}"></label>
+ <label>Monthly salary (₹)<input type="number" name="salary" min="0" value="${s.salary||''}"></label>
+ <label>Paid leave days per month<input type="number" name="leaves" min="0" step="0.5" value="${s.leaves??2}"></label></div>
+ <fieldset><legend class="sm mute">Incentive</legend><div class="fg2" style="margin:0">
+ <label>Monthly sales target (₹)<input type="number" name="target" min="0" value="${s.target||''}" placeholder="0 = from the first rupee"></label>
+ <label>Incentive % on sales above target<input type="number" name="pct" min="0" max="100" step="0.5" value="${s.pct||''}"></label>
+ <label>Bonus for reaching target (₹)<input type="number" name="bonus" min="0" value="${s.bonus||''}"></label></div></fieldset>
+ <label class="chk"><input type="checkbox" name="svc" ${s.svc!==false?'checked':''}> Does services (shows in the stylist list when billing)</label>
+ ${id?`<label class="chk"><input type="checkbox" name="left" ${s.left?'checked':''}> Has left the salon (hide from lists, keep history)</label>`:''}
+ <p class="note">Sales for incentives are counted from bills where this name is picked as the stylist.</p>
+ <datalist id="roles">${['Senior stylist','Stylist','Beautician','Makeup artist','Nail technician','Receptionist','Helper','Manager'].map(r=>`<option value="${r}">`).join('')}</datalist>`,
+ onSubmit(fd){const name=fd.get('name').trim();if(!name)return false;
+  if(all('staff').some(x=>x.id!==id&&x.name.toLowerCase()===name.toLowerCase())){toast('Someone with this name is already in the team');return false}
+  const n=k=>+fd.get(k)||0;const o={...s,id:id||uid(),name,role:fd.get('role').trim(),phone:fd.get('phone').trim(),joined:fd.get('joined'),salary:n('salary'),leaves:n('leaves'),target:n('target'),pct:n('pct'),bonus:n('bonus'),svc:fd.get('svc')==='on',left:fd.get('left')==='on'};
+  put('staff',o);const st=ST();let sty=[...st.stylists];
+  if(id&&s.name&&s.name!==name)sty=sty.map(x=>x===s.name?name:x);
+  if(o.svc&&!o.left){if(!sty.includes(name))sty.push(name)}else sty=sty.filter(x=>x!==name);
+  if(sty.join('|')!==st.stylists.join('|'))put('settings',{...(S.settings.get('main')||{}),id:'main',stylists:sty});
+  toast('Saved')}})}
+function payForm(sid){const s=S.staff.get(sid);if(!s)return;const m=curM(),r=staffMonth(s,m);
+ modal({title:'Pay '+s.name,submit:'Save payment',body:`<p class="calc">${inr(r.bal)} left to pay for this month</p><div class="fg2" style="margin-top:12px">
+ <label>Type<select name="type"><option value="salary">Salary payment</option><option value="advance">Advance</option></select></label>
+ <label>Amount (₹)<input type="number" name="amount" min="1" required value="${Math.max(0,r.bal)||''}"></label>
+ <label>Date<input type="date" name="date" value="${today()}" required></label>
+ <label>For month<input type="month" name="month" value="${m}" required></label>
+ <label>Paid by<select name="via"><option>Cash</option><option>UPI</option><option>Bank transfer</option></select></label>
+ <label>Note<input name="note"></label></div>`,
+ onSubmit(fd){put('payouts',{staffId:sid,type:fd.get('type'),amount:+fd.get('amount'),date:fd.get('date'),month:fd.get('month')||m,via:fd.get('via'),note:fd.get('note').trim()});toast('Payment saved')}})}
+function slipText(s,m){const r=staffMonth(s,m),st=ST(),mn=pd(m+'-01').toLocaleDateString('en-IN',{month:'long',year:'numeric'});
+ return [st.name,'Salary slip · '+mn,'','Name: '+s.name+(s.role?' ('+s.role+')':''),'',
+  'Days in month: '+r.n,`Present: ${r.P} · Half day: ${r.H} · Absent: ${r.A} · Leave: ${r.L} · Week off: ${r.W}`,`Paid leave allowed: ${qf(s.leaves||0)} · Unpaid days: ${qf(r.unpaid)}`,'',
+  'Monthly salary: '+inr(r.sal),'Leave cut: − '+inr(r.lop),'Service sales: '+inr(r.sales),'Incentive: + '+inr(r.inc.total)+(r.inc.bonus?` (with ${inr(r.inc.bonus)} target bonus)`:''),
+  'Advance taken: − '+inr(r.adv),'Already paid: − '+inr(r.paid),'','Balance to pay: '+inr(r.bal)].join('\n')}
+function slipModal(sid){const s=S.staff.get(sid);if(!s)return;const txt=slipText(s,curM());let d=(s.phone||'').replace(/\D/g,'');if(d.length===10)d='91'+d;
+ modal({title:'Salary slip · '+s.name,body:`<div class="slip" data-notr>${esc(txt)}</div><div class="row" style="margin-top:12px"><a class="btn" target="_blank" rel="noopener" href="https://wa.me/${d}?text=${encodeURIComponent(txt)}">Send on WhatsApp</a><button type="button" class="btn ghost" data-pa="copyTxt" data-t="${esc(txt)}">Copy</button></div>${s.phone?'':'<p class="note">Add their phone number in Edit to send it straight to them.</p>'}`})}
+
+document.addEventListener('click',e=>{const el=e.target.closest('[data-pa]');if(!el||!ACC)return;const a=el.dataset.pa,id=el.dataset.id;if(el.tagName==='A')e.preventDefault();
+ const H={newProduct:()=>productForm(),editP:()=>productForm(id),use:()=>moveForm('use',id),in:()=>moveForm('in',id),stockIn:()=>moveForm('in'),
+  order:()=>orderModal(),owner:()=>ownerAlert(),view:()=>{if(dlg.open)dlg.close();location.hash='stock'},copyTxt:()=>copy(el.dataset.t),
+  delP:()=>{const p=S.products.get(id);confirmBox('Delete product?',T('Delete <b>{0}</b> and its stock history?',[esc(p?p.name:'')]),()=>{all('stockmoves').filter(m=>m.productId===id).forEach(m=>del('stockmoves',m.id));del('products',id);toast('Product deleted')})},
+  newStaff:()=>staffForm(),editStaff:()=>staffForm(id),att:()=>markAtt(id,el.dataset.s),
+  attAll:()=>{const d=$('#atD').value||today();staffL().filter(s=>!attOf(d,s.id)).forEach(s=>markAtt(s.id,'P'));toast('Marked present')},
+  pay:()=>payForm(id),slip:()=>slipModal(id),delPay:()=>del('payouts',id)};
+ H[a]&&H[a]()});
+
+/* ---------- preview of a custom build (?demo=<key>) ---------- */
+function openPreview(key){const cu=CUSTOM.find(c=>c.key===key);if(!cu)return openDemo();const id='demo-'+key;let a=accounts();let acc=a.find(x=>x.id===id);
+ if(!acc){acc={id,name:cu.name+' (preview)',owner:'Preview',phone:'',city:'',created:today(),pin:'',demo:true,custom:key};a.push(acc);saveAccounts(a)}
+ const want=location.hash;enterApp(acc);if(S.clients.size)return;
+ put('settings',{...ST(),id:'main',name:cu.name,city:'Chennai',phone:'98765 43210',address:'Main Road, Chennai'});demo();
+ if(cu.features.includes('stock')&&!S.products.size)[['Hair colour 6.3','Hair colour','tube',2,4,380,'Chennai Beauty Traders','9876500001',[['Global colour',1]]],['Hair spa cream','Hair care','g',180,250,1.2,'Chennai Beauty Traders','9876500001',[['Hair spa',60]]],['Keratin kit','Hair care','kit',0,1,2400,'Pro Salon Supplies','9876500002',[['Keratin treatment',1]]],['Shampoo (salon pack)','Hair care','ml',3200,1000,0.6,'Pro Salon Supplies','9876500002',[['Haircut (women)',15],['Hair spa',20]]],['Gold facial kit','Skin care','kit',6,3,450,'Glow Cosmetics','9876500003',[['Facial',1]]],['Liposoluble wax','Waxing','g',900,300,0.9,'Glow Cosmetics','9876500003',[['Waxing (full arms)',40]]],['Disposable towels','Disposables','pcs',120,50,3,'',''],['Nail polish remover','Nails','ml',400,150,0.4,'','',[['Manicure',10],['Pedicure',10]]]]
+  .forEach(([name,cat,unit,qty,min,cost,supplier,supPhone,uses=[]],i)=>{const pid=uid()+'p'+i;put('products',{id:pid,name,cat,unit,qty,min,cost,supplier,supPhone,uses:uses.map(([svc,q])=>({svc,qty:q})),demo:true});put('stockmoves',{productId:pid,date:addDays(today(),-20),at:i,qty,type:'open',note:'',demo:true})});
+ if(cu.features.includes('staff')&&!S.staff.size){const t=today(),m=t.slice(0,7),dn=+t.slice(8,10);
+  [['Priya','Senior stylist',18000,40000,10,500,true],['Rahul','Stylist',14000,30000,8,300,true],['Anjali','Beautician',13000,25000,8,300,true],['Kavin','Helper',9000,0,0,0,false]].forEach(([name,role,salary,target,pct,bonus,svc],i)=>{
+   const sid=uid()+'s'+i;put('staff',{id:sid,name,role,phone:'',joined:addDays(t,-300+i*40),salary,leaves:2,target,pct,bonus,svc,demo:true});
+   for(let d=1;d<=dn;d++){const ds=m+'-'+pad(d),wd=pd(ds).getDay();if(d===dn&&i===3)continue;const k=(d*7+i*3)%17;
+    const st=wd===2?'W':d===dn?'P':k===0?'A':k===1?'H':k===2?'L':'P';put('attendance',{id:ds+'_'+sid,date:ds,staffId:sid,st,in:st==='P'||st==='H'?'09:'+pad(30+i*5):'',demo:true})}
+   if(i===1)put('payouts',{staffId:sid,type:'advance',amount:2000,date:m+'-02',month:m,via:'Cash',note:'',demo:true})})}
+ if(want&&want!==location.hash)location.hash=want}
 
 boot();
 }
