@@ -266,61 +266,65 @@ tr.pout td{background:#c0392b17}tr.plow td{background:#e9a23b14}
 #sideLogo[hidden]{display:none}
 .logo img,.mlogo img{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}
 
-/* ---------- black & gold theme ---------- */
-:root[data-brand=gold]{color-scheme:dark;--bg:#0a0908;--card:#15130f;--ink:#f6ecd6;--mute:#b3a383;--wine:#000;--wine2:#dcb54f;--blush:#241e14;--rose:#3a2f1c;--gold:#d4af37;--line:#342b1c;--ok:#8fd19e;--warn:#ffb86b;--sh:0 1px 2px #0009,0 10px 28px -14px #d4af3726;--gg:linear-gradient(135deg,#f6dc8e,#d4af37 48%,#a77a1c)}
-:root[data-brand=gold] body{background:radial-gradient(1100px 520px at 100% -8%,#d4af3714,transparent 62%),var(--bg);scrollbar-color:#5a4824 #0a0908}
-:root[data-brand=gold] h1,:root[data-brand=gold] main h2{color:#ecd08a}
-:root[data-brand=gold] aside{background:#000;border-right:1px solid #d4af3733}
+/* ---------- black & gold theme (white pages, black and gold accents) ---------- */
+:root[data-brand=gold]{color-scheme:light;--bg:#faf8f4;--card:#ffffff;--ink:#1b1814;--mute:#6e6552;--wine:#0d0c0a;--wine2:#8f6b12;--blush:#f7f0e0;--rose:#efe2c4;--gold:#d4af37;--line:#ece4d2;--sh:0 1px 2px #1b181410,0 8px 24px -14px #8f6b1240;--gg:linear-gradient(135deg,#f6dc8e,#d4af37 48%,#a77a1c)}
+:root[data-brand=gold] body{background:var(--bg)}
+:root[data-brand=gold] .topbar h1{color:var(--ink)}
+:root[data-brand=gold] aside{background:#0d0c0a;border-right:1px solid #d4af3733}
 :root[data-brand=gold] .brand{display:none}
-:root[data-brand=gold] #tabs a{color:#cdbb92}
-:root[data-brand=gold] #tabs a:hover{background:#d4af3714;color:#f6dc8e}
+:root[data-brand=gold] #tabs a{color:#d9c9a0}
+:root[data-brand=gold] #tabs a:hover{background:#d4af3718;color:#f6dc8e}
 :root[data-brand=gold] #tabs a.on{background:var(--gg);color:#140f05;font-weight:700}
 :root[data-brand=gold] #tabs a.on svg{stroke:#140f05}
-:root[data-brand=gold] .sidefoot{color:#9c8a66}
-:root[data-brand=gold] .btn{background:var(--gg);color:#140f05;box-shadow:0 6px 18px -10px #d4af37aa}
-:root[data-brand=gold] .btn:hover{box-shadow:0 8px 22px -8px #d4af37cc}
-:root[data-brand=gold] .btn.ghost{background:transparent;color:var(--ink);border:1px solid #d4af3766;box-shadow:none}
-:root[data-brand=gold] .btn.ghost:hover{border-color:#f6dc8e;color:#f6dc8e}
+:root[data-brand=gold] .sidefoot{color:#a8977a}
+:root[data-brand=gold] .btn{background:#14120e;color:#f3d98b;box-shadow:0 6px 16px -10px #14120e99}
+:root[data-brand=gold] .btn:hover{box-shadow:0 8px 20px -8px #8f6b1299}
+:root[data-brand=gold] .btn.gold{background:var(--gg);color:#140f05}
+:root[data-brand=gold] .btn.ghost{background:#fff;color:var(--ink);border:1px solid #e3d6b6;box-shadow:none}
+:root[data-brand=gold] .btn.ghost:hover{border-color:#b8912a}
 :root[data-brand=gold] .btn.danger{background:#b3263e;color:#fff}
-:root[data-brand=gold] .card{border-color:#d4af3726}
-:root[data-brand=gold] .hero{background:linear-gradient(135deg,#000 30%,#1d160a);border:1px solid #d4af3755}
+:root[data-brand=gold] .card{border-color:#ece4d2}
+:root[data-brand=gold] .hero{background:linear-gradient(135deg,#0d0c0a 35%,#231b0c);border:1px solid #d4af3766;color:#fff}
 :root[data-brand=gold] .hero h2{color:#f6dc8e}
-:root[data-brand=gold] .hero p,:root[data-brand=gold] .hstats span,:root[data-brand=gold] [style*="#f0c9d6"]{color:#cdbb92!important}
-:root[data-brand=gold] .hstats div{background:#d4af3712;border:1px solid #d4af3726}
+:root[data-brand=gold] .hero p,:root[data-brand=gold] .hstats span,:root[data-brand=gold] .hero [style*="#f0c9d6"]{color:#d9c9a0!important}
+:root[data-brand=gold] .hstats div{background:#d4af3714;border:1px solid #d4af3730}
 :root[data-brand=gold] .hstats b{color:#f6dc8e}
-:root[data-brand=gold] .next{background:#15130f;border:1px solid #d4af3740}
-:root[data-brand=gold] .tl{color:#e8dcc0}
+:root[data-brand=gold] .hero .btn.ghost{background:transparent;color:#f3d98b;border-color:#d4af3788}
+:root[data-brand=gold] .next{background:#fff;color:var(--ink);border:1px solid #d4af3766}
+:root[data-brand=gold] .next .btn.ghost{background:#fff;color:var(--ink);border-color:#e3d6b6}
+:root[data-brand=gold] .tl{color:#e8dcc0}:root[data-brand=gold] .tl b{color:#f6dc8e}
 :root[data-brand=gold] .kpi{--c:var(--gg)!important}
 :root[data-brand=gold] .kpi.red{--c:#d9443a!important}
 :root[data-brand=gold] .kpi.amber{--c:#e9a23b!important}
 :root[data-brand=gold] .kpi.green{--c:#2e8b57!important}
-:root[data-brand=gold] .kpi .lab{color:#dcb54f}
-:root[data-brand=gold] th{background:#1d1810}
-:root[data-brand=gold] tr.click:hover td{background:#1f1a11}
-:root[data-brand=gold] input,:root[data-brand=gold] select,:root[data-brand=gold] textarea{background:#0e0c09;border-color:#3a3020}
-:root[data-brand=gold] input:focus,:root[data-brand=gold] select:focus,:root[data-brand=gold] textarea:focus{border-color:#d4af37;box-shadow:0 0 0 3px #d4af3733}
-:root[data-brand=gold] .chk input{accent-color:#d4af37}
+:root[data-brand=gold] .kpi .lab{color:#8f6b12}
+:root[data-brand=gold] th{background:#f7f0e0;color:#6e6552}
+:root[data-brand=gold] tr.click:hover td{background:#fbf6ea}
+:root[data-brand=gold] input,:root[data-brand=gold] select,:root[data-brand=gold] textarea{background:#fff;border-color:#e3d6b6}
+:root[data-brand=gold] input:focus,:root[data-brand=gold] select:focus,:root[data-brand=gold] textarea:focus{border-color:#b8912a;box-shadow:0 0 0 3px #d4af3733}
+:root[data-brand=gold] .chk input{accent-color:#b8912a}
 :root[data-brand=gold] .av{color:#140f05}
-:root[data-brand=gold] .a0{background:#d4af37}:root[data-brand=gold] .a1{background:#b8862b}:root[data-brand=gold] .a2{background:#e2c26b}:root[data-brand=gold] .a3{background:#9c7a35}:root[data-brand=gold] .a4{background:#f0d899}:root[data-brand=gold] .a5{background:#c9a24a}
-:root[data-brand=gold] .mem{background:#000;color:#f6dc8e;border:1px solid #d4af3788}
+:root[data-brand=gold] .a0{background:#d4af37}:root[data-brand=gold] .a1{background:#c9a24a}:root[data-brand=gold] .a2{background:#e2c26b}:root[data-brand=gold] .a3{background:#14120e;color:#f3d98b}:root[data-brand=gold] .a4{background:#f0d899}:root[data-brand=gold] .a5{background:#b8862b}
+:root[data-brand=gold] .mem{background:#14120e;color:#f3d98b}
 :root[data-brand=gold] .bar i,:root[data-brand=gold] .cols i{background:var(--gg)}
-:root[data-brand=gold] .cols div:hover i{background:#fff3c4}
-:root[data-brand=gold] .tags{color:#dcb54f}
-:root[data-brand=gold] #toast{background:#000;color:#f6dc8e;border:1px solid #d4af3788}
-:root[data-brand=gold] dialog{border:1px solid #d4af3744}
-:root[data-brand=gold] dialog::backdrop{background:#000c}
+:root[data-brand=gold] .cols div:hover i{background:#14120e}
+:root[data-brand=gold] .tags{color:#8f6b12}
+:root[data-brand=gold] #toast{background:#14120e;color:#f3d98b;border:1px solid #d4af3788}
+:root[data-brand=gold] dialog::backdrop{background:#0d0c0a99}
 :root[data-brand=gold] .logo,:root[data-brand=gold] .mlogo{background:#000;color:#d4af37;border:1px solid #d4af3788;overflow:hidden}
-:root[data-brand=gold] #fab{background:var(--gg);color:#140f05;box-shadow:0 12px 26px -8px #d4af3799}
-:root[data-brand=gold] .auth{background:radial-gradient(800px 480px at 50% 0,#d4af3726,transparent 62%),#000}
-:root[data-brand=gold] .authc{border:1px solid #d4af3744}
-:root[data-brand=gold] .dots i{border-color:#d4af37}:root[data-brand=gold] .dots i.f{background:#d4af37}
+:root[data-brand=gold] #fab{background:var(--gg);color:#140f05;box-shadow:0 12px 26px -8px #8f6b1299}
+:root[data-brand=gold] .auth{background:radial-gradient(800px 480px at 50% 0,#d4af3726,transparent 62%),#0d0c0a}
+:root[data-brand=gold] .authc{border:1px solid #d4af3766}
+:root[data-brand=gold] .dots i{border-color:#b8912a}:root[data-brand=gold] .dots i.f{background:#b8912a}
 :root[data-brand=gold] .ticket{border-color:#d4af37}
 @media(max-width:900px){
-:root[data-brand=gold] .topbar{background:#000;border-bottom:1px solid #d4af3755}
-:root[data-brand=gold] .topbar h1{color:#f6dc8e}:root[data-brand=gold] .topbar p{color:#cdbb92}
-:root[data-brand=gold] #bnav{background:#0d0b08;border-top-color:#d4af3740}
-:root[data-brand=gold] #bnav a.on{color:#f6dc8e}
+:root[data-brand=gold] .topbar{background:#0d0c0a;border-bottom:1px solid #d4af3766}
+:root[data-brand=gold] .topbar h1{color:#f6dc8e}:root[data-brand=gold] .topbar p{color:#d9c9a0}
+:root[data-brand=gold] #bnav{background:#fff;border-top-color:#ece4d2}
+:root[data-brand=gold] #bnav a.on{color:#8f6b12}
+:root[data-brand=gold] .topbar .langsel{background:#ffffff14;color:#f3d98b;border-color:#d4af3766}
 }
+:root[data-brand=gold] .auth .langsel{background:#ffffff14;color:#f3d98b;border-color:#d4af3766}
 </style>
 <div id="gate" hidden></div>
 <div class="app">
