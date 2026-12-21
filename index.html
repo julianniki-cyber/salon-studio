@@ -363,6 +363,27 @@ tr.pout td{background:#c0392b17}tr.plow td{background:#e9a23b14}
 .sreq{border:1px solid #d4af37}.sreq h3{display:flex;align-items:center;gap:8px}.sreq h4{margin:12px 0 4px;font-size:14px}
 .spq span::before{content:'“'}.spq span::after{content:'”'}
 :root .sphead select.langsel{background:#1c1a16!important;color:#f3e3b3!important;border:1px solid #d4af3766!important}
+
+.spin{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important;max-width:620px!important}
+.spnav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(5,1fr);background:#0d0c0a;border-top:1px solid #d4af3755;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+.spnav button{position:relative;display:grid;justify-items:center;gap:3px;background:none;border:0;color:#bfb6a3;font:inherit;font-size:11px;padding:6px 2px;border-radius:12px;cursor:pointer}
+.spnav button svg{width:24px;height:24px}.spnav button.on{color:#d4af37}.spnav button.on svg{filter:drop-shadow(0 0 6px #d4af3766)}
+.spnav button span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.spdot{position:absolute;top:4px;right:calc(50% - 18px);width:9px;height:9px;border-radius:50%;background:#e0484f}.spdot.amber{background:#e0a400}
+.sphello{display:grid;justify-items:center;text-align:center;gap:2px;margin:6px 0 14px}.sphello h2{margin:4px 0 0;font-size:24px}
+.spc{text-align:center}.spc .sprow{text-align:left}
+.springw{position:relative;width:150px;height:150px;margin:10px auto 6px}.spring{width:100%;height:100%;transform:rotate(-90deg)}
+.spring circle{fill:none;stroke-width:11}.spring .bg{stroke:#eee6d6}.spring .fg{stroke:#d4af37;stroke-linecap:round}
+.spring-in{position:absolute;inset:0;display:grid;place-content:center;text-align:center}.spring-in b{font-size:28px}.spring-in small{font-size:12px;color:var(--mute)}
+.spbig.gold{color:#9a7a1c;font-size:36px}
+.spmonth{display:flex;justify-content:center;margin:0 0 14px}.spmonth label{width:220px}
+.sphead2{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 8px}.sphead2 h2{margin:0;font-size:22px}
+.spsum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}.spsum div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center}.spsum b{display:block;font-size:18px}.spsum span{font-size:12px;color:var(--mute);display:inline-flex;align-items:center;gap:4px}
+.spsum.five{grid-template-columns:repeat(5,1fr)}.spsum.five span{font-size:11px;flex-direction:column}.spsum i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.spent{padding:14px!important;margin-bottom:10px!important}
+.spcal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center}.spcal>b{font-size:11px;color:var(--mute);font-weight:600}
+.spday{display:grid;justify-items:center;gap:2px;padding:6px 0;border-radius:10px;background:#faf6ec}.spday small{font-size:11px;color:var(--mute)}.spday.today{outline:2px solid #d4af37}.spday.fut{opacity:.45}
+.spday i{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;color:#fff;font-style:normal;font-size:11px;font-weight:700}.spday i.none{background:transparent;border:1px dashed #d8cfbb}.spday em{font-size:9px;color:var(--mute);font-style:normal}
 </style>
 <div id="gate" hidden></div>
 <div class="app">
@@ -1763,7 +1784,7 @@ async function spinKey(k){if(Date.now()<pinLock)return;if(k==='del')pinBuf=pinBu
  if(pinFails>=5){pinLock=Date.now()+30000;pinFails=0;$('#pinMsg').textContent='Too many tries. Wait 30 seconds.'}else $('#pinMsg').textContent='Wrong PIN, try again.'}
 function staffEnter(acc,sid){try{sessionStorage.removeItem(SES_KEY);if(!acc.demo)localStorage.removeItem(SES_KEY);sessionStorage.setItem(STF_KEY,JSON.stringify({a:acc.id,s:sid}))}catch(e){}
  ACC=acc;LK='salon:data:'+acc.id;COLS.forEach(c=>S[c]=new Map());mode='local';loadLocal();applyCustom(acc);
- if(dlg.open)dlg.close();closeSheet();SP={sid,m:today().slice(0,7)};gView='portal';gArg=null;document.body.classList.add('locked');G.hidden=false;drawPortal();scrollTo(0,0)}
+ if(dlg.open)dlg.close();closeSheet();SP={sid,m:today().slice(0,7),tab:'home'};gView='portal';gArg=null;document.body.classList.add('locked');G.hidden=false;drawPortal();scrollTo(0,0)}
 function staffOut(){const acc=ACC;try{sessionStorage.removeItem(STF_KEY)}catch(e){}SP=null;ACC=null;COLS.forEach(c=>S[c]=new Map());applyCustom(null);goStaff(acc)}
 function myEntries(name,m){const R=RATES(),out=[];
  for(const v of all('visits')){if(v.kind==='membership'||!(v.date||'').startsWith(m))continue;const its=billItems(v),pa=itemPaid(v);
@@ -1772,38 +1793,59 @@ function myEntries(name,m){const R=RATES(),out=[];
    if(roles.length)out.push({v,k,it,amt:Math.round(pa[k]||0),roles,earn:Math.round(e),pr,cv})})}
  return out.sort((a,b)=>(b.v.date||'').localeCompare(a.v.date||''))}
 const flagOf=(vid,k,sid)=>all('flags').filter(f=>f.visitId===vid&&f.k===k&&f.staffId===sid).sort((a,b)=>(b.at||'').localeCompare(a.at||''))[0];
+const SPI={home:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',entries:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/>',leave:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18M9 15.5h6"/>',att:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18M8.5 15l2.5 2.5 4.5-4.5"/>',profile:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/>'};
+const SPT=[['home','Home'],['entries','Entries'],['leave','Leave'],['att','Attendance'],['profile','Profile']];
+const spIco=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SPI[k]}</svg>`;
 function drawPortal(){if(!SP||!ACC)return;const s=S.staff.get(SP.sid);
  if(!s||!s.pin||s.left){toast('Your login is turned off. Ask your manager.');return staffOut()}
- const m=SP.m,t=today(),r=staffMonth(s,m),inc=r.inc,R=inc.R,tg=+s.target||0,isCur=m===t.slice(0,7),n=dim(m),left=isCur?n-(+t.slice(8,10))+1:0;
+ const tab=SP.tab||'home',m=SP.m,t=today(),r=staffMonth(s,m),inc=r.inc,R=inc.R,tg=+s.target||0,isCur=m===t.slice(0,7),n=dim(m),left=isCur?n-(+t.slice(8,10))+1:0;
  const pct=tg?Math.min(100,Math.round(inc.done/tg*100)):100,perDay=tg&&!inc.hit&&left?Math.ceil(inc.short/left):0,pot=inc.pAmt+inc.sAmt+inc.oAmt;
- const q=QUOTES[(+t.replace(/-/g,'')+s.name.length)%QUOTES.length],E=myEntries(s.name,m);
- const used=r.A+r.L+r.H*0.5,allow=+s.leaves||0,lv=all('leaves').filter(x=>x.staffId===s.id).sort((a,b)=>(b.at||'').localeCompare(a.at||'')),fl=all('flags').filter(x=>x.staffId===s.id).sort((a,b)=>(b.at||'').localeCompare(a.at||''));
- const cu=CU,logo=cu?`<img class="splogo" src="${cu.dir}logo.jpg" alt="${esc(cu.name)}">`:mark();
- const nudge=!tg?'':inc.hit?'<b>Target reached! Every extra sale now adds to your incentive.</b>':isCur?`<b>${T('{0} more to reach your target',[inr(inc.short)])}</b><span>${left>1?T('{0} days left · about {1} a day',[left,inr(perDay)]):T('Last day · {0} needed today',[inr(perDay)])}</span>`:`<b>${T('Target missed by {0}',[inr(inc.short)])}</b>`;
  const chip=st=>`<span class="bd sp-${st}">${esc((LST[st]||FST[st]||st))}</span>`;
- G.innerHTML=`<div class="spw"><header class="sphead">${logo}<span class="row">${I18.picker()}<button type="button" class="btn sm ghost" data-sp="out">Log out</button></span></header>
- <div class="spin">
- <div class="sphero"><div class="who">${av(s.name,1)}<div><small>Hello</small><h2>${esc(s.name)}</h2><span>${esc(s.role||'')}</span></div></div><label>Month<input type="month" data-sp="m" value="${m}" max="${t.slice(0,7)}"></label></div>
- <div class="spq"><span>${esc(q)}</span></div>
- <div class="g2">
- <div class="card"><h3>My target</h3>${tg?`<div class="spbig">${inr(inc.done)} <small>/ ${inr(tg)}</small></div><div class="spbar"><i style="width:${pct}%"></i></div><div class="sppct">${pct}%</div><div class="spnote">${nudge}</div>`:'<p class="mute sm">No target is set for you. Your incentive counts from the first rupee.</p>'}
- <p class="note">Target counts the services you did yourself (primary).</p></div>
- <div class="card"><h3>My incentive</h3><div class="spbig">${inr(inc.hit?inc.total:pot)}</div><p class="sm ${inc.hit?'up':'mute'}" style="margin:2px 0 10px">${inc.hit?'<span>Earned this month</span>':'<span>On hold until you reach your target</span>'}</p>
- <div class="sprow"><span><b>Primary</b> · <span>${T('{0}% of {1} services you did',[R.p,inr(inc.done)])}</span></span><b>${inr(inc.pAmt)}</b></div>
- <div class="sprow"><span><b>Secondary</b> · <span>${T('{0}% of {1} clients you converted',[R.s,inr(inc.conv)])}</span></span><b>${inr(inc.sAmt)}</b></div>
- ${inc.oAmt?`<div class="sprow"><span><b>Other contributions</b></span><b>${inr(inc.oAmt)}</b></div>`:''}</div></div>
- <div class="card tcard"><div class="row sp" style="padding:8px 10px 12px"><div><h3>My entries</h3><p class="note" style="margin:2px 0 0">Every bill where you are primary or secondary. If something is wrong, flag it and your manager will check.</p></div><button type="button" class="btn sm ghost" data-sp="missing">Report a missing entry</button></div>
- <table class="stack"><thead><tr><th>Date</th><th>Service</th><th>My role</th><th>Amount</th><th>My incentive</th><th></th></tr></thead><tbody>${E.length?E.map(x=>{const f=flagOf(x.v.id,x.k,s.id);
-  return `<tr><td>${fmtS(x.v.date)}</td><td><b>${esc(first(cname(x.v.clientId)))}</b> · ${esc(x.it.name)}${x.roles.includes('Primary')?'':`<br><small class="mute">${x.pr?T('Done by {0}',[esc(x.pr)]):''}</small>`}</td><td>${x.roles.map(z=>`<span class="bd sp-role">${z}</span>`).join(' ')}</td><td>${inr(x.amt)}</td><td><b>${inr(x.earn)}</b></td>
-  <td>${f&&f.status==='open'?chip('open'):`<button type="button" class="btn sm ghost" data-sp="flag" data-v="${esc(x.v.id)}" data-k="${x.k}">Flag a mistake</button>${f?'<br>'+chip(f.status):''}`}</td></tr>`}).join(''):'<tr><td colspan="6" class="empty">No entries for this month yet.</td></tr>'}</tbody></table>
- ${tg&&!inc.hit?'<p class="note" style="padding:0 10px 10px">Incentive per entry is shown before the target rule. It is paid once you reach your target.</p>':''}</div>
- <div class="g2">
- <div class="card"><div class="row sp"><h3>Leave</h3><button type="button" class="btn sm" data-sp="leave">Apply for leave</button></div>
- <div class="spstats"><div><b>${qf(allow)}</b><span>paid leave days a month</span></div><div><b>${qf(used)}</b><span>days away this month</span></div><div><b>${qf(Math.max(0,allow-used))}</b><span>paid days left</span></div></div>
- <p class="sm mute" style="margin:8px 0"><span>Attendance</span>: P ${r.P} · H ${r.H} · A ${r.A} · L ${r.L}${r.W?' · W '+r.W:''}</p>
- <ul class="list">${lv.length?lv.slice(0,8).map(x=>`<li><span><b>${esc(x.type)}</b> · ${fmtS(x.from)}${x.to&&x.to!==x.from?' – '+fmtS(x.to):''}${x.reason?`<br><small class="mute">${esc(x.reason)}</small>`:''}${x.reply?`<br><small>${T('Manager: {0}',[esc(x.reply)])}</small>`:''}</span><span class="row">${chip(x.status)}${x.status==='pending'?`<button type="button" class="btn sm ghost" data-sp="cancel" data-id="${esc(x.id)}">Cancel</button>`:''}</span></li>`).join(''):'<li class="mute">No leave requests yet.</li>'}</ul></div>
- <div class="card"><h3>My flags</h3><ul class="list">${fl.length?fl.slice(0,8).map(x=>`<li><span><b>${esc(x.item||'')}</b>${x.date?' · '+fmtS(x.date):''}<br><small class="mute">${esc(FK[x.kind]||x.kind)}</small>${x.note?`<br><small>“${esc(x.note)}”</small>`:''}${x.reply?`<br><small>${T('Manager: {0}',[esc(x.reply)])}</small>`:''}</span>${chip(x.status)}</li>`).join(''):'<li class="mute">No flags. If an entry is wrong, tap "Flag a mistake".</li>'}</ul></div></div>
- <p class="note" style="text-align:center;margin:18px 0 6px">${esc(ST().name)} · <span>Updates as soon as the manager logs a bill.</span></p></div></div>`}
+ const lv=all('leaves').filter(x=>x.staffId===s.id).sort((a,b)=>(b.at||'').localeCompare(a.at||'')),fl=all('flags').filter(x=>x.staffId===s.id).sort((a,b)=>(b.at||'').localeCompare(a.at||''));
+ const monthPick=`<div class="spmonth"><label>Month<input type="month" data-sp="m" value="${m}" max="${t.slice(0,7)}"></label></div>`;
+ const cu=CU,logo=cu?`<img class="splogo" src="${cu.dir}logo.jpg" alt="${esc(cu.name)}">`:mark();
+ let body='';
+ if(tab==='home'){const q=QUOTES[(+t.replace(/-/g,'')+s.name.length)%QUOTES.length];
+  const C=2*Math.PI*52,ring=`<svg class="spring" viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" class="bg"/><circle cx="60" cy="60" r="52" class="fg" stroke-dasharray="${(C*pct/100).toFixed(1)} ${C.toFixed(1)}"/></svg><div class="spring-in"><b>${pct}%</b><small>of target</small></div>`;
+  const nudge=!tg?'':inc.hit?'<b>Target reached! Every extra sale now adds to your incentive.</b>':isCur?`<b>${T('{0} more to reach your target',[inr(inc.short)])}</b><span>${left>1?T('{0} days left · about {1} a day',[left,inr(perDay)]):T('Last day · {0} needed today',[inr(perDay)])}</span>`:`<b>${T('Target missed by {0}',[inr(inc.short)])}</b>`;
+  body=`<div class="sphello">${av(s.name,1)}<small>Hello</small><h2>${esc(s.name)}</h2><span class="mute sm">${esc(s.role||'')}</span></div>
+  <div class="spq"><span>${esc(q)}</span></div>${monthPick}
+  <div class="card spc"><h3>My target</h3>${tg?`<div class="springw">${ring}</div><div class="spbig">${inr(inc.done)} <small>/ ${inr(tg)}</small></div><div class="spnote">${nudge}</div>`:'<p class="mute sm">No target is set for you. Your incentive counts from the first rupee.</p>'}
+  <p class="note">Target counts the services you did yourself (primary).</p></div>
+  <div class="card spc"><h3>My incentive</h3><div class="spbig gold">${inr(inc.hit?inc.total:pot)}</div><p class="sm ${inc.hit?'up':'mute'}" style="margin:2px 0 12px">${inc.hit?'<span>Earned this month</span>':'<span>On hold until you reach your target</span>'}</p>
+  <div class="sprow"><span><b>Primary</b><br><small class="mute">${T('{0}% of {1} services you did',[R.p,inr(inc.done)])}</small></span><b>${inr(inc.pAmt)}</b></div>
+  <div class="sprow"><span><b>Secondary</b><br><small class="mute">${T('{0}% of {1} clients you converted',[R.s,inr(inc.conv)])}</small></span><b>${inr(inc.sAmt)}</b></div>
+  ${inc.oAmt?`<div class="sprow"><span><b>Other contributions</b></span><b>${inr(inc.oAmt)}</b></div>`:''}</div>`}
+ else if(tab==='entries'){const E=myEntries(s.name,m);
+  body=`<div class="sphead2"><h2>My entries</h2><button type="button" class="btn sm ghost" data-sp="missing">Report a missing entry</button></div><p class="note" style="margin-top:0">Every bill where you are primary or secondary. If something is wrong, flag it and your manager will check.</p>${monthPick}
+  <div class="spsum"><div><b>${E.length}</b><span>entries</span></div><div><b>${inr(E.reduce((a,x)=>a+x.amt,0))}</b><span>billed</span></div><div><b>${inr(E.reduce((a,x)=>a+x.earn,0))}</b><span>incentive</span></div></div>
+  <div class="splist">${E.length?E.map(x=>{const f=flagOf(x.v.id,x.k,s.id);return `<div class="card spent"><div class="row sp"><span><b>${esc(x.it.name)}</b><br><small class="mute">${fmtS(x.v.date)} · ${esc(first(cname(x.v.clientId)))}${x.roles.includes('Primary')||!x.pr?'':' · '+T('Done by {0}',[esc(x.pr)])}</small></span><span style="text-align:right"><b>${inr(x.earn)}</b><br><small class="mute">${T('of {0}',[inr(x.amt)])}</small></span></div>
+   <div class="row sp" style="margin-top:8px"><span class="row" style="gap:4px">${x.roles.map(z=>`<span class="bd sp-role">${z}</span>`).join('')}</span>${f&&f.status==='open'?chip('open'):`<span class="row" style="gap:6px">${f?chip(f.status):''}<button type="button" class="btn sm ghost" data-sp="flag" data-v="${esc(x.v.id)}" data-k="${x.k}">Flag a mistake</button></span>`}</div></div>`}).join(''):'<p class="empty">No entries for this month yet.</p>'}</div>
+  ${tg&&!inc.hit&&E.length?'<p class="note">Incentive per entry is shown before the target rule. It is paid once you reach your target.</p>':''}`}
+ else if(tab==='leave'){const rc=staffMonth(s,t.slice(0,7)),used=rc.A+rc.L+rc.H*0.5,allow=+s.leaves||0;
+  body=`<div class="sphead2"><h2>Leave</h2><button type="button" class="btn sm" data-sp="leave">Apply for leave</button></div>
+  <div class="spstats"><div><b>${qf(allow)}</b><span>paid leave days a month</span></div><div><b>${qf(used)}</b><span>days away this month</span></div><div><b>${qf(Math.max(0,allow-used))}</b><span>paid days left</span></div></div>
+  <h3 style="margin:18px 0 8px">My requests</h3><div class="card"><ul class="list">${lv.length?lv.map(x=>`<li><span><b>${esc(x.type)}</b><br><small class="mute">${fmtS(x.from)}${x.to&&x.to!==x.from?' – '+fmtS(x.to):''}</small>${x.reason?`<br><small class="mute">${esc(x.reason)}</small>`:''}${x.reply?`<br><small>${T('Manager: {0}',[esc(x.reply)])}</small>`:''}</span><span class="row">${chip(x.status)}${x.status==='pending'?`<button type="button" class="btn sm ghost" data-sp="cancel" data-id="${esc(x.id)}">Cancel</button>`:''}</span></li>`).join(''):'<li class="mute">No leave requests yet.</li>'}</ul></div>`}
+ else if(tab==='att'){const first1=pd(m+'-01').getDay(),off=(first1+6)%7,wd=Array.from({length:7},(_,i)=>new Date(2024,0,1+i).toLocaleDateString(LOC,{weekday:'short'}));
+  const cells=[...Array(off).fill('<span></span>'),...Array.from({length:n},(_,i)=>{const d=m+'-'+pad(i+1),a=attOf(d,s.id);return `<span class="spday${d===t?' today':''}${d>t?' fut':''}"><small>${i+1}</small>${a?`<i class="at-${a.st}">${a.st}</i>`:'<i class="none"></i>'}${a&&a.in?`<em>${esc(a.in)}</em>`:''}</span>`})];
+  body=`<div class="sphead2"><h2>My attendance</h2></div>${monthPick}
+  <div class="spsum five">${ATT.map(([k,l])=>`<div><b>${r[k]}</b><span><i class="at-${k}"></i>${l}</span></div>`).join('')}</div>
+  <div class="card"><div class="spcal">${wd.map(w=>`<b>${esc(w)}</b>`).join('')}${cells.join('')}</div></div>
+  <p class="note">Your manager marks attendance each day. Approved leave shows here automatically.</p>`}
+ else{body=`<div class="sphello">${av(s.name,1)}<h2>${esc(s.name)}</h2><span class="mute sm">${esc(s.role||'')}</span></div>
+  <div class="card"><h3>My profile</h3><div class="sprow"><span>Phone</span><b>${esc(s.phone||'—')}</b></div><div class="sprow"><span>Joined</span><b>${s.joined?fmtD(s.joined):'—'}</b></div><div class="sprow"><span>Salon</span><b>${esc(ST().name)}</b></div>
+  <div class="row" style="margin-top:14px"><button type="button" class="btn ghost" data-sp="pin">Change PIN</button><button type="button" class="btn ghost" data-sp="out">Log out</button></div></div>
+  <h3 style="margin:18px 0 8px">My flags</h3><div class="card"><ul class="list">${fl.length?fl.map(x=>`<li><span><b>${esc(x.item||'')}</b>${x.date?' · '+fmtS(x.date):''}<br><small class="mute">${esc(FK[x.kind]||x.kind)}</small>${x.note?`<br><small>“${esc(x.note)}”</small>`:''}${x.reply?`<br><small>${T('Manager: {0}',[esc(x.reply)])}</small>`:''}</span>${chip(x.status)}</li>`).join(''):'<li class="mute">No flags. If an entry is wrong, tap "Flag a mistake" on the Entries page.</li>'}</ul></div>`}
+ const openFl=fl.filter(x=>x.status!=='open'&&x.done&&x.done>(s.seenFl||'')).length,pend=lv.filter(x=>x.status==='pending').length;
+ G.innerHTML=`<div class="spw"><header class="sphead">${logo}<span class="row">${I18.picker()}</span></header>
+ <div class="spin">${body}</div>
+ <nav class="spnav">${SPT.map(([k,l])=>`<button type="button" class="${k===tab?'on':''}" data-sp="tab" data-t="${k}" aria-label="${l}">${spIco(k)}<span data-notr>${(I18.s||(x=>x))(l)}</span>${k==='profile'&&openFl?'<i class="spdot"></i>':''}${k==='leave'&&pend?'<i class="spdot amber"></i>':''}</button>`).join('')}</nav></div>`}
+function pinForm(){const s=S.staff.get(SP.sid);
+ modal({title:'Change PIN',submit:'Save',body:`<div class="fg2" style="grid-template-columns:1fr"><label>Current PIN<input name="old" type="password" inputmode="numeric" maxlength="4" required autocomplete="off"></label><label>New 4-digit PIN<input name="pin" type="password" inputmode="numeric" maxlength="4" required autocomplete="off"></label><label>Type the new PIN again<input name="pin2" type="password" inputmode="numeric" maxlength="4" required autocomplete="off"></label></div>`,
+ async onSubmit(fd){const o=String(fd.get('old')),p1=String(fd.get('pin')),p2=String(fd.get('pin2'));
+  if((await sha(s.id+':'+o))!==s.pin){toast('Current PIN is wrong');return false}
+  if(!/^\d{4}$/.test(p1)){toast('The PIN must be 4 digits.');return false}if(p1!==p2){toast('The two PINs don\'t match.');return false}
+  put('staff',{...S.staff.get(s.id),pin:await sha(s.id+':'+p1)});toast('PIN changed')}})}
 function flagForm(vid,k){const s=S.staff.get(SP.sid),v=vid?S.visits.get(vid):null,it=v?billItems(v)[k]:null;
  modal({title:v?'Flag a mistake':'Report a missing entry',submit:'Send to manager',body:v?`<p class="sm"><b>${esc(it.name)}</b> · ${fmtS(v.date)} · ${esc(first(cname(v.clientId)))}</p>
  <label>What is wrong?<select name="kind">${['primary','secondary','notmine','amount','other'].map(k2=>`<option value="${k2}">${esc(FK[k2])}</option>`).join('')}</select></label><label>Details for your manager<textarea name="note" rows="3" maxlength="300" placeholder="e.g. I did the facial, Anjali only did the haircut"></textarea></label>`
@@ -1820,6 +1862,8 @@ function leaveForm(){const s=S.staff.get(SP.sid),t=today();
  onSubmit(fd){const from=fd.get('from'),ty=fd.get('type');let to=ty==='Half day'?from:(fd.get('to')||from);if(to<from){toast('"To" must be on or after "From"');return false}if(diff(from,to)>30){toast('Pick at most 31 days');return false}
   put('leaves',{staffId:s.id,staffName:s.name,from,to,type:ty,reason:String(fd.get('reason')||'').trim(),status:'pending',at:new Date().toISOString()});toast('Leave request sent')}})}
 G.addEventListener('click',e=>{const el=e.target.closest('[data-sp]');if(!el||!SP)return;const a=el.dataset.sp;
+ if(a==='tab'){SP.tab=el.dataset.t;if(SP.tab==='profile'){const s2=S.staff.get(SP.sid);if(s2&&all('flags').some(x=>x.staffId===s2.id&&x.status!=='open'&&x.done&&x.done>(s2.seenFl||''))){put('staff',{...s2,seenFl:new Date().toISOString()});return scrollTo(0,0)}}drawPortal();scrollTo(0,0);return}
+ if(a==='pin')return pinForm();
  if(a==='out')staffOut();else if(a==='flag')flagForm(el.dataset.v,+el.dataset.k);else if(a==='missing')flagForm('',-1);else if(a==='leave')leaveForm();
  else if(a==='cancel'){const x=S.leaves.get(el.dataset.id);if(x&&x.status==='pending'){del('leaves',x.id);toast('Request cancelled')}}});
 G.addEventListener('change',e=>{if(SP&&e.target.dataset.sp==='m'){SP.m=e.target.value||today().slice(0,7);drawPortal()}});
