@@ -226,6 +226,18 @@ b.n{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;bac
 @media(max-width:600px){.qa{display:none}td.empty{padding:20px!important}td.empty::before{content:none!important}}
 /* ---------- stock alert, inventory & staff (custom builds) ---------- */
 #stockAlert:empty{display:none}
+.slot{border-radius:12px;padding:12px 14px;margin-top:4px;font-size:14px}.slot.ok{background:light-dark(#e3f3e8,#1d3325);color:light-dark(#1d5a37,#8fd19e)}.slot.no{background:light-dark(#fdecea,#3a1717);color:light-dark(#8e1b1b,#ffb3a8)}
+.slot .chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 8px}
+.sboard{overflow-x:auto;margin-top:12px;padding-bottom:4px}
+.sbhead,.sbrow{display:grid;grid-template-columns:96px minmax(600px,1fr);align-items:center;gap:10px}
+.sbrow{min-height:56px;border-top:1px solid var(--line)}
+.sbname{font-weight:700;font-size:14px}.sbname small{display:block;color:var(--mute);font-weight:500}
+.sbtrack{position:relative;height:46px}.sbhead .sbtrack{height:18px}
+.sbtrack>i{position:absolute;top:0;bottom:0;width:1px;background:var(--line)}
+.sbhead em{position:absolute;top:0;transform:translateX(-50%);font-size:11px;font-style:normal;color:var(--mute);white-space:nowrap}
+.sbrow.off .sbtrack{background:repeating-linear-gradient(45deg,var(--blush) 0 6px,transparent 6px 12px);border-radius:8px}
+.sbblk{position:absolute;top:5px;bottom:5px;border:0;border-radius:10px;background:var(--wine);color:#fff;font:500 12px/1.25 "Manrope",sans-serif;padding:5px 8px;text-align:left;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;cursor:pointer;min-width:0}
+:root[data-brand=gold] .sbblk{background:#14120e;color:#f3d98b;border-left:3px solid #d4af37}
 .rrow{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 10px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px;align-items:end}
 .rrow .rname{grid-column:1/-1}
 .rrow .xo[hidden],.rrow .xadd[hidden]{display:none!important}
@@ -394,6 +406,7 @@ tr.pout td{background:#c0392b17}tr.plow td{background:#e9a23b14}
 <section data-tab="appts">
 <div class="row sp" style="margin-bottom:12px"><p class="mute sh">Bookings by day. Mark them done to bill the visit.</p><button class="btn" data-act="newAppt">+ Book appointment</button></div>
 <div class="row" style="margin-bottom:12px"><label style="width:220px">Show<select id="aView"><option value="up">Upcoming</option><option value="today">Today</option><option value="past">Past</option></select></label></div>
+<div id="slotBoard"></div>
 <div id="aList"></div>
 </section>
 
@@ -740,16 +753,19 @@ function visitForm(pre={}){const st=ST();
   toast(`Saved · ${r.c.name} earned ${r.pts} points`);dOpts.after=()=>billModal(vid);}});}
 
 /* ---------- appointments ---------- */
-function apptForm(pre={},id){const a=id?S.appts.get(id):pre;
+function apptForm(pre={},id){const a=id?S.appts.get(id):pre;const SL=FEAT('slots');
  modal({title:id?'Edit appointment':'Book appointment',submit:'Save',body:`
  <div class="fg2">${cpHTML(a.clientId)}
  <label>Service<input name="service" list="svcList" value="${esc(a.service)}" required><datalist id="svcList">${ST().services.map(s=>`<option value="${esc(s.name)}">`).join('')}</datalist></label>
  <label>Date<input type="date" name="date" value="${esc(a.date||today())}" required></label>
  <label>Time<input type="time" name="time" value="${esc(a.time||'11:00')}" required></label>
- <label>Stylist<select name="stylist">${stylistOpts(a.stylist)}</select></label>
- <label>Notes<input name="notes" value="${esc(a.notes)}"></label></div>`,
- onMount:initPicker,
- onSubmit(fd){if(!S.clients.get(fd.get('clientId'))){toast('Search and choose a client');return false}put('appts',{...(id?a:{}),clientId:fd.get('clientId'),service:fd.get('service'),date:fd.get('date'),time:fd.get('time'),stylist:fd.get('stylist'),notes:fd.get('notes'),status:id?a.status:'booked'});toast('Appointment saved')}});}
+ ${SL?`<label>Duration<select name="dur">${DURS.map(([m,l])=>`<option value="${m}" ${m===(+a.dur||60)?'selected':''}>${l}</option>`).join('')}</select></label>`:''}
+ <label>Stylist<select name="stylist">${SL?stOpts(a.stylist||'',[['','Any free staff']]):stylistOpts(a.stylist)}</select></label>
+ <label>Notes<input name="notes" value="${esc(a.notes)}"></label></div>${SL?'<div id="slotInfo"></div>':''}`,
+ onMount(f){initPicker(f);if(SL)slotWire(f,id)},
+ onSubmit(fd,f){if(!S.clients.get(fd.get('clientId'))){toast('Search and choose a client');return false}
+  let sty=fd.get('stylist');if(SL){const r=slotCheck(f,id);if(!r.ok){toast(r.msg);return false}sty=r.staff}
+  put('appts',{...(id?a:{}),clientId:fd.get('clientId'),service:fd.get('service'),date:fd.get('date'),time:fd.get('time'),stylist:sty,...(SL?{dur:+fd.get('dur')||60}:{}),notes:fd.get('notes'),status:id?a.status:'booked'});toast(SL?'Booked with '+sty:'Appointment saved')}});}
 
 /* ---------- memberships & rewards ---------- */
 function planForm(id){const p=id?S.plans.get(id):{months:12,disc:10,mult:1.5,bonus:0};
@@ -854,7 +870,8 @@ function rAppts(){const v=$('#aView').value,t=today();
  let as=all('appts').filter(a=>v==='today'?a.date===t:v==='up'?a.date>=t&&a.status==='booked':a.date<t||a.status!=='booked');
  as.sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));if(v==='past')as.reverse();
  const g={};as.forEach(a=>(g[a.date]=g[a.date]||[]).push(a));
- $('#aList').innerHTML=as.length?Object.entries(g).map(([d,list])=>`<div class="card" style="margin-bottom:12px"><h3>${d===t?'Today · ':''}${fmtS(d)}</h3><ul class="list">${list.map(a=>`<li><span><b>${esc(a.time)}</b> · <a href="#appts" data-act="profile" data-id="${esc(a.clientId)}">${esc(cname(a.clientId))}</a> · ${esc(a.service)}${a.stylist?' · '+esc(a.stylist):''} ${a.status!=='booked'?`<span class="bd">${esc(a.status)}</span>`:''}${a.notes?`<br><span class="note">${esc(a.notes)}</span>`:''}</span><span class="row">${a.status==='booked'?`<button class="btn sm" data-act="done" data-id="${esc(a.id)}">Done &amp; bill</button><button class="btn sm ghost" data-act="msg" data-t="reminder" data-id="${esc(a.clientId)}">Remind</button><button class="btn sm ghost" data-act="apptStatus" data-s="no-show" data-id="${esc(a.id)}">No-show</button><button class="btn sm ghost" data-act="apptStatus" data-s="cancelled" data-id="${esc(a.id)}">Cancel</button><button class="btn sm ghost" data-act="editAppt" data-id="${esc(a.id)}">Edit</button>`:`<button class="btn sm ghost" data-act="delAppt" data-id="${esc(a.id)}">Delete</button>`}</span></li>`).join('')}</ul></div>`).join(''):'<div class="card empty">Nothing here.</div>';}
+ try{rBoard()}catch(e){console.error(e)}
+ $('#aList').innerHTML=as.length?Object.entries(g).map(([d,list])=>`<div class="card" style="margin-bottom:12px"><h3>${d===t?'Today · ':''}${fmtS(d)}</h3><ul class="list">${list.map(a=>`<li><span><b>${esc(a.time)}${FEAT('slots')?'–'+hm(tm(a.time)+durOf(a)):''}</b> · <a href="#appts" data-act="profile" data-id="${esc(a.clientId)}">${esc(cname(a.clientId))}</a> · ${esc(a.service)}${a.stylist?' · '+esc(a.stylist):''} ${a.status!=='booked'?`<span class="bd">${esc(a.status)}</span>`:''}${a.notes?`<br><span class="note">${esc(a.notes)}</span>`:''}</span><span class="row">${a.status==='booked'?`<button class="btn sm" data-act="done" data-id="${esc(a.id)}">Done &amp; bill</button><button class="btn sm ghost" data-act="msg" data-t="reminder" data-id="${esc(a.clientId)}">Remind</button><button class="btn sm ghost" data-act="apptStatus" data-s="no-show" data-id="${esc(a.id)}">No-show</button><button class="btn sm ghost" data-act="apptStatus" data-s="cancelled" data-id="${esc(a.id)}">Cancel</button><button class="btn sm ghost" data-act="editAppt" data-id="${esc(a.id)}">Edit</button>`:`<button class="btn sm ghost" data-act="delAppt" data-id="${esc(a.id)}">Delete</button>`}</span></li>`).join('')}</ul></div>`).join(''):'<div class="card empty">Nothing here.</div>';}
 $('#aView').addEventListener('input',rAppts);
 
 function rMembers(){const ps=all('plans').sort((a,b)=>a.price-b.price);
@@ -1392,7 +1409,7 @@ function boot(){const q=new URLSearchParams(location.search);
    A salon listed here gets its own look and extra tabs. It is matched by the
    owner's phone number on the account (last 10 digits). Everyone else is unchanged.
    Preview any build with ?demo=<key>, e.g. ?demo=iniglow */
-const CUSTOM=[{key:'iniglow',phones:['8072067837'],name:'IniGlow Unisex Salon',theme:'gold',dir:'clients/iniglow/',features:['stock','staff','split'],hide:['content']}];
+const CUSTOM=[{key:'iniglow',phones:['8072067837'],name:'IniGlow Unisex Salon',theme:'gold',dir:'clients/iniglow/',features:['stock','staff','split','slots'],hide:['content']}];
 const custOf=acc=>acc?CUSTOM.find(c=>acc.custom===c.key||c.phones.includes(ten(acc.phone)))||null:null;
 let CU=null;const FEAT=f=>!!(CU&&CU.features.includes(f));
 const BASE_TABS=TABS.slice(),BASE_MORE=MORE.slice();
@@ -1633,6 +1650,61 @@ function vstaffForm(id){const v=S.visits.get(id);if(!v)return;const its=billItem
   put('visits',{...v,items:ni,stylist:names[0]||''});toast('Staff updated')}})}
 document.addEventListener('click',e=>{const el=e.target.closest('[data-pa=vstaff]');if(el&&ACC)vstaffForm(el.dataset.id)});
 
+/* ---------- appointment slots: who is free, and when ---------- */
+const DURS=[[30,'30 min'],[45,'45 min'],[60,'1 hour'],[90,'1.5 hours'],[120,'2 hours'],[150,'2.5 hours'],[180,'3 hours'],[240,'4 hours'],[300,'5 hours'],[360,'6 hours'],[480,'8 hours']];
+const tm=x=>{const[h,m]=String(x||'0:0').split(':');return(+h||0)*60+(+m||0)};
+const hm=n=>pad(Math.floor(n/60))+':'+pad(n%60);
+const durOf=a=>+a.dur||60;
+const BH=()=>{const m=S.settings.get('main')||{};return{open:m.bkOpen||'10:00',close:m.bkClose||'21:00'}};
+function offOn(name,d){if(!FEAT('staff'))return false;const s=all('staff').find(x=>x.name===name&&!x.left);if(!s)return false;const a=attOf(d,s.id);return!!a&&['A','L','W'].includes(a.st)}
+const bookable=d=>ST().stylists.filter(n=>!offOn(n,d));
+const takenAppts=(d,ex)=>all('appts').filter(a=>a.date===d&&a.id!==ex&&a.status!=='cancelled'&&a.status!=='no-show');
+function freeStaff(d,time,dur,ex){const s=tm(time),e=s+dur,over=takenAppts(d,ex).filter(a=>tm(a.time)<e&&s<tm(a.time)+durOf(a));
+ const busy=new Set(over.map(a=>a.stylist).filter(Boolean)),loose=over.filter(a=>!a.stylist).length;
+ const fr=bookable(d).filter(n=>!busy.has(n));return fr.slice(0,Math.max(0,fr.length-loose))}
+function slotCheck(f,ex){const d=f.date.value,t=f.time.value,dur=+f.dur.value||60,want=f.stylist.value,bh=BH();
+ if(!d||!t)return{ok:false,free:[],msg:'Pick a date and time'};
+ const s=tm(t),e=s+dur;if(s<tm(bh.open)||e>tm(bh.close))return{ok:false,free:[],msg:T('Outside booking hours ({0}–{1})',[bh.open,bh.close])};
+ const free=freeStaff(d,t,dur,ex);
+ if(want){if(free.includes(want))return{ok:true,staff:want,free};return{ok:false,free,msg:offOn(want,d)?T('{0} is not working that day',[want]):T('{0} is busy at that time',[want])}}
+ return free.length?{ok:true,staff:free[0],free}:{ok:false,full:true,free,msg:'This slot is full. Pick another time.'}}
+function nextSlots(d,dur,ex,from,want){const bh=BH(),now=new Date(),nowM=now.getHours()*60+now.getMinutes(),ok=(day,m)=>{const fr=freeStaff(day,hm(m),dur,ex);return want?fr.includes(want):fr.length>0};
+ const times=day=>{let st=tm(bh.open);if(day===today())st=Math.max(st,Math.ceil(nowM/30)*30);const L=[];for(let m=st;m+dur<=tm(bh.close);m+=30)if(ok(day,m))L.push(m);return L};
+ const out=[];if(d>=today()){const want0=tm(from||bh.open);times(d).sort((a,b)=>Math.abs(a-want0)-Math.abs(b-want0)).slice(0,5).sort((a,b)=>a-b).forEach(m=>out.push({d,t:hm(m)}))}
+ for(let k=1;k<=7&&out.length<6;k++){const day=addDays(d,k);if(day<today())continue;times(day).slice(0,6-out.length).forEach(m=>out.push({d:day,t:hm(m)}))}
+ return out}
+function slotWire(f,ex){const box=$('#slotInfo');
+ const draw=e=>{if(!$('#slotInfo')||!f.dur){f.removeEventListener('input',draw);f.removeEventListener('change',draw);return}if(e&&e.target&&box.contains(e.target))return;
+  const r=slotCheck(f,ex),d=f.date.value,t=f.time.value,dur=+f.dur.value||60,want=f.stylist.value,end=t?hm(tm(t)+dur):'';
+  if(r.ok){box.innerHTML=`<div class="slot ok"><b>Slot available · ${esc(t)}–${esc(end)}</b><div>Will be booked with ${esc(r.staff)}</div>${r.free.length>1?`<div class="note">Also free then: ${esc(r.free.filter(n=>n!==r.staff).join(', '))}</div>`:''}</div>`;box._sug=[];return}
+  const sug=d?nextSlots(d,dur,ex,t,want):[];box._sug=sug;
+  box.innerHTML=`<div class="slot no"><b>${esc(r.msg)}</b>
+  ${want&&r.free.length?`<div style="margin-top:6px">Free at this time:</div><div class="chips">${r.free.map(n=>`<button type="button" class="btn sm ghost" data-sty="${esc(n)}">${esc(n)}</button>`).join('')}</div>`:''}
+  ${sug.length?`<div style="margin-top:6px">Free times${want?' for '+esc(want):''}:</div><div class="chips">${sug.map(x=>`<button type="button" class="btn sm ghost" data-slot="${x.d}|${x.t}">${x.d!==d?esc(fmtS(x.d))+' · ':''}${x.t}</button>`).join('')}</div>`:(d?'<div>No free time in the next 7 days.</div>':'')}
+  ${r.full&&sug.length?'<button type="button" class="btn sm" data-slotwa="1">Send free times to the client on WhatsApp</button>':''}</div>`};
+ box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.slot){const[d,t]=b.dataset.slot.split('|');f.date.value=d;f.time.value=t;draw()}
+  else if(b.dataset.sty){f.stylist.value=b.dataset.sty;draw()}
+  else if(b.dataset.slotwa){const c=S.clients.get(f.clientId.value),d=f.date.value,sug=box._sug||[];
+   const times=sug.map(x=>(x.d!==d?fmtS(x.d)+' ':'')+x.t).join(', ');
+   const txt=MSG('slotFull',{name:c?first(c.name):'',date:fmtS(d),time:f.time.value,salon:ST().name,times});
+   let n=c?(c.phone||'').replace(/\D/g,''):'';if(n.length===10)n='91'+n;window.open('https://wa.me/'+n+'?text='+encodeURIComponent(txt),'_blank','noopener')}});
+ f.addEventListener('input',draw);f.addEventListener('change',draw);draw()}
+function rBoard(){const box=$('#slotBoard');if(!FEAT('slots')){box.innerHTML='';return}
+ const d=box.dataset.d||today(),bh=BH(),o=tm(bh.open),c=Math.max(tm(bh.close),o+60),span=c-o,names=ST().stylists,as=takenAppts(d),pos=m=>((m-o)/span*100).toFixed(2)+'%';
+ const hours=[];for(let m=Math.ceil(o/60)*60;m<=c;m+=60)hours.push(m);
+ const loose=as.filter(a=>!a.stylist||!names.includes(a.stylist));
+ const row=(label,list,off)=>`<div class="sbrow${off?' off':''}"><span class="sbname">${label}</span><div class="sbtrack">${hours.map(m=>`<i style="left:${pos(m)}"></i>`).join('')}${list.map(a=>{const s=tm(a.time),e=s+durOf(a);return `<button type="button" class="sbblk" data-act="editAppt" data-id="${esc(a.id)}" style="left:${pos(Math.max(o,s))};width:calc(${pos(Math.min(c,e))} - ${pos(Math.max(o,s))})" title="${esc(a.time+'–'+hm(e)+' · '+cname(a.clientId)+' · '+a.service)}"><b>${a.time}–${hm(e)}</b> ${esc(cname(a.clientId))} · ${esc(a.service)}</button>`}).join('')}</div></div>`;
+ box.innerHTML=`<div class="card" style="margin-bottom:14px"><div class="row sp" style="align-items:flex-end"><h3>Staff schedule</h3><span class="row">
+ <label>Date<input type="date" id="sbD" value="${d}"></label><label>Opens<input type="time" id="bkOpen" value="${bh.open}"></label><label>Closes<input type="time" id="bkClose" value="${bh.close}"></label></span></div>
+ <div class="sboard"><div class="sbhead"><span></span><div class="sbtrack">${hours.map(m=>`<em style="left:${pos(m)}">${hm(m)}</em>`).join('')}</div></div>
+ ${names.map(n=>row(esc(n)+(offOn(n,d)?' <small>Off</small>':''),as.filter(a=>a.stylist===n),offOn(n,d))).join('')}
+ ${loose.length?row('<small>No staff</small>',loose,false):''}</div>
+ <p class="note" style="margin:10px 0 0">Each staff member can take one booking at a time. A new booking is refused when everyone is busy, and the form suggests free times. Tap a booking to edit it.</p></div>`}
+document.addEventListener('change',e=>{const id=e.target.id;if(!ACC)return;
+ if(id==='sbD'){$('#slotBoard').dataset.d=e.target.value||today();rBoard()}
+ else if(id==='bkOpen'||id==='bkClose'){const m=S.settings.get('main')||{},o=$('#bkOpen').value||'10:00',c=$('#bkClose').value||'21:00';if(tm(c)<=tm(o)){toast('Closing time must be after opening time');rBoard();return}put('settings',{...m,id:'main',bkOpen:o,bkClose:c});toast('Booking hours saved')}});
+
 /* ---------- preview of a custom build (?demo=<key>) ---------- */
 function openPreview(key){const cu=CUSTOM.find(c=>c.key===key);if(!cu)return openDemo();const id='demo-'+key;let a=accounts();let acc=a.find(x=>x.id===id);
  if(!acc){acc={id,name:cu.name+' (preview)',owner:'Preview',phone:'',city:'',created:today(),pin:'',demo:true,custom:key};a.push(acc);saveAccounts(a)}
@@ -1646,6 +1718,7 @@ function openPreview(key){const cu=CUSTOM.find(c=>c.key===key);if(!cu)return ope
    for(let d=1;d<=dn;d++){const ds=m+'-'+pad(d),wd=pd(ds).getDay();if(d===dn&&i===3)continue;const k=(d*7+i*3)%17;
     const st=wd===2?'W':d===dn?'P':k===0?'A':k===1?'H':k===2?'L':'P';put('attendance',{id:ds+'_'+sid,date:ds,staffId:sid,st,in:st==='P'||st==='H'?'09:'+pad(30+i*5):'',demo:true})}
    if(i===1)put('payouts',{staffId:sid,type:'advance',amount:2000,date:m+'-02',month:m,via:'Cash',note:'',demo:true})})}
+ if(cu.features.includes('slots')){const t=today();const cl=all('clients');put('appts',{clientId:cl[1].id,service:'Bridal makeup',date:t,time:'11:00',dur:240,stylist:'Rahul',status:'booked',demo:true});put('appts',{clientId:cl[2].id,service:'Keratin treatment',date:t,time:'12:00',dur:180,stylist:'Anjali',status:'booked',demo:true});put('appts',{clientId:cl[4].id,service:'Hair spa',date:t,time:'12:00',dur:120,stylist:'Priya',status:'booked',demo:true})}
  if(want&&want!==location.hash)location.hash=want}
 
 boot();
