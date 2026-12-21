@@ -494,8 +494,7 @@ tr.pout td{background:#c0392b17}tr.plow td{background:#e9a23b14}
 <label>Staff<select id="incS"><option value="">Custom numbers</option></select></label>
 <label>Sales (₹)<input type="number" id="incSales" min="0" inputmode="numeric" value="50000"></label>
 <label>Monthly target (₹)<input type="number" id="incT" min="0" inputmode="numeric" value="30000"></label>
-<label>Incentive % of total sales<input type="number" id="incP" min="0" max="100" step="0.5" value="10"></label>
-<label>Bonus for reaching target (₹)<input type="number" id="incB" min="0" inputmode="numeric" value="0"></label></div></form>
+<label>Incentive % of total sales<input type="number" id="incP" min="0" max="100" step="0.5" value="10"></label></div></form>
 <div class="calc" id="incOut"></div></div>
 <div class="card"><h3>Payments this month</h3><ul class="list" id="payList"></ul></div></div>
 <div class="card"><h3>Attendance this month</h3><div class="scroll" id="atGrid" style="margin-top:10px"></div></div>
@@ -1492,12 +1491,12 @@ const ATT=[['P','Present'],['H','Half day'],['A','Absent'],['L','Leave'],['W','W
 const attOf=(d,sid)=>S.attendance.get(d+'_'+sid);
 const dim=m=>new Date(+m.slice(0,4),+m.slice(5,7),0).getDate();
 const curM=()=>$('#stM').value||today().slice(0,7);
-function incCalc(sales,target,pct,bonus){const hit=target>0?sales>=target:sales>0;const pa=hit?Math.round(sales*pct/100):0,b=hit&&bonus?bonus:0;return{pctAmt:pa,bonus:b,total:pa+b,short:Math.max(0,target-sales),hit,atTarget:Math.round(target*pct/100)}}
+function incCalc(sales,target,pct){const hit=target>0?sales>=target:sales>0;const pa=hit?Math.round(sales*pct/100):0;return{pctAmt:pa,total:pa,short:Math.max(0,target-sales),hit,atTarget:Math.round(target*pct/100)}}
 function staffMonth(s,m){const n=dim(m),c={P:0,H:0,A:0,L:0,W:0};
  for(let d=1;d<=n;d++){const a=attOf(m+'-'+pad(d),s.id);if(a&&c[a.st]!=null)c[a.st]++}
  const sal=+s.salary||0,away=c.A+c.L+c.H*0.5,unpaid=Math.max(0,away-(+s.leaves||0)),lop=Math.round(unpaid*sal/n);
  const sales=all('visits').filter(v=>v.kind!=='membership'&&v.stylist===s.name&&(v.date||'').startsWith(m)).reduce((x,v)=>x+(+v.total||0),0);
- const inc=incCalc(sales,+s.target||0,+s.pct||0,+s.bonus||0);
+ const inc=incCalc(sales,+s.target||0,+s.pct||0);
  const pays=all('payouts').filter(p=>p.staffId===s.id&&p.month===m),sum=t=>pays.filter(p=>(p.type==='advance')===t).reduce((x,p)=>x+(+p.amount||0),0);
  const adv=sum(true),paid=sum(false),net=Math.max(0,sal-lop)+inc.total;
  return{...c,n,sal,unpaid,lop,sales,inc,adv,paid,net,bal:net-adv-paid}}
@@ -1512,7 +1511,7 @@ function rStaff(){const t=today();if(!$('#atD').value)$('#atD').value=t;if(!$('#
  $('#stBody').innerHTML=R.length?R.map(([s,r])=>`<tr><td><span class="who">${av(s.name)}<span><b>${esc(s.name)}</b><small>${esc(s.role||'')}</small></span></span></td>
  <td class="sm">P ${r.P} · H ${r.H} · A ${r.A} · L ${r.L}${r.W?' · W '+r.W:''}</td><td>${inr(r.sal)}</td>
  <td>${r.lop?'− '+inr(r.lop):'—'}${r.unpaid?`<br><small class="mute">${qf(r.unpaid)} unpaid days</small>`:''}</td><td>${inr(r.sales)}</td>
- <td><b>${inr(r.inc.total)}</b>${s.pct||s.bonus?`<br><small class="mute">${s.target?`${s.pct||0}% of sales · target ${inr(s.target)}`:`${s.pct||0}% of all sales`}</small>`:''}</td>
+ <td><b>${inr(r.inc.total)}</b>${s.pct?`<br><small class="mute">${s.target?`${s.pct||0}% of sales · target ${inr(s.target)}`:`${s.pct||0}% of all sales`}</small>`:''}</td>
  <td>${r.adv||r.paid?'− '+inr(r.adv+r.paid):'—'}</td><td><b>${inr(r.bal)}</b></td>
  <td><span class="row" style="flex-wrap:nowrap"><button class="btn sm" data-pa="pay" data-id="${esc(s.id)}">Pay</button><button class="btn sm ghost" data-pa="slip" data-id="${esc(s.id)}">Slip</button><button class="btn sm ghost" data-pa="editStaff" data-id="${esc(s.id)}">Edit</button></span></td></tr>`).join('')
   :'<tr><td colspan="9" class="empty">Add staff to see salaries here.</td></tr>';
@@ -1523,13 +1522,12 @@ function rStaff(){const t=today();if(!$('#atD').value)$('#atD').value=t;if(!$('#
  $('#payList').innerHTML=pays.length?pays.map(p=>`<li><span><b>${esc((S.staff.get(p.staffId)||{}).name||'Staff')}</b> · <span>${p.type==='advance'?'Advance':'Salary'}</span>${p.via?' · '+esc(p.via):''}${p.note?' · '+esc(p.note):''}<br><small class="mute">${fmtD(p.date)}</small></span><span class="row"><b>${inr(p.amount)}</b><button type="button" class="btn sm ghost" data-pa="delPay" data-id="${esc(p.id)}">Delete</button></span></li>`).join('')
   :'<li class="mute">No payments recorded for this month.</li>';
  const cs=$('#incS'),cv=cs.value;cs.innerHTML='<option value="">Custom numbers</option>'+L.map(s=>`<option value="${esc(s.id)}" ${s.id===cv?'selected':''}>${esc(s.name)}</option>`).join('');incRun()}
-function incRun(){const v=k=>Math.max(0,+$(k).value||0),sales=v('#incSales'),tg=v('#incT'),pc=v('#incP'),b=v('#incB'),r=incCalc(sales,tg,pc,b);
+function incRun(){const v=k=>Math.max(0,+$(k).value||0),sales=v('#incSales'),tg=v('#incT'),pc=v('#incP'),r=incCalc(sales,tg,pc);
  $('#incOut').innerHTML=`<div class="incbig">${inr(r.total)}</div>
  ${r.hit?`<div>${pc}% of ${inr(sales)} total sales = ${inr(r.pctAmt)}</div>`:`<div>Incentive starts when sales reach ${inr(tg)}</div>`}
- ${b?`<div>${r.hit?'Target bonus: '+inr(b):'Target bonus not reached yet'}</div>`:''}
- ${r.short?`<div><b>${inr(r.short)} more sales to reach the target</b></div><div class="note" style="margin-top:6px">At the target, the incentive would be ${inr(r.atTarget+b)}</div>`:tg?'<div><b>Target reached</b></div>':''}
+ ${r.short?`<div><b>${inr(r.short)} more sales to reach the target</b></div><div class="note" style="margin-top:6px">At the target, the incentive would be ${inr(r.atTarget)}</div>`:tg?'<div><b>Target reached</b></div>':''}
  ${pc&&r.hit?`<div class="note" style="margin-top:6px">Every extra ₹10,000 in sales adds ${inr(10000*pc/100)}</div>`:''}`}
-$('#incF').addEventListener('input',e=>{if(e.target.id==='incS'){const s=S.staff.get(e.target.value);if(s){$('#incSales').value=staffMonth(s,curM()).sales;$('#incT').value=s.target||0;$('#incP').value=s.pct||0;$('#incB').value=s.bonus||0}}incRun()});
+$('#incF').addEventListener('input',e=>{if(e.target.id==='incS'){const s=S.staff.get(e.target.value);if(s){$('#incSales').value=staffMonth(s,curM()).sales;$('#incT').value=s.target||0;$('#incP').value=s.pct||0}}incRun()});
 ['#atD','#stM'].forEach(s=>$(s).addEventListener('change',()=>render()));
 function markAtt(sid,st){const d=$('#atD').value||today(),k=d+'_'+sid,a=S.attendance.get(k);if(a&&a.st===st)return del('attendance',k);
  const now=new Date(),inT=a&&a.in?a.in:(d===today()&&(st==='P'||st==='H')?pad(now.getHours())+':'+pad(now.getMinutes()):'');
@@ -1544,15 +1542,14 @@ function staffForm(id){const s=id?S.staff.get(id):{leaves:2,svc:true,joined:toda
  <label>Paid leave days per month<input type="number" name="leaves" min="0" step="0.5" value="${s.leaves??2}"></label></div>
  <fieldset><legend class="sm mute">Incentive</legend><div class="fg2" style="margin:0">
  <label>Monthly sales target (₹)<input type="number" name="target" min="0" value="${s.target||''}" placeholder="0 = no target"></label>
- <label>Incentive % of total monthly sales<input type="number" name="pct" min="0" max="100" step="0.5" value="${s.pct||''}"></label>
- <label>Bonus for reaching target (₹)<input type="number" name="bonus" min="0" value="${s.bonus||''}"></label></div></fieldset>
+ <label>Incentive % of total monthly sales<input type="number" name="pct" min="0" max="100" step="0.5" value="${s.pct||''}"></label></div></fieldset>
  <label class="chk"><input type="checkbox" name="svc" ${s.svc!==false?'checked':''}> Does services (shows in the stylist list when billing)</label>
  ${id?`<label class="chk"><input type="checkbox" name="left" ${s.left?'checked':''}> Has left the salon (hide from lists, keep history)</label>`:''}
  <p class="note">Sales for incentives are counted from bills where this name is picked as the stylist.</p>
  <datalist id="roles">${['Senior stylist','Stylist','Beautician','Makeup artist','Nail technician','Receptionist','Helper','Manager'].map(r=>`<option value="${r}">`).join('')}</datalist>`,
  onSubmit(fd){const name=fd.get('name').trim();if(!name)return false;
   if(all('staff').some(x=>x.id!==id&&x.name.toLowerCase()===name.toLowerCase())){toast('Someone with this name is already in the team');return false}
-  const n=k=>+fd.get(k)||0;const o={...s,id:id||uid(),name,role:fd.get('role').trim(),phone:fd.get('phone').trim(),joined:fd.get('joined'),salary:n('salary'),leaves:n('leaves'),target:n('target'),pct:n('pct'),bonus:n('bonus'),svc:fd.get('svc')==='on',left:fd.get('left')==='on'};
+  const n=k=>+fd.get(k)||0;const o={...s,id:id||uid(),name,role:fd.get('role').trim(),phone:fd.get('phone').trim(),joined:fd.get('joined'),salary:n('salary'),leaves:n('leaves'),target:n('target'),pct:n('pct'),svc:fd.get('svc')==='on',left:fd.get('left')==='on'};
   put('staff',o);const st=ST();let sty=[...st.stylists];
   if(id&&s.name&&s.name!==name)sty=sty.map(x=>x===s.name?name:x);
   if(o.svc&&!o.left){if(!sty.includes(name))sty.push(name)}else sty=sty.filter(x=>x!==name);
@@ -1570,7 +1567,7 @@ function payForm(sid){const s=S.staff.get(sid);if(!s)return;const m=curM(),r=sta
 function slipText(s,m){const r=staffMonth(s,m),st=ST(),mn=pd(m+'-01').toLocaleDateString('en-IN',{month:'long',year:'numeric'});
  return [st.name,'Salary slip · '+mn,'','Name: '+s.name+(s.role?' ('+s.role+')':''),'',
   'Days in month: '+r.n,`Present: ${r.P} · Half day: ${r.H} · Absent: ${r.A} · Leave: ${r.L} · Week off: ${r.W}`,`Paid leave allowed: ${qf(s.leaves||0)} · Unpaid days: ${qf(r.unpaid)}`,'',
-  'Monthly salary: '+inr(r.sal),'Leave cut: − '+inr(r.lop),'Service sales: '+inr(r.sales),'Incentive: + '+inr(r.inc.total)+(r.inc.hit?` (${s.pct||0}% of ${inr(r.sales)} total sales${r.inc.bonus?` + ${inr(r.inc.bonus)} target bonus`:''})`:s.target?` (target ${inr(s.target)} not reached)`:''),
+  'Monthly salary: '+inr(r.sal),'Leave cut: − '+inr(r.lop),'Service sales: '+inr(r.sales),'Incentive: + '+inr(r.inc.total)+(r.inc.hit?` (${s.pct||0}% of ${inr(r.sales)} total sales)`:s.target?` (target ${inr(s.target)} not reached)`:''),
   'Advance taken: − '+inr(r.adv),'Already paid: − '+inr(r.paid),'','Balance to pay: '+inr(r.bal)].join('\n')}
 function slipModal(sid){const s=S.staff.get(sid);if(!s)return;const txt=slipText(s,curM());let d=(s.phone||'').replace(/\D/g,'');if(d.length===10)d='91'+d;
  modal({title:'Salary slip · '+s.name,body:`<div class="slip" data-notr>${esc(txt)}</div><div class="row" style="margin-top:12px"><a class="btn" target="_blank" rel="noopener" href="https://wa.me/${d}?text=${encodeURIComponent(txt)}">Send on WhatsApp</a><button type="button" class="btn ghost" data-pa="copyTxt" data-t="${esc(txt)}">Copy</button></div>${s.phone?'':'<p class="note">Add their phone number in Edit to send it straight to them.</p>'}`})}
@@ -1592,8 +1589,8 @@ function openPreview(key){const cu=CUSTOM.find(c=>c.key===key);if(!cu)return ope
  if(cu.features.includes('stock')&&!S.products.size)[['Hair colour 6.3','Hair colour','tube',2,4,380,'Chennai Beauty Traders','9876500001',[['Global colour',1]]],['Hair spa cream','Hair care','g',180,250,1.2,'Chennai Beauty Traders','9876500001',[['Hair spa',60]]],['Keratin kit','Hair care','kit',0,1,2400,'Pro Salon Supplies','9876500002',[['Keratin treatment',1]]],['Shampoo (salon pack)','Hair care','ml',3200,1000,0.6,'Pro Salon Supplies','9876500002',[['Haircut (women)',15],['Hair spa',20]]],['Gold facial kit','Skin care','kit',6,3,450,'Glow Cosmetics','9876500003',[['Facial',1]]],['Liposoluble wax','Waxing','g',900,300,0.9,'Glow Cosmetics','9876500003',[['Waxing (full arms)',40]]],['Disposable towels','Disposables','pcs',120,50,3,'',''],['Nail polish remover','Nails','ml',400,150,0.4,'','',[['Manicure',10],['Pedicure',10]]]]
   .forEach(([name,cat,unit,qty,min,cost,supplier,supPhone,uses=[]],i)=>{const pid=uid()+'p'+i;put('products',{id:pid,name,cat,unit,qty,min,cost,supplier,supPhone,uses:uses.map(([svc,q])=>({svc,qty:q})),demo:true});put('stockmoves',{productId:pid,date:addDays(today(),-20),at:i,qty,type:'open',note:'',demo:true})});
  if(cu.features.includes('staff')&&!S.staff.size){const t=today(),m=t.slice(0,7),dn=+t.slice(8,10);
-  [['Priya','Senior stylist',18000,40000,10,500,true],['Rahul','Stylist',14000,30000,8,300,true],['Anjali','Beautician',13000,25000,8,300,true],['Kavin','Helper',9000,0,0,0,false]].forEach(([name,role,salary,target,pct,bonus,svc],i)=>{
-   const sid=uid()+'s'+i;put('staff',{id:sid,name,role,phone:'',joined:addDays(t,-300+i*40),salary,leaves:2,target,pct,bonus,svc,demo:true});
+  [['Priya','Senior stylist',18000,40000,10,true],['Rahul','Stylist',14000,30000,8,true],['Anjali','Beautician',13000,25000,8,true],['Kavin','Helper',9000,0,0,false]].forEach(([name,role,salary,target,pct,svc],i)=>{
+   const sid=uid()+'s'+i;put('staff',{id:sid,name,role,phone:'',joined:addDays(t,-300+i*40),salary,leaves:2,target,pct,svc,demo:true});
    for(let d=1;d<=dn;d++){const ds=m+'-'+pad(d),wd=pd(ds).getDay();if(d===dn&&i===3)continue;const k=(d*7+i*3)%17;
     const st=wd===2?'W':d===dn?'P':k===0?'A':k===1?'H':k===2?'L':'P';put('attendance',{id:ds+'_'+sid,date:ds,staffId:sid,st,in:st==='P'||st==='H'?'09:'+pad(30+i*5):'',demo:true})}
    if(i===1)put('payouts',{staffId:sid,type:'advance',amount:2000,date:m+'-02',month:m,via:'Cash',note:'',demo:true})})}
