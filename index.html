@@ -401,6 +401,9 @@ body:has(.spnav) #toast{bottom:calc(104px + env(safe-area-inset-bottom))!importa
 .spaps li{display:flex;align-items:center;gap:12px}.sptime{display:grid;min-width:52px;text-align:center;background:#faf6ec;border-radius:10px;padding:6px 4px}.sptime b{font-size:14px}.sptime small{font-size:11px;color:var(--mute)}
 .spap.live .sptime{background:#d4af37}.spap.live .sptime small{color:#3a2f10}
 .spdate{margin:16px 0 8px;font-size:15px}.spdate span{color:#9a7a1c}
+
+:root[data-free] .qa [data-act=newClient]{display:none}
+:root[data-free] .clist th:nth-child(4),:root[data-free] .clist td:nth-child(4){display:none}
 </style>
 <div id="gate" hidden></div>
 <div class="app">
@@ -766,7 +769,7 @@ function openProfile(id){const c=S.clients.get(id);if(!c)return;const x=ix(id),p
  <div class="row" style="margin-bottom:14px">
  <button type="button" class="btn sm" data-act="newVisit" data-id="${esc(id)}">Log visit</button>
  <button type="button" class="btn sm ghost" data-act="newAppt" data-id="${esc(id)}">Book</button>
- <button type="button" class="btn sm ghost" data-act="assign" data-id="${esc(id)}">${p?'Renew':'Sell'} membership</button>
+ ${FEAT('free')?'':`<button type="button" class="btn sm ghost" data-act="assign" data-id="${esc(id)}">${p?'Renew':'Sell'} membership</button>`}
  <button type="button" class="btn sm ghost" data-act="redeem" data-id="${esc(id)}">Redeem reward</button>
  <button type="button" class="btn sm ghost" data-act="bonus" data-id="${esc(id)}">Add bonus points</button>
  <button type="button" class="btn sm ghost" data-act="msg" data-id="${esc(id)}" data-t="points">Message</button>
@@ -782,7 +785,7 @@ function openProfile(id){const c=S.clients.get(id);if(!c)return;const x=ix(id),p
  ${led.length?`<ul class="list">${led.map(l=>`<li><span class="sm">${fmtD(l.date)} · ${esc(l.note||l.type)}</span><b class="${l.pts<0?'down':'up'}">${l.pts>0?'+':''}${l.pts}</b></li>`).join('')}</ul>`:'<p class="mute sm">No points yet.</p>'}`});}
 
 /* ---------- visits ---------- */
-function calcVisit(f){const st=ST();const c=S.clients.get(f.clientId.value);const p=planOf(c);
+function calcVisit(f){const st=ST();const c=S.clients.get(f.clientId.value);const p=FEAT('free')?null:planOf(c);
  const ck=[...f.querySelectorAll('input[name=svc]:checked')].map(i=>[+i.value,st.services[+i.value]]).filter(x=>x[1]),chosen=ck.map(x=>x[1]);
  let sub=chosen.reduce((s,x)=>s+(+x.price||0),0)+(+f.otherAmt.value||0);
  const disc=p?+p.disc||0:0;const total=Math.max(0,Math.round(sub*(1-disc/100)-(+f.extra.value||0)));
@@ -889,7 +892,7 @@ const monthKey=d=>d.slice(0,7);
 function rDash(){const t=today(),mk=monthKey(t);const lm=new Date();lm.setDate(1);lm.setMonth(lm.getMonth()-1);const lmk=ymd(lm).slice(0,7);
  const vs=all('visits');const rev=k=>vs.filter(v=>monthKey(v.date||'')===k).reduce((s,v)=>s+(+v.total||0),0);
  const rm=rev(mk),rl=rev(lmk);const chg=rl?Math.round((rm-rl)/rl*100):null;
- const mem=all('clients').filter(planOf).length;const pts=[...IX.values()].reduce((s,x)=>s+Math.max(0,x.pts),0);
+ const mem=FEAT('free')?S.clients.size:all('clients').filter(planOf).length;const pts=[...IX.values()].reduce((s,x)=>s+Math.max(0,x.pts),0);
  const newC=all('clients').filter(c=>(c.created||'').slice(0,7)===mk).length;
  $('#kpis').innerHTML=[['Revenue this month',inr(rm),chg!==null?`<span class="${chg>=0?'up':'down'}">${chg>=0?'▲':'▼'} ${Math.abs(chg)}%</span> vs last month`:'First month of data','#8a1f4a'],['Clients',S.clients.size,`${newC} new this month`,'#c0607d'],['Active members',mem,`${S.clients.size?Math.round(mem/S.clients.size*100):0}% of clients`,'#d4a24c'],['Points unredeemed',pts.toLocaleString('en-IN'),'ready to bring clients back','#5d3a6e']].map(([l,b,s,c])=>`<div class="card kpi" style="--c:${c}"><span class="lab">${l}</span><b>${b}</b><span>${s}</span></div>`).join('');
  const hr=new Date().getHours();const tA=all('appts').filter(a=>a.date===t&&a.status==='booked').sort((a,b)=>a.time.localeCompare(b.time));const now=pad(new Date().getHours())+':'+pad(new Date().getMinutes());const nx=tA.find(a=>a.time>=now)||all('appts').filter(a=>a.status==='booked'&&a.date>t).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time))[0];
@@ -939,7 +942,7 @@ function rMembers(){const ps=all('plans').sort((a,b)=>a.price-b.price);
  $('#mBody').innerHTML=ms.length?ms.map(c=>{const d=diff(t,c.planEnd);const p=S.plans.get(c.planId);return `<tr><td><a href="#members" data-act="profile" data-id="${esc(c.id)}">${esc(c.name)}</a></td><td>${esc(p?.name||'Deleted plan')}</td><td>${fmtD(c.planStart)}</td><td>${fmtD(c.planEnd)}</td><td>${d<0?'<span class="down">Expired</span>':d<=14?`<span class="down">${d} days left</span>`:`<span class="up">Active</span>`}</td><td class="row"><button class="btn sm ghost" data-act="assign" data-id="${esc(c.id)}">Renew</button>${d<=14?`<button class="btn sm ghost" data-act="msg" data-t="renewal" data-id="${esc(c.id)}">Remind</button>`:''}</td></tr>`}).join(''):'<tr><td colspan="6" class="empty">No members yet. Open a client and choose "Sell membership".</td></tr>';}
 
 function rRewards(){const st=ST();
- $('#rHow').innerHTML=`<p style="margin:0 0 6px">${T('Clients earn <b>1 point for every {0}</b> they pay. Members earn faster: {1}.',[inr(st.rate),all('plans').map(p=>`${esc(p.name)} ${p.mult}×`).join(', ')||T('set multipliers on each plan')])}</p><p style="margin:0">${T('Bonuses: <b>{0}</b> on their birthday, <b>{1}</b> for each friend they refer, plus any you add by hand. Change these in Setup.',[st.bday,st.ref])}</p>`;
+ $('#rHow').innerHTML=`<p style="margin:0 0 6px">${FEAT('free')?T('Every client is a free member. They earn <b>1 point for every {0}</b> they pay and redeem points for rewards. No discounts.',[inr(st.rate)]):T('Clients earn <b>1 point for every {0}</b> they pay. Members earn faster: {1}.',[inr(st.rate),all('plans').map(p=>`${esc(p.name)} ${p.mult}×`).join(', ')||T('set multipliers on each plan')])}</p><p style="margin:0">${T('Bonuses: <b>{0}</b> on their birthday, <b>{1}</b> for each friend they refer, plus any you add by hand. Change these in Setup.',[st.bday,st.ref])}</p>`;
  const cnt={};all('clients').forEach(c=>{const t=tierOf(c.id);cnt[t]=(cnt[t]||0)+1});const mx=Math.max(1,...Object.values(cnt));
  $('#rTiers').innerHTML=TIERS.map(([n,v])=>`<div class="bar" style="grid-template-columns:6em 1fr 7em"><span class="bd t-${n}">${n}</span><i style="width:${Math.max(2,(cnt[n]||0)/mx*100)}%"></i><span class="sm">${cnt[n]||0} · ${v?inr(v)+'+':'start'}</span></div>`).join('');
  const rw=all('rewards').sort((a,b)=>a.cost-b.cost);
@@ -1033,7 +1036,7 @@ function rWho(){const k=$('#mTpl').value,t=today(),st=ST();let list=[];
  else if(k==='referral')list=cs.filter(c=>['Gold','Platinum'].includes(tierOf(c.id))||planOf(c));
  $('#mWhoT').textContent='Who should get "'+TPL[k][0]+'"';
  $('#mWho').innerHTML=list.length?list.map(c=>`<li><span>${esc(c.name)} <span class="note">${esc(c.phone)}</span>${c.consent===false?' <span class="bd">opted out</span>':''}</span><button class="btn sm ghost" data-act="pickMsg" data-id="${esc(c.id)}">Write</button></li>`).join(''):'<li class="empty">No one right now.</li>';}
-function rMessages(){fillSel($('#mClient'),'<option value="">Choose a client…</option>'+clientOpts());rWho();rBulk()}
+function rMessages(){memOpts();fillSel($('#mClient'),'<option value="">Choose a client…</option>'+clientOpts());rWho();rBulk()}
 /* ---------- bulk messages ---------- */
 const BT={festive:['Festive & wedding season',MSG('bkFestive')],
  points:['Use your points',MSG('bkPoints')],
@@ -1043,6 +1046,7 @@ const BT={festive:['Festive & wedding season',MSG('bkFestive')],
  thanks:['Thank you note',MSG('bkThanks')],
  custom:['Blank message','']};
 $('#bkTpl').innerHTML=Object.entries(BT).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('');
+function memOpts(){const fr=FEAT('free');[['#mTpl',TPL,'renewal'],['#bkTpl',BT,'member']].forEach(([sel,O,skip])=>{const el=$(sel);if(!el)return;const h=Object.entries(O).filter(([k])=>!(fr&&k===skip)).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('');if(el.dataset.h!==h){const cur=el.value;el.innerHTML=h;el.dataset.h=h;if([...el.options].some(o=>o.value===cur))el.value=cur}})}
 $('#bkMsg').value=BT.festive[1];
 const fillMsg=(t,c)=>{const x=ix(c.id);return t.replace(/\{name\}/g,first(c.name)).replace(/\{points\}/g,x.pts).replace(/\{tier\}/g,T(tierOf(c.id))).replace(/\{stylist\}/g,c.stylist||MSG('team')).replace(/\{salon\}/g,ST().name)};
 const waLink=(c,t)=>{let d=(c.phone||'').replace(/\D/g,'');if(d.length===10)d='91'+d;return d?`https://wa.me/${d}?text=${encodeURIComponent(t)}`:''};
@@ -1304,7 +1308,7 @@ document.addEventListener('click',e=>{if(e.target.closest('.spanel a,.spanel [da
  bill:()=>billModal(id),
  bkResume:()=>bkRun(id),bkDel:()=>del('campaigns',id),
  more:()=>openSheet(`<h3>More</h3><div class="tiles">${MORE.map(k=>tile(k,TABS.find(t=>t[0]===k)[1])).join('')}${tile('clients','Log out','logout')}</div>`),
- fab:()=>openSheet(`<h3>Quick add</h3><div class="tiles">${tile('clients','New client','newClient')}${tile('visits','Log visit','newVisit')}${tile('appts','Book appointment','newAppt')}${tile('members','Sell membership','pickMember')}${tile('messages','Send message')}${tile('content','Content idea')}</div>`),
+ fab:()=>openSheet(`<h3>Quick add</h3><div class="tiles">${FEAT('free')?'':tile('clients','New client','newClient')}${tile('visits','Log visit','newVisit')}${tile('appts','Book appointment','newAppt')}${FEAT('free')?'':tile('members','Sell membership','pickMember')}${tile('messages','Send message')}${tile('content','Content idea')}</div>`),
  pickMember:()=>modal({title:'Sell membership',submit:'Next',body:cpHTML(),onMount:initPicker,onSubmit(fd){const id=fd.get('clientId');if(!S.clients.get(id)){toast('Search and choose a client');return false}setTimeout(()=>assignForm(id),0)}}),
  csvCopy:()=>copy(csv()),
  csvDl:async()=>{try{await dlNS.save({filename:`sales_${sLabel}.csv`,data:csv()});toast('Download started')}catch(err){toast('Download was not saved')}},
@@ -1484,7 +1488,7 @@ function boot(){const q=new URLSearchParams(location.search);
    A salon listed here gets its own look and extra tabs. It is matched by the
    owner's phone number on the account (last 10 digits). Everyone else is unchanged.
    Preview any build with ?demo=<key>, e.g. ?demo=iniglow */
-const CUSTOM=[{key:'iniglow',phones:['8072067837'],name:'IniGlow Unisex Salon',theme:'gold',dir:'clients/iniglow/',features:['stock','staff','split','slots'],hide:['content'],slotStaff:2}];
+const CUSTOM=[{key:'iniglow',phones:['8072067837'],name:'IniGlow Unisex Salon',theme:'gold',dir:'clients/iniglow/',features:['stock','staff','split','slots','free'],hide:['content','members'],slotStaff:2,target:100000,rates:{p:3,s:2}}];
 const custOf=acc=>acc?CUSTOM.find(c=>acc.custom===c.key||c.phones.includes(ten(acc.phone)))||null:null;
 let CU=null;const FEAT=f=>!!(CU&&CU.features.includes(f));
 const BASE_TABS=TABS.slice(),BASE_MORE=MORE.slice();
@@ -1494,7 +1498,7 @@ function buildNav(){$('#tabs').innerHTML=TABS.map(([k,n])=>`<a href="#${k}" data
 function setBrand(cu){const r=document.documentElement;if(cu)r.dataset.brand=cu.theme;else delete r.dataset.brand;
  const mt=$('meta[name=theme-color]');if(mt)mt.content=cu?'#000000':'#4a0f27';
  const ic=$('link[rel=icon]'),ap=$('link[rel=apple-touch-icon]');if(ic)ic.href=cu?cu.dir+'mark-192.png':'icon-192.png';if(ap)ap.href=cu?cu.dir+'mark-180.png':'icon-180.png'}
-function applyCustom(acc){CU=custOf(acc);setBrand(CU);
+function applyCustom(acc){CU=custOf(acc);setBrand(CU);document.documentElement.toggleAttribute('data-free',FEAT('free'));
  TABS.splice(0,TABS.length,...BASE_TABS);MORE.splice(0,MORE.length,...BASE_MORE);
  const add=(k,n)=>{TABS.splice(TABS.length-1,0,[k,n]);MORE.splice(MORE.length-1,0,k)};
  if(FEAT('stock'))add('stock','Inventory');if(FEAT('staff'))add('staff','Staff');
@@ -1601,7 +1605,8 @@ const ATT=[['P','Present'],['H','Half day'],['A','Absent'],['L','Leave'],['W','W
 const attOf=(d,sid)=>S.attendance.get(d+'_'+sid);
 const dim=m=>new Date(+m.slice(0,4),+m.slice(5,7),0).getDate();
 const curM=()=>$('#stM').value||today().slice(0,7);
-const RATES=()=>{const m=S.settings.get('main')||{};return{p:m.incPri??3,s:m.incSec??2}};
+const RATES=()=>{if(CU&&CU.rates)return{...CU.rates};const m=S.settings.get('main')||{};return{p:m.incPri??3,s:m.incSec??2}};
+const TGT=s=>CU&&CU.target?CU.target:(+s.target||0);
 function incOf(name,m,target){const R=RATES();let done=0,conv=0,oth=0;
  for(const v of all('visits')){if(v.kind==='membership'||!(v.date||'').startsWith(m))continue;const its=billItems(v),pa=itemPaid(v);
   its.forEach((it,k)=>{const pr=it.staff||v.stylist||'',cv=it.conv===undefined?pr:it.conv;if(pr===name)done+=pa[k];if(cv===name)conv+=pa[k];if(it.xs===name)oth+=pa[k]*(+it.xp||0)/100})}
@@ -1610,7 +1615,7 @@ function incOf(name,m,target){const R=RATES();let done=0,conv=0,oth=0;
 function staffMonth(s,m){const n=dim(m),c={P:0,H:0,A:0,L:0,W:0};
  for(let d=1;d<=n;d++){const a=attOf(m+'-'+pad(d),s.id);if(a&&c[a.st]!=null)c[a.st]++}
  const sal=+s.salary||0,away=c.A+c.L+c.H*0.5,unpaid=Math.max(0,away-(+s.leaves||0)),lop=Math.round(unpaid*sal/n);
- const inc=incOf(s.name,m,+s.target||0),sales=inc.done;
+ const inc=incOf(s.name,m,TGT(s)),sales=inc.done;
  const pays=all('payouts').filter(p=>p.staffId===s.id&&p.month===m),sum=t=>pays.filter(p=>(p.type==='advance')===t).reduce((x,p)=>x+(+p.amount||0),0);
  const adv=sum(true),paid=sum(false),net=Math.max(0,sal-lop)+inc.total;
  return{...c,n,sal,unpaid,lop,sales,inc,adv,paid,net,bal:net-adv-paid}}
@@ -1635,10 +1640,10 @@ function rStaff(){rReq();const t=today();if(!$('#atD').value)$('#atD').value=t;i
  const pays=all('payouts').filter(p=>p.month===m).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
  $('#payList').innerHTML=pays.length?pays.map(p=>`<li><span><b>${esc((S.staff.get(p.staffId)||{}).name||'Staff')}</b> · <span>${p.type==='advance'?'Advance':'Salary'}</span>${p.via?' · '+esc(p.via):''}${p.note?' · '+esc(p.note):''}<br><small class="mute">${fmtD(p.date)}</small></span><span class="row"><b>${inr(p.amount)}</b><button type="button" class="btn sm ghost" data-pa="delPay" data-id="${esc(p.id)}">Delete</button></span></li>`).join('')
   :'<li class="mute">No payments recorded for this month.</li>';
- {const R=RATES();if(document.activeElement!==$('#rateP'))$('#rateP').value=R.p;if(document.activeElement!==$('#rateS'))$('#rateS').value=R.s}
+ {const R=RATES();if(document.activeElement!==$('#rateP'))$('#rateP').value=R.p;if(document.activeElement!==$('#rateS'))$('#rateS').value=R.s;const lk=!!(CU&&CU.rates);$('#rateP').disabled=$('#rateS').disabled=lk;if(lk&&CU.target&&document.activeElement!==$('#incT'))$('#incT').value=CU.target}
  const cs=$('#incS'),cv=cs.value;cs.innerHTML='<option value="">Custom numbers</option>'+L.map(s=>`<option value="${esc(s.id)}" ${s.id===cv?'selected':''}>${esc(s.name)}</option>`).join('');incRun()}
 function incNote(i,s){const L=[];if(i.done)L.push(`${i.R.p}% of ${inr(i.done)} done`);if(i.conv)L.push(`${i.R.s}% of ${inr(i.conv)} converted`);if(i.oAmt)L.push(`Other contributions: ${inr(i.oAmt)}`);
- if(!i.hit)L.push(`Target ${inr(s.target)} not reached`);return L.map(x=>`<br><small class="mute">${x}</small>`).join('')}
+ if(!i.hit)L.push(`Target ${inr(TGT(s))} not reached`);return L.map(x=>`<br><small class="mute">${x}</small>`).join('')}
 function incRun(){const v=k=>Math.max(0,+$(k).value||0),R={p:v('#rateP'),s:v('#rateS')},done=v('#incSales'),conv=v('#incConv'),tg=v('#incT'),oth=+($('#incF').dataset.oth||0);
  const hit=tg>0?done>=tg:true,pA=Math.round(done*R.p/100),sA=Math.round(conv*R.s/100),tot=hit?pA+sA+oth:0;
  $('#incOut').innerHTML=`<div class="incbig">${inr(tot)}</div><div>${R.p}% of ${inr(done)} services done = ${inr(pA)}</div><div>${R.s}% of ${inr(conv)} converted = ${inr(sA)}</div>
@@ -1646,7 +1651,7 @@ function incRun(){const v=k=>Math.max(0,+$(k).value||0),R={p:v('#rateP'),s:v('#r
  ${hit?(tg?'<div><b>Target reached</b></div>':''):`<div><b>${inr(tg-done)} more in services done to reach the target</b></div><div class="note" style="margin-top:6px">No incentive is paid until the target is reached.</div>`}`}
 let rateT=null;const saveRates=()=>{const m=S.settings.get('main')||{};put('settings',{...m,id:'main',incPri:Math.max(0,+$('#rateP').value||0),incSec:Math.max(0,+$('#rateS').value||0)});toast('Incentive rates saved')};
 $('#incF').addEventListener('input',e=>{const id=e.target.id,f=$('#incF');if(id==='rateP'||id==='rateS'){clearTimeout(rateT);rateT=setTimeout(saveRates,700)}
- if(id==='incS'){const s=S.staff.get(e.target.value);if(s){const i=incOf(s.name,curM(),+s.target||0);$('#incSales').value=i.done;$('#incConv').value=i.conv;$('#incT').value=s.target||0;f.dataset.oth=i.oAmt}else f.dataset.oth=0}incRun()});
+ if(id==='incS'){const s=S.staff.get(e.target.value);if(s){const i=incOf(s.name,curM(),TGT(s));$('#incSales').value=i.done;$('#incConv').value=i.conv;$('#incT').value=TGT(s);f.dataset.oth=i.oAmt}else f.dataset.oth=0}incRun()});
 ['#atD','#stM'].forEach(s=>$(s).addEventListener('change',()=>render()));
 function markAtt(sid,st){const d=$('#atD').value||today(),k=d+'_'+sid,a=S.attendance.get(k);if(a&&a.st===st)return del('attendance',k);
  const now=new Date(),inT=a&&a.in?a.in:(d===today()&&(st==='P'||st==='H')?pad(now.getHours())+':'+pad(now.getMinutes()):'');
@@ -1660,7 +1665,7 @@ function staffForm(id){const s=id?S.staff.get(id):{leaves:2,svc:true,joined:toda
  <label>Monthly salary (₹)<input type="number" name="salary" min="0" value="${s.salary||''}"></label>
  <label>Paid leave days per month<input type="number" name="leaves" min="0" step="0.5" value="${s.leaves??2}"></label></div>
  <fieldset><legend class="sm mute">Incentive</legend><div class="fg2" style="margin:0">
- <label>Monthly sales target (₹)<input type="number" name="target" min="0" value="${s.target||''}" placeholder="0 = no target"></label></div></fieldset>
+ ${CU&&CU.target?`<p class="sm" style="margin:4px 0">${T('Monthly target: {0} for everyone. Incentive: {1}% primary + {2}% secondary.',[inr(CU.target),RATES().p,RATES().s])}</p><input type="hidden" name="target" value="${CU.target}">`:`<label>Monthly sales target (₹)<input type="number" name="target" min="0" value="${s.target||''}" placeholder="0 = no target"></label>`}</div></fieldset>
  <label class="chk"><input type="checkbox" name="svc" ${s.svc!==false?'checked':''}> Does services (shows in the stylist list when billing)</label>
  ${id?`<label class="chk"><input type="checkbox" name="left" ${s.left?'checked':''}> Has left the salon (hide from lists, keep history)</label>`:''}
  <p class="note">The incentive is paid once the services this person did in the month reach the target. The primary and secondary % are set on the Staff page.</p>
@@ -1818,7 +1823,7 @@ function apptRow(a,t,noDate){const e=hm(tm(a.time)+durOf(a)),now=new Date(),nowM
  return `<li class="spap${live?' live':''}"><span class="sptime"><b>${esc(a.time)}</b><small>${esc(e)}</small></span><span style="flex:1"><b>${esc(a.service||'')}</b><br><small class="mute">${esc(first(cname(a.clientId)))}${a.date!==t&&!noDate?' · '+fmtS(a.date):''}</small></span>${live?'<span class="bd sp-on">Now</span>':''}</li>`}
 function drawPortal(){if(!SP||!ACC)return;const s=S.staff.get(SP.sid);
  if(!s||!s.pin||s.left){toast('Your login is turned off. Ask your manager.');return staffOut()}
- if(SP.tab==='att')SP.tab='leave';const tab=SP.tab||'home',m=SP.m,t=today(),r=staffMonth(s,m),inc=r.inc,R=inc.R,tg=+s.target||0,isCur=m===t.slice(0,7),n=dim(m),left=isCur?n-(+t.slice(8,10))+1:0;
+ if(SP.tab==='att')SP.tab='leave';const tab=SP.tab||'home',m=SP.m,t=today(),r=staffMonth(s,m),inc=r.inc,R=inc.R,tg=TGT(s),isCur=m===t.slice(0,7),n=dim(m),left=isCur?n-(+t.slice(8,10))+1:0;
  const pct=tg?Math.min(100,Math.round(inc.done/tg*100)):100,perDay=tg&&!inc.hit&&left?Math.ceil(inc.short/left):0,pot=inc.pAmt+inc.sAmt+inc.oAmt;
  const chip=st=>`<span class="bd sp-${st}">${esc((LST[st]||FST[st]||st))}</span>`;
  const lv=all('leaves').filter(x=>x.staffId===s.id).sort((a,b)=>(b.at||'').localeCompare(a.at||'')),fl=all('flags').filter(x=>x.staffId===s.id).sort((a,b)=>(b.at||'').localeCompare(a.at||''));
