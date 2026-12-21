@@ -698,17 +698,18 @@ function openProfile(id){const c=S.clients.get(id);if(!c)return;const x=ix(id),p
  <div><p class="sm"><b>Notes:</b> ${esc(c.notes)||'—'}</p><p class="sm" style="${c.allergy?'color:var(--warn)':''}"><b>Allergies:</b> ${esc(c.allergy)||'None noted'}</p>
  ${ap.length?`<p class="sm"><b>Next booking:</b> ${fmtS(ap[0].date)} ${esc(ap[0].time)} · ${esc(ap[0].service)}</p>`:''}</div></div>
  <h3 style="margin:10px 0 6px">Visit history</h3>
- ${x.visits.length?`<table class="stack"><thead><tr><th>Date</th><th>Services</th><th>Stylist</th><th>Amount</th><th>Points</th><th></th></tr></thead><tbody>${x.visits.map(v=>`<tr><td>${fmtD(v.date)}</td><td>${esc((v.services||[]).join(', '))}${v.notes?`<div class="note">${esc(v.notes)}</div>`:''}</td><td>${esc(v.stylist)}</td><td>${inr(v.total)}</td><td>${v.pts||0}</td><td><button type="button" class="btn sm ghost" data-act="bill" data-id="${esc(v.id)}">Bill</button></td></tr>`).join('')}</tbody></table>`:'<p class="mute sm">No visits yet.</p>'}
+ ${x.visits.length?`<table class="stack"><thead><tr><th>Date</th><th>Services</th><th>Stylist</th><th>Amount</th><th>Points</th><th></th></tr></thead><tbody>${x.visits.map(v=>`<tr><td>${fmtD(v.date)}</td><td>${esc((v.services||[]).join(', '))}${v.notes?`<div class="note">${esc(v.notes)}</div>`:''}</td><td>${esc(staffLabel(v))}</td><td>${inr(v.total)}</td><td>${v.pts||0}</td><td><button type="button" class="btn sm ghost" data-act="bill" data-id="${esc(v.id)}">Bill</button></td></tr>`).join('')}</tbody></table>`:'<p class="mute sm">No visits yet.</p>'}
  <h3 style="margin:16px 0 6px">Points history</h3>
  ${led.length?`<ul class="list">${led.map(l=>`<li><span class="sm">${fmtD(l.date)} · ${esc(l.note||l.type)}</span><b class="${l.pts<0?'down':'up'}">${l.pts>0?'+':''}${l.pts}</b></li>`).join('')}</ul>`:'<p class="mute sm">No points yet.</p>'}`});}
 
 /* ---------- visits ---------- */
 function calcVisit(f){const st=ST();const c=S.clients.get(f.clientId.value);const p=planOf(c);
- const chosen=[...f.querySelectorAll('input[name=svc]:checked')].map(i=>st.services[+i.value]).filter(Boolean);
+ const ck=[...f.querySelectorAll('input[name=svc]:checked')].map(i=>[+i.value,st.services[+i.value]]).filter(x=>x[1]),chosen=ck.map(x=>x[1]);
  let sub=chosen.reduce((s,x)=>s+(+x.price||0),0)+(+f.otherAmt.value||0);
  const disc=p?+p.disc||0:0;const total=Math.max(0,Math.round(sub*(1-disc/100)-(+f.extra.value||0)));
  const pts=Math.floor(total/(+st.rate||100)*(p?+p.mult||1:1));
- const items=chosen.map(x=>({name:x.name,price:+x.price||0}));if(f.other.value.trim())items.push({name:f.other.value.trim(),price:+f.otherAmt.value||0});const names=items.map(x=>x.name);
+ const sv=n=>(f.elements[n]&&f.elements[n].value)||f.stylist.value||'';
+ const items=ck.map(([i,x])=>({name:x.name,price:+x.price||0,staff:sv('st_'+i)}));if(f.other.value.trim())items.push({name:f.other.value.trim(),price:+f.otherAmt.value||0,staff:sv('st_o')});const names=items.map(x=>x.name);
  return{c,p,sub,disc,total,pts,names,items}}
 function visitForm(pre={}){const st=ST();
  modal({title:'Log a visit',wide:true,submit:'Save visit',body:`
@@ -721,8 +722,9 @@ function visitForm(pre={}){const st=ST();
  <label>Payment<select name="pay"><option>UPI</option><option>Cash</option><option>Card</option><option>Wallet</option></select></label>
  <label>Extra discount (₹)<input type="number" name="extra" min="0" value="0"></label>
  <label>Notes<input name="notes" placeholder="Formula, products used…"></label></div>
+ <div id="svcStaff"></div>
  <p class="calc" id="calc"></p>`,
- onMount(f){initPicker(f);const upd=()=>{if(!$('#calc')||!f.otherAmt){f.removeEventListener('input',upd);f.removeEventListener('change',upd);return}const r=calcVisit(f);$('#calc').innerHTML=T('Subtotal <b>{0}</b>',[inr(r.sub)])+(r.disc?' − '+T('{0}% {1} member discount',[r.disc,esc(r.p.name)]):'')+' → '+T('<b>{0}</b> to pay · earns <b>{1} points</b>',[inr(r.total),r.pts])+(r.p&&r.p.mult>1?' '+T('({0}× member rate)',[r.p.mult]):'')};f.addEventListener('input',upd);f.addEventListener('change',upd);upd()},
+ onMount(f){initPicker(f);if(FEAT('split'))splitRows(f);const upd=()=>{if(!$('#calc')||!f.otherAmt){f.removeEventListener('input',upd);f.removeEventListener('change',upd);return}const r=calcVisit(f);$('#calc').innerHTML=T('Subtotal <b>{0}</b>',[inr(r.sub)])+(r.disc?' − '+T('{0}% {1} member discount',[r.disc,esc(r.p.name)]):'')+' → '+T('<b>{0}</b> to pay · earns <b>{1} points</b>',[inr(r.total),r.pts])+(r.p&&r.p.mult>1?' '+T('({0}× member rate)',[r.p.mult]):'')};f.addEventListener('input',upd);f.addEventListener('change',upd);upd()},
  onSubmit(fd,f){const r=calcVisit(f);if(!r.c){toast('Search and choose a client');return false}if(!r.names.length){toast('Pick at least one service');return false}
   const vid=uid();put('visits',{id:vid,clientId:r.c.id,date:fd.get('date'),services:r.names,items:r.items,time:pad(new Date().getHours())+':'+pad(new Date().getMinutes()),subtotal:r.sub,disc:r.disc,extra:+fd.get('extra')||0,total:r.total,stylist:fd.get('stylist'),pay:fd.get('pay'),notes:fd.get('notes'),pts:r.pts});
   if(r.pts)put('ledger',{clientId:r.c.id,date:fd.get('date'),pts:r.pts,type:'earn',note:r.names.join(', '),visitId:vid});
@@ -836,9 +838,9 @@ function rClients(){const q=$('#cQ').value.toLowerCase().trim(),tr=$('#cTier').v
 function rVisits(){const m=$('#vMonth');if(!m.value)m.value=today().slice(0,7);
  const vs=all('visits').filter(v=>monthKey(v.date||'')===m.value).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
  const rev=vs.reduce((s,v)=>s+(+v.total||0),0),svc=vs.filter(v=>v.kind!=='membership');
- const by={};vs.forEach(v=>{if(v.stylist)by[v.stylist]=(by[v.stylist]||0)+(+v.total||0)});
+ const by={};vs.forEach(v=>{for(const[k,a]of Object.entries(shares(v)))if(k)by[k]=(by[k]||0)+a});
  $('#vStat').innerHTML=`<div><b>${inr(rev)}</b><span class="mute sm">revenue</span></div><div><b>${svc.length}</b><span class="mute sm">service visits</span></div><div><b>${inr(svc.length?svc.reduce((s,v)=>s+(+v.total||0),0)/svc.length:0)}</b><span class="mute sm">average bill</span></div><div><b>${vs.length-svc.length}</b><span class="mute sm">memberships sold</span></div>${Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([n,v])=>`<div><b>${inr(v)}</b><span class="mute sm">${esc(n)}</span></div>`).join('')}`;
- $('#vBody').innerHTML=vs.length?vs.map(v=>`<tr><td>${fmtD(v.date)}</td><td><a href="#visits" data-act="profile" data-id="${esc(v.clientId)}">${esc(cname(v.clientId))}</a></td><td>${esc((v.services||[]).join(', '))}${v.disc?` <span class="note">(${v.disc}% member off)</span>`:''}</td><td>${esc(v.stylist)}</td><td>${esc(v.pay)}</td><td>${inr(v.total)}</td><td>${v.pts||0}</td><td class="row" style="gap:6px"><button class="btn sm" data-act="bill" data-id="${esc(v.id)}">Bill</button><button class="btn sm ghost" data-act="delVisit" data-id="${esc(v.id)}">Delete</button></td></tr>`).join(''):'<tr><td colspan="8" class="empty">No visits this month.</td></tr>';}
+ $('#vBody').innerHTML=vs.length?vs.map(v=>`<tr><td>${fmtD(v.date)}</td><td><a href="#visits" data-act="profile" data-id="${esc(v.clientId)}">${esc(cname(v.clientId))}</a></td><td>${esc((v.services||[]).join(', '))}${v.disc?` <span class="note">(${v.disc}% member off)</span>`:''}</td><td>${esc(staffLabel(v))}</td><td>${esc(v.pay)}</td><td>${inr(v.total)}</td><td>${v.pts||0}</td><td class="row" style="gap:6px"><button class="btn sm" data-act="bill" data-id="${esc(v.id)}">Bill</button>${FEAT('split')&&v.kind!=='membership'?`<button class="btn sm ghost" data-pa="vstaff" data-id="${esc(v.id)}">Staff</button>`:''}<button class="btn sm ghost" data-act="delVisit" data-id="${esc(v.id)}">Delete</button></td></tr>`).join(''):'<tr><td colspan="8" class="empty">No visits this month.</td></tr>';}
 $('#vMonth').addEventListener('input',rVisits);
 
 function rAppts(){const v=$('#aView').value,t=today();
@@ -1056,16 +1058,16 @@ function rSales(){const t=today();
  $('#tDate').textContent=fmtS(t);
  $('#tStats').innerHTML=[[inr(tRev),'total sales'+(yRev?` · ${tRev>=yRev?'▲':'▼'} vs yesterday ${inr(yRev)}`:'')],[tSvc.length,'bills'],[inr(tSvc.length?tSvc.reduce((s,v)=>s+(+v.total||0),0)/tSvc.length:0),'average bill'],...['UPI','Cash','Card'].map(k=>[inr(pay[k]||0),k])].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
  const pend=all('appts').filter(a=>a.date===t&&a.status==='booked').length;
- $('#tList').innerHTML=tv.length?`<div class="tl">${tv.map(v=>`<span>${esc(v.pay||'')}</span><span><b>${esc(cname(v.clientId))}</b> · ${esc((v.services||[]).join(', '))}${v.stylist?' · '+esc(v.stylist):''}</span><a href="#sales" data-act="bill" data-id="${esc(v.id)}" style="color:#fff;font-weight:700">${inr(v.total)} · bill</a>`).join('')}</div>${pend?`<p style="margin-top:10px">${pend} more booking${pend>1?'s':''} still to come today.</p>`:''}`:`<p>No bills yet today.${pend?` ${pend} booking${pend>1?'s':''} scheduled.`:''}</p>`;
+ $('#tList').innerHTML=tv.length?`<div class="tl">${tv.map(v=>`<span>${esc(v.pay||'')}</span><span><b>${esc(cname(v.clientId))}</b> · ${esc((v.services||[]).join(', '))}${staffLabel(v)?' · '+esc(staffLabel(v)):''}</span><a href="#sales" data-act="bill" data-id="${esc(v.id)}" style="color:#fff;font-weight:700">${inr(v.total)} · bill</a>`).join('')}</div>${pend?`<p style="margin-top:10px">${pend} more booking${pend>1?'s':''} still to come today.</p>`:''}`:`<p>No bills yet today.${pend?` ${pend} booking${pend>1?'s':''} scheduled.`:''}</p>`;
  // report
  const p=$('#sP').value;if(p!=='custom'){const[a,b]=range(p);$('#sFrom').value=a;$('#sTo').value=b}
  let a=$('#sFrom').value||t,b=$('#sTo').value||t;if(a>b)[a,b]=[b,a];
- fillSel($('#sSty'),'<option value="">All stylists</option>'+[...new Set([...ST().stylists,...all('visits').map(v=>v.stylist).filter(Boolean)])].map(s=>`<option>${esc(s)}</option>`).join(''));
+ fillSel($('#sSty'),'<option value="">All stylists</option>'+[...new Set([...ST().stylists,...all('visits').flatMap(visitStaff)])].map(s=>`<option>${esc(s)}</option>`).join(''));
  const sty=$('#sSty').value;
- const inR=(v,x,y)=>v.date>=x&&v.date<=y&&(!sty||v.stylist===sty);
- const vs=all('visits').filter(v=>inR(v,a,b)).sort((x,y)=>(y.date||'').localeCompare(x.date||''));
+ const inR=(v,x,y)=>v.date>=x&&v.date<=y&&(!sty||visitStaff(v).includes(sty));const mine=v=>{if(!sty)return v;const sh=shares(v)[sty]||0,r=(+v.total||0)?sh/(+v.total):0;return{...v,total:sh,subtotal:(+v.subtotal||0)*r,extra:(+v.extra||0)*r}};
+ const vs=all('visits').filter(v=>inR(v,a,b)).map(mine).sort((x,y)=>(y.date||'').localeCompare(x.date||''));
  const len=diff(a,b)+1;const pa=addDays(a,-len),pb=addDays(a,-1);
- const prev=all('visits').filter(v=>inR(v,pa,pb)).reduce((s,v)=>s+(+v.total||0),0);
+ const prev=all('visits').filter(v=>inR(v,pa,pb)).map(mine).reduce((s,v)=>s+(+v.total||0),0);
  const rev=vs.reduce((s,v)=>s+(+v.total||0),0);const svc=vs.filter(v=>!isMem(v)),mem=vs.filter(isMem);
  const svcRev=svc.reduce((s,v)=>s+(+v.total||0),0),memRev=rev-svcRev;
  const chg=prev?Math.round((rev-prev)/prev*100):null;
@@ -1090,7 +1092,8 @@ function rSales(){const t=today();
  // breakdowns
  const grp=(arr,f)=>{const m={};arr.forEach(v=>{const k=f(v)||'Not set';m[k]=(m[k]||0)+(+v.total||0)});return Object.entries(m).sort((x,y)=>y[1]-x[1])};
  $('#sPay').innerHTML=hbars(grp(vs,v=>v.pay));
- $('#sByS').innerHTML=hbars(grp(svc,v=>v.stylist).map(([n,v])=>[n,v,svc.filter(x=>(x.stylist||'Not set')===n).length+' bills']),inr,'var(--gold)');
+ const bySt={},byN={};svc.forEach(v=>{for(const[k,am]of Object.entries(shares(S.visits.get(v.id)||v))){const n=k||'Not set';bySt[n]=(bySt[n]||0)+am;byN[n]=(byN[n]||0)+1}});
+ $('#sByS').innerHTML=hbars(Object.entries(bySt).sort((x,y)=>y[1]-x[1]).map(([n,am])=>[n,am,byN[n]+' bills']),inr,'var(--gold)');
  $('#sMix').innerHTML=hbars([['Services',svcRev,svc.length+' bills'],['Memberships',memRev,mem.length+' sold']].filter(r=>r[1]>0),inr,'#5d3a6e');
  const sr=svcRevenue(vs).slice(0,8);$('#sSvc').innerHTML=hbars(sr.map(([n,[r,c]])=>[n,r,c+'×']));
  const cl=grp(vs,v=>v.clientId).slice(0,6);
@@ -1098,20 +1101,28 @@ function rSales(){const t=today();
  // bills
  $('#sBillsT').textContent=`${vs.length} bill${vs.length===1?'':'s'} · ${fmtD(a)}${a!==b?' – '+fmtD(b):''}`;
  const shown=vs.slice(0,300);
- $('#sBody').innerHTML=vs.length?shown.map(v=>`<tr><td>${fmtD(v.date)}</td><td><a href="#sales" data-act="profile" data-id="${esc(v.clientId)}">${esc(cname(v.clientId))}</a></td><td>${esc((v.services||[]).join(', '))}</td><td>${esc(v.stylist)}</td><td>${esc(v.pay)}</td><td>${disc(v)?inr(disc(v)):'—'}</td><td><b>${inr(v.total)}</b></td><td><button class="btn sm ghost" data-act="bill" data-id="${esc(v.id)}">Bill</button></td></tr>`).join('')+(vs.length>300?`<tr><td colspan="8" class="note">Showing the latest 300 bills. The CSV has all ${vs.length}.</td></tr>`:'')+`<tr><td colspan="6"><b>Total</b></td><td><b>${inr(rev)}</b></td></tr>`:'<tr><td colspan="7" class="empty">No bills in this period.</td></tr>';
+ $('#sBody').innerHTML=vs.length?shown.map(v=>`<tr><td>${fmtD(v.date)}</td><td><a href="#sales" data-act="profile" data-id="${esc(v.clientId)}">${esc(cname(v.clientId))}</a></td><td>${esc((v.services||[]).join(', '))}</td><td>${esc(staffLabel(S.visits.get(v.id)||v))}</td><td>${esc(v.pay)}</td><td>${disc(v)?inr(disc(v)):'—'}</td><td><b>${inr(v.total)}</b></td><td><button class="btn sm ghost" data-act="bill" data-id="${esc(v.id)}">Bill</button></td></tr>`).join('')+(vs.length>300?`<tr><td colspan="8" class="note">Showing the latest 300 bills. The CSV has all ${vs.length}.</td></tr>`:'')+`<tr><td colspan="6"><b>Total</b></td><td><b>${inr(rev)}</b></td></tr>`:'<tr><td colspan="7" class="empty">No bills in this period.</td></tr>';
  sRows=vs;sLabel=a+(a!==b?'_to_'+b:'');}
 $('#sP').addEventListener('change',rSales);
 ['#sFrom','#sTo'].forEach(s=>$(s).addEventListener('change',()=>{$('#sP').value='custom';rSales()}));
 $('#sSty').addEventListener('change',rSales);
 function csv(){const q=x=>{const s=String(x??'');return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
  const L=[['Date','Client','Phone','Items','Type','Stylist','Payment','Subtotal','Discount','Amount','Points']];
- sRows.forEach(v=>{const c=S.clients.get(v.clientId)||{};L.push([v.date,c.name||'Removed client',c.phone||'',(v.services||[]).join('; '),isMem(v)?'Membership':'Service',v.stylist||'',v.pay||'',+v.subtotal||+v.total||0,disc(v),+v.total||0,v.pts||0])});
+ sRows.forEach(v=>{const c=S.clients.get(v.clientId)||{};L.push([v.date,c.name||'Removed client',c.phone||'',(v.services||[]).join('; '),isMem(v)?'Membership':'Service',staffLabel(S.visits.get(v.id)||v),v.pay||'',+v.subtotal||+v.total||0,disc(v),+v.total||0,v.pts||0])});
  return L.map(r=>r.map(q).join(',')).join('\n')}
 const dlNS={save:async({filename,data})=>{const b=data instanceof Blob?data:new Blob([data],{type:/\.csv$/.test(filename)?'text/csv':'text/plain'});const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000)}};$('#csvDl').hidden=false;
 
 /* ---------- bills as images ---------- */
 function billItems(v){if(v.items&&v.items.length)return v.items;const pr=Object.fromEntries(ST().services.map(s=>[s.name,+s.price]));const ss=v.services||[];
  if(ss.length===1)return[{name:ss[0],price:+v.subtotal||+v.total||0}];return ss.map(n=>({name:n,price:pr[n]??null}))}
+/* staff credit per bill: each service can have its own staff; each person is credited their services' share of what the client paid */
+function shares(v){const out={},tot=+v.total||0,its=billItems(v);
+ if(!its.some(i=>i.staff)){out[v.stylist||'']=tot;return out}
+ const known=its.every(i=>i.price!=null),base=known?its.reduce((s,i)=>s+(+i.price||0),0):0;
+ its.forEach(i=>{const w=base>0?(+i.price||0)/base:1/its.length,k=i.staff||v.stylist||'';out[k]=(out[k]||0)+tot*w});return out}
+const visitStaff=v=>Object.keys(shares(v)).filter(Boolean);
+const staffLabel=v=>visitStaff(v).join(', ');
+const sOpts=sel=>{const l=['',...ST().stylists];if(sel&&!l.includes(sel))l.push(sel);return l.map(s=>`<option value="${esc(s)}" ${s===sel?'selected':''}>${s?esc(s):'Any stylist'}</option>`).join('')};
 const billNo=v=>'INV-'+(v.date||'').replace(/-/g,'').slice(2)+'-'+String(v.id).slice(-4).toUpperCase();
 async function drawBill(v){
  try{await Promise.all(['700 26px "Playfair Display"','400 16px "Courier Prime"','700 16px "Courier Prime"'].map(f=>document.fonts.load(f)))}catch(e){}
@@ -1138,9 +1149,9 @@ async function drawBill(v){
  dash();y+=22;g.fillStyle=INK;F(700,18);C('BILL',y);y+=4;dash();
  kv('Bill No: '+billNo(v).replace('INV-',''),'');kv('Date: '+dmy(v.date),v.time?'Time: '+v.time:'');
  kv('Name: '+c.name,'');if(c.phone)kv('Phone: '+c.phone,'');
- if(v.stylist)kv('Stylist: '+v.stylist,'');const pl=S.plans.get(c.planId);if(v.disc&&pl)kv('Member: '+pl.name+' ('+v.disc+'% off)','');
+ {const sl=staffLabel(v);if(sl)kv((sl.includes(',')?'Stylists: ':'Stylist: ')+sl,'')}const pl=S.plans.get(c.planId);if(v.disc&&pl)kv('Member: '+pl.name+' ('+v.disc+'% off)','');
  dash();kv('Item','Amount',16,700);dash();
- items.forEach((it,i)=>kv((i+1)+'. '+it.name,it.price==null?'':inr(it.price)));
+ const multi=new Set(items.map(it=>it.staff).filter(Boolean)).size>1;items.forEach((it,i)=>kv((i+1)+'. '+it.name+(multi&&it.staff?' ('+it.staff+')':''),it.price==null?'':inr(it.price)));
  dash();
  kv('Subtotal',inr(v.subtotal||v.total));
  if(v.disc)kv(`Member discount ${v.disc}%`,'-'+inr(Math.round((+v.subtotal||0)*v.disc/100)));
@@ -1374,7 +1385,7 @@ function boot(){const q=new URLSearchParams(location.search);
    A salon listed here gets its own look and extra tabs. It is matched by the
    owner's phone number on the account (last 10 digits). Everyone else is unchanged.
    Preview any build with ?demo=<key>, e.g. ?demo=iniglow */
-const CUSTOM=[{key:'iniglow',phones:['8072067837'],name:'IniGlow Unisex Salon',theme:'gold',dir:'clients/iniglow/',features:['stock','staff'],hide:['content']}];
+const CUSTOM=[{key:'iniglow',phones:['8072067837'],name:'IniGlow Unisex Salon',theme:'gold',dir:'clients/iniglow/',features:['stock','staff','split'],hide:['content']}];
 const custOf=acc=>acc?CUSTOM.find(c=>acc.custom===c.key||c.phones.includes(ten(acc.phone)))||null:null;
 let CU=null;const FEAT=f=>!!(CU&&CU.features.includes(f));
 const BASE_TABS=TABS.slice(),BASE_MORE=MORE.slice();
@@ -1495,7 +1506,7 @@ function incCalc(sales,target,pct){const hit=target>0?sales>=target:sales>0;cons
 function staffMonth(s,m){const n=dim(m),c={P:0,H:0,A:0,L:0,W:0};
  for(let d=1;d<=n;d++){const a=attOf(m+'-'+pad(d),s.id);if(a&&c[a.st]!=null)c[a.st]++}
  const sal=+s.salary||0,away=c.A+c.L+c.H*0.5,unpaid=Math.max(0,away-(+s.leaves||0)),lop=Math.round(unpaid*sal/n);
- const sales=all('visits').filter(v=>v.kind!=='membership'&&v.stylist===s.name&&(v.date||'').startsWith(m)).reduce((x,v)=>x+(+v.total||0),0);
+ const sales=Math.round(all('visits').filter(v=>v.kind!=='membership'&&(v.date||'').startsWith(m)).reduce((x,v)=>x+(shares(v)[s.name]||0),0));
  const inc=incCalc(sales,+s.target||0,+s.pct||0);
  const pays=all('payouts').filter(p=>p.staffId===s.id&&p.month===m),sum=t=>pays.filter(p=>(p.type==='advance')===t).reduce((x,p)=>x+(+p.amount||0),0);
  const adv=sum(true),paid=sum(false),net=Math.max(0,sal-lop)+inc.total;
@@ -1580,6 +1591,22 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-pa]');if(
   attAll:()=>{const d=$('#atD').value||today();staffL().filter(s=>!attOf(d,s.id)).forEach(s=>markAtt(s.id,'P'));toast('Marked present')},
   pay:()=>payForm(id),slip:()=>slipModal(id),delPay:()=>del('payouts',id)};
  H[a]&&H[a]()});
+
+/* ---------- staff for each service on a bill ---------- */
+function splitRows(f){const box=$('#svcStaff');
+ const draw=e=>{if(!$('#svcStaff')||!f.otherAmt){f.removeEventListener('change',draw);f.removeEventListener('input',draw);return}
+  if(e&&e.target&&box.contains(e.target))return;const st=ST(),def=f.stylist.value,old=box.dataset.def??def,prev={};
+  box.querySelectorAll('select').forEach(x=>prev[x.name]=x.value===old?def:x.value);box.dataset.def=def;
+  const rows=[...f.querySelectorAll('input[name=svc]:checked')].map(i=>['st_'+i.value,st.services[+i.value].name]);if(f.other.value.trim())rows.push(['st_o',f.other.value.trim()]);
+  box.innerHTML=rows.length>1?`<fieldset><legend class="sm mute">Who did each service</legend><div class="fg2" style="margin:0">${rows.map(([n,l])=>`<label>${esc(l)}<select name="${n}">${sOpts(prev[n]??def)}</select></label>`).join('')}</div></fieldset>`:''};
+ f.addEventListener('change',draw);f.addEventListener('input',draw);draw()}
+function vstaffForm(id){const v=S.visits.get(id);if(!v)return;const its=billItems(v).map(i=>({...i,staff:i.staff||v.stylist||''}));
+ modal({title:'Who did each service',submit:'Save',body:`<p class="note" style="margin-top:0">${esc(cname(v.clientId))} · ${fmtD(v.date)} · ${inr(v.total)}</p>
+ <div class="fg2">${its.map((it,i)=>`<label>${esc(it.name)}${it.price!=null?' · '+inr(it.price):''}<select name="s${i}">${sOpts(it.staff)}</select></label>`).join('')}</div>
+ <p class="note">Sales reports and incentives use this. Each person is credited their services' share of what the client paid.</p>`,
+ onSubmit(fd){const ni=its.map((it,i)=>({...it,staff:fd.get('s'+i)||''}));const names=[...new Set(ni.map(x=>x.staff).filter(Boolean))];
+  put('visits',{...v,items:ni,stylist:names[0]||''});toast('Staff updated')}})}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-pa=vstaff]');if(el&&ACC)vstaffForm(el.dataset.id)});
 
 /* ---------- preview of a custom build (?demo=<key>) ---------- */
 function openPreview(key){const cu=CUSTOM.find(c=>c.key===key);if(!cu)return openDemo();const id='demo-'+key;let a=accounts();let acc=a.find(x=>x.id===id);
