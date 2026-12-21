@@ -393,6 +393,14 @@ tr.pout td{background:#c0392b17}tr.plow td{background:#e9a23b14}
 .spnav button.sphome.on .sphomeb{box-shadow:0 0 12px -2px #d4af37cc}
 .spnav button.sphome.on svg{filter:none!important}
 body:has(.spnav) #toast{bottom:calc(104px + env(safe-area-inset-bottom))!important;z-index:30}
+
+.spdash{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 14px}
+.spdash div{position:relative;overflow:hidden;background:#0d0c0a;color:#fff;border:1px solid #d4af3766;border-radius:16px;padding:12px 8px 14px;text-align:center;display:grid;gap:2px;align-content:start}
+.spdash b{font-size:22px;color:#d4af37;line-height:1.2}.spdash span{font-size:12px;color:#e9dfc6}.spdash small{font-size:11px;color:#a89f8c}
+.spdash i{position:absolute;left:0;bottom:0;height:4px;background:linear-gradient(90deg,#b8912b,#f0d27a)}
+.spaps li{display:flex;align-items:center;gap:12px}.sptime{display:grid;min-width:52px;text-align:center;background:#faf6ec;border-radius:10px;padding:6px 4px}.sptime b{font-size:14px}.sptime small{font-size:11px;color:var(--mute)}
+.spap.live .sptime{background:#d4af37}.spap.live .sptime small{color:#3a2f10}
+.spdate{margin:16px 0 8px;font-size:15px}.spdate span{color:#9a7a1c}
 </style>
 <div id="gate" hidden></div>
 <div class="app">
@@ -1802,12 +1810,15 @@ function myEntries(name,m){const R=RATES(),out=[];
    if(roles.length)out.push({v,k,it,amt:Math.round(pa[k]||0),roles,earn:Math.round(e),pr,cv})})}
  return out.sort((a,b)=>(b.v.date||'').localeCompare(a.v.date||''))}
 const flagOf=(vid,k,sid)=>all('flags').filter(f=>f.visitId===vid&&f.k===k&&f.staffId===sid).sort((a,b)=>(b.at||'').localeCompare(a.at||''))[0];
-const SPI={home:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',entries:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/>',leave:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18M9 15.5h6"/>',att:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18M8.5 15l2.5 2.5 4.5-4.5"/>',profile:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/>'};
-const SPT=[['entries','Entries'],['leave','Leave'],['home','Home'],['att','Attendance'],['profile','Profile']];
+const SPI={home:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',entries:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/>',leave:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18M9 15.5h6"/>',att:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18M8.5 15l2.5 2.5 4.5-4.5"/>',bookings:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/>',profile:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/>'};
+const SPT=[['entries','Entries'],['leave','Leave'],['home','Home'],['bookings','Bookings'],['profile','Profile']];
 const spIco=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SPI[k]}</svg>`;
+const myAppts=(name,from,to)=>all('appts').filter(a=>a.stylist===name&&a.status==='booked'&&a.date>=from&&(!to||a.date<=to)).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+function apptRow(a,t,noDate){const e=hm(tm(a.time)+durOf(a)),now=new Date(),nowM=now.getHours()*60+now.getMinutes(),live=a.date===t&&tm(a.time)<=nowM&&nowM<tm(a.time)+durOf(a);
+ return `<li class="spap${live?' live':''}"><span class="sptime"><b>${esc(a.time)}</b><small>${esc(e)}</small></span><span style="flex:1"><b>${esc(a.service||'')}</b><br><small class="mute">${esc(first(cname(a.clientId)))}${a.date!==t&&!noDate?' · '+fmtS(a.date):''}</small></span>${live?'<span class="bd sp-on">Now</span>':''}</li>`}
 function drawPortal(){if(!SP||!ACC)return;const s=S.staff.get(SP.sid);
  if(!s||!s.pin||s.left){toast('Your login is turned off. Ask your manager.');return staffOut()}
- const tab=SP.tab||'home',m=SP.m,t=today(),r=staffMonth(s,m),inc=r.inc,R=inc.R,tg=+s.target||0,isCur=m===t.slice(0,7),n=dim(m),left=isCur?n-(+t.slice(8,10))+1:0;
+ if(SP.tab==='att')SP.tab='leave';const tab=SP.tab||'home',m=SP.m,t=today(),r=staffMonth(s,m),inc=r.inc,R=inc.R,tg=+s.target||0,isCur=m===t.slice(0,7),n=dim(m),left=isCur?n-(+t.slice(8,10))+1:0;
  const pct=tg?Math.min(100,Math.round(inc.done/tg*100)):100,perDay=tg&&!inc.hit&&left?Math.ceil(inc.short/left):0,pot=inc.pAmt+inc.sAmt+inc.oAmt;
  const chip=st=>`<span class="bd sp-${st}">${esc((LST[st]||FST[st]||st))}</span>`;
  const lv=all('leaves').filter(x=>x.staffId===s.id).sort((a,b)=>(b.at||'').localeCompare(a.at||'')),fl=all('flags').filter(x=>x.staffId===s.id).sort((a,b)=>(b.at||'').localeCompare(a.at||''));
@@ -1817,10 +1828,16 @@ function drawPortal(){if(!SP||!ACC)return;const s=S.staff.get(SP.sid);
  if(tab==='home'){const q=QUOTES[(+t.replace(/-/g,'')+s.name.length)%QUOTES.length];
   const C=2*Math.PI*52,ring=`<svg class="spring" viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" class="bg"/><circle cx="60" cy="60" r="52" class="fg" stroke-dasharray="${(C*pct/100).toFixed(1)} ${C.toFixed(1)}"/></svg><div class="spring-in"><b>${pct}%</b><small>of target</small></div>`;
   const nudge=!tg?'':inc.hit?'<b>Target reached! Every extra sale now adds to your incentive.</b>':isCur?`<b>${T('{0} more to reach your target',[inr(inc.short)])}</b><span>${left>1?T('{0} days left · about {1} a day',[left,inr(perDay)]):T('Last day · {0} needed today',[inr(perDay)])}</span>`:`<b>${T('Target missed by {0}',[inr(inc.short)])}</b>`;
+  const cm=t.slice(0,7),ci=m===cm?inc:incOf(s.name,cm,tg),cpct=tg?Math.min(100,Math.round(ci.done/tg*100)):null;
+  let tSales=0,tSvc=0;for(const v of all('visits')){if(v.date!==t||v.kind==='membership')continue;const its=billItems(v),pa=itemPaid(v);its.forEach((it,k)=>{if((it.staff||v.stylist||'')===s.name){tSales+=pa[k]||0;tSvc++}})}
+  const tA=myAppts(s.name,t,t),up=myAppts(s.name,t,addDays(t,7)),nowHM=pad(new Date().getHours())+':'+pad(new Date().getMinutes());
+  const showA=up.filter(a=>a.date>t||tm(a.time)+durOf(a)>tm(nowHM)).slice(0,6);
   body=`<div class="sphello">${av(s.name,1)}<small>Hello</small><h2>${esc(s.name)}</h2><span class="mute sm">${esc(s.role||'')}</span></div>
+  <div class="spdash"><div><b>${cpct===null?'—':cpct+'%'}</b><span>target complete</span><i style="width:${cpct||0}%"></i></div><div><b>${tA.length}</b><span>appointments today</span><small>${T('{0} this week',[up.length])}</small></div><div><b>${inr(tSales)}</b><span>my sales today</span><small>${T('{0} services',[tSvc])}</small></div></div>
   <div class="spq"><span>${esc(q)}</span></div>${monthPick}
   <div class="card spc"><h3>My target</h3>${tg?`<div class="springw">${ring}</div><div class="spbig">${inr(inc.done)} <small>/ ${inr(tg)}</small></div><div class="spnote">${nudge}</div>`:'<p class="mute sm">No target is set for you. Your incentive counts from the first rupee.</p>'}
   <p class="note">Target counts the services you did yourself (primary).</p></div>
+  <div class="card"><div class="row sp"><h3>My appointments</h3>${up.length>showA.length?'<button type="button" class="btn sm ghost" data-sp="tab" data-t="bookings">See all</button>':''}</div><ul class="list spaps">${showA.length?showA.map(a=>apptRow(a,t)).join(''):'<li class="mute">No appointments booked for you in the next 7 days.</li>'}</ul></div>
   <div class="card spc"><h3>My incentive</h3><div class="spbig gold">${inr(inc.hit?inc.total:pot)}</div><p class="sm ${inc.hit?'up':'mute'}" style="margin:2px 0 12px">${inc.hit?'<span>Earned this month</span>':'<span>On hold until you reach your target</span>'}</p>
   <div class="sprow"><span><b>Primary</b><br><small class="mute">${T('{0}% of {1} services you did',[R.p,inr(inc.done)])}</small></span><b>${inr(inc.pAmt)}</b></div>
   <div class="sprow"><span><b>Secondary</b><br><small class="mute">${T('{0}% of {1} clients you converted',[R.s,inr(inc.conv)])}</small></span><b>${inr(inc.sAmt)}</b></div>
@@ -1835,16 +1852,19 @@ function drawPortal(){if(!SP||!ACC)return;const s=S.staff.get(SP.sid);
   body=`<div class="sphead2"><h2>Leave</h2><button type="button" class="btn sm" data-sp="leave">Apply for leave</button></div>
   <div class="spstats"><div><b>${qf(allow)}</b><span>paid leave days a month</span></div><div><b>${qf(used)}</b><span>days away this month</span></div><div><b>${qf(Math.max(0,allow-used))}</b><span>paid days left</span></div></div>
   <h3 style="margin:18px 0 8px">My requests</h3><div class="card"><ul class="list">${lv.length?lv.map(x=>`<li><span><b>${esc(x.type)}</b><br><small class="mute">${fmtS(x.from)}${x.to&&x.to!==x.from?' – '+fmtS(x.to):''}</small>${x.reason?`<br><small class="mute">${esc(x.reason)}</small>`:''}${x.reply?`<br><small>${T('Manager: {0}',[esc(x.reply)])}</small>`:''}</span><span class="row">${chip(x.status)}${x.status==='pending'?`<button type="button" class="btn sm ghost" data-sp="cancel" data-id="${esc(x.id)}">Cancel</button>`:''}</span></li>`).join(''):'<li class="mute">No leave requests yet.</li>'}</ul></div>`}
- else if(tab==='att'){const first1=pd(m+'-01').getDay(),off=(first1+6)%7,wd=Array.from({length:7},(_,i)=>new Date(2024,0,1+i).toLocaleDateString(LOC,{weekday:'short'}));
-  const cells=[...Array(off).fill('<span></span>'),...Array.from({length:n},(_,i)=>{const d=m+'-'+pad(i+1),a=attOf(d,s.id);return `<span class="spday${d===t?' today':''}${d>t?' fut':''}"><small>${i+1}</small>${a?`<i class="at-${a.st}">${a.st}</i>`:'<i class="none"></i>'}${a&&a.in?`<em>${esc(a.in)}</em>`:''}</span>`})];
-  body=`<div class="sphead2"><h2>My attendance</h2></div>${monthPick}
-  <div class="spsum five">${ATT.map(([k,l])=>`<div><b>${r[k]}</b><span><i class="at-${k}"></i>${l}</span></div>`).join('')}</div>
-  <div class="card"><div class="spcal">${wd.map(w=>`<b>${esc(w)}</b>`).join('')}${cells.join('')}</div></div>
-  <p class="note">Your manager marks attendance each day. Approved leave shows here automatically.</p>`}
+ else if(tab==='bookings'){const L=myAppts(s.name,t,addDays(t,30)),days=[...new Set(L.map(a=>a.date))];
+  body=`<div class="sphead2"><h2>My bookings</h2></div><p class="note" style="margin-top:0">Appointments booked for you in the next 30 days.</p>
+  ${days.length?days.map(d=>`<h3 class="spdate">${d===t?'<span>Today</span>':d===addDays(t,1)?'<span>Tomorrow</span>':''} ${fmtS(d)}</h3><div class="card"><ul class="list spaps">${L.filter(a=>a.date===d).map(a=>apptRow(a,t,1)).join('')}</ul></div>`).join(''):'<div class="card"><p class="empty">No appointments booked for you yet.</p></div>'}`}
  else{body=`<div class="sphello">${av(s.name,1)}<h2>${esc(s.name)}</h2><span class="mute sm">${esc(s.role||'')}</span></div>
   <div class="card"><h3>My profile</h3><div class="sprow"><span>Phone</span><b>${esc(s.phone||'—')}</b></div><div class="sprow"><span>Joined</span><b>${s.joined?fmtD(s.joined):'—'}</b></div><div class="sprow"><span>Salon</span><b>${esc(ST().name)}</b></div>
   <div class="row" style="margin-top:14px"><button type="button" class="btn ghost" data-sp="pin">Change PIN</button><button type="button" class="btn ghost" data-sp="out">Log out</button></div></div>
   <h3 style="margin:18px 0 8px">My flags</h3><div class="card"><ul class="list">${fl.length?fl.map(x=>`<li><span><b>${esc(x.item||'')}</b>${x.date?' · '+fmtS(x.date):''}<br><small class="mute">${esc(FK[x.kind]||x.kind)}</small>${x.note?`<br><small>“${esc(x.note)}”</small>`:''}${x.reply?`<br><small>${T('Manager: {0}',[esc(x.reply)])}</small>`:''}</span>${chip(x.status)}</li>`).join(''):'<li class="mute">No flags. If an entry is wrong, tap "Flag a mistake" on the Entries page.</li>'}</ul></div>`}
+ if(tab==='leave'){const first1=pd(m+'-01').getDay(),off=(first1+6)%7,wd=Array.from({length:7},(_,i)=>new Date(2024,0,1+i).toLocaleDateString(LOC,{weekday:'short'}));
+  const cells=[...Array(off).fill('<span></span>'),...Array.from({length:n},(_,i)=>{const d=m+'-'+pad(i+1),a=attOf(d,s.id);return `<span class="spday${d===t?' today':''}${d>t?' fut':''}"><small>${i+1}</small>${a?`<i class="at-${a.st}">${a.st}</i>`:'<i class="none"></i>'}${a&&a.in?`<em>${esc(a.in)}</em>`:''}</span>`})];
+  body+=`<div class="sphead2" style="margin-top:24px"><h2>My attendance</h2></div>${monthPick}
+  <div class="spsum five">${ATT.map(([k,l])=>`<div><b>${r[k]}</b><span><i class="at-${k}"></i>${l}</span></div>`).join('')}</div>
+  <div class="card"><div class="spcal">${wd.map(w=>`<b>${esc(w)}</b>`).join('')}${cells.join('')}</div></div>
+  <p class="note">Your manager marks attendance each day. Approved leave shows here automatically.</p>`}
  const openFl=fl.filter(x=>x.status!=='open'&&x.done&&x.done>(s.seenFl||'')).length,pend=lv.filter(x=>x.status==='pending').length;
  G.innerHTML=`<div class="spw"><header class="sphead">${logo}<span class="row">${I18.picker()}</span></header>
  <div class="spin">${body}</div>
