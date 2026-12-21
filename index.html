@@ -384,6 +384,15 @@ tr.pout td{background:#c0392b17}tr.plow td{background:#e9a23b14}
 .spcal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center}.spcal>b{font-size:11px;color:var(--mute);font-weight:600}
 .spday{display:grid;justify-items:center;gap:2px;padding:6px 0;border-radius:10px;background:#faf6ec}.spday small{font-size:11px;color:var(--mute)}.spday.today{outline:2px solid #d4af37}.spday.fut{opacity:.45}
 .spday i{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;color:#fff;font-style:normal;font-size:11px;font-weight:700}.spday i.none{background:transparent;border:1px dashed #d8cfbb}.spday em{font-size:9px;color:var(--mute);font-style:normal}
+
+.spnav{overflow:visible}
+.spnav button.sphome{color:#d4af37;font-weight:600}
+.sphomeb{display:grid;place-items:center;width:64px;height:64px;margin-top:-34px;border-radius:50%;background:linear-gradient(145deg,#f3d98a,#d4af37 45%,#a8841f);color:#0d0c0a;border:4px solid #0d0c0a;box-shadow:0 8px 22px -6px #d4af37aa,0 0 0 1px #d4af3788;transition:transform .2s,box-shadow .2s}
+.sphomeb svg{width:30px!important;height:30px!important;stroke-width:2}
+.spnav button.sphome:not(.on) .sphomeb{background:linear-gradient(145deg,#2b2416,#1a1710);color:#d4af37;box-shadow:0 0 0 1.5px #d4af37,0 8px 20px -8px #000}
+.spnav button.sphome.on .sphomeb{transform:translateY(-2px);box-shadow:0 10px 26px -4px #d4af37cc,0 0 0 1px #f3d98a}
+.spnav button.sphome.on svg{filter:none!important}
+body:has(.spnav) #toast{bottom:calc(104px + env(safe-area-inset-bottom))!important;z-index:30}
 </style>
 <div id="gate" hidden></div>
 <div class="app">
@@ -1794,7 +1803,7 @@ function myEntries(name,m){const R=RATES(),out=[];
  return out.sort((a,b)=>(b.v.date||'').localeCompare(a.v.date||''))}
 const flagOf=(vid,k,sid)=>all('flags').filter(f=>f.visitId===vid&&f.k===k&&f.staffId===sid).sort((a,b)=>(b.at||'').localeCompare(a.at||''))[0];
 const SPI={home:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',entries:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/>',leave:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18M9 15.5h6"/>',att:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18M8.5 15l2.5 2.5 4.5-4.5"/>',profile:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/>'};
-const SPT=[['home','Home'],['entries','Entries'],['leave','Leave'],['att','Attendance'],['profile','Profile']];
+const SPT=[['entries','Entries'],['leave','Leave'],['home','Home'],['att','Attendance'],['profile','Profile']];
 const spIco=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SPI[k]}</svg>`;
 function drawPortal(){if(!SP||!ACC)return;const s=S.staff.get(SP.sid);
  if(!s||!s.pin||s.left){toast('Your login is turned off. Ask your manager.');return staffOut()}
@@ -1839,7 +1848,7 @@ function drawPortal(){if(!SP||!ACC)return;const s=S.staff.get(SP.sid);
  const openFl=fl.filter(x=>x.status!=='open'&&x.done&&x.done>(s.seenFl||'')).length,pend=lv.filter(x=>x.status==='pending').length;
  G.innerHTML=`<div class="spw"><header class="sphead">${logo}<span class="row">${I18.picker()}</span></header>
  <div class="spin">${body}</div>
- <nav class="spnav">${SPT.map(([k,l])=>`<button type="button" class="${k===tab?'on':''}" data-sp="tab" data-t="${k}" aria-label="${l}">${spIco(k)}<span data-notr>${(I18.s||(x=>x))(l)}</span>${k==='profile'&&openFl?'<i class="spdot"></i>':''}${k==='leave'&&pend?'<i class="spdot amber"></i>':''}</button>`).join('')}</nav></div>`}
+ <nav class="spnav">${SPT.map(([k,l])=>`<button type="button" class="${k===tab?'on':''}${k==='home'?' sphome':''}" data-sp="tab" data-t="${k}" aria-label="${l}">${k==='home'?`<b class="sphomeb">${spIco(k)}</b>`:spIco(k)}<span data-notr>${(I18.s||(x=>x))(l)}</span>${k==='profile'&&openFl?'<i class="spdot"></i>':''}${k==='leave'&&pend?'<i class="spdot amber"></i>':''}</button>`).join('')}</nav></div>`}
 function pinForm(){const s=S.staff.get(SP.sid);
  modal({title:'Change PIN',submit:'Save',body:`<div class="fg2" style="grid-template-columns:1fr"><label>Current PIN<input name="old" type="password" inputmode="numeric" maxlength="4" required autocomplete="off"></label><label>New 4-digit PIN<input name="pin" type="password" inputmode="numeric" maxlength="4" required autocomplete="off"></label><label>Type the new PIN again<input name="pin2" type="password" inputmode="numeric" maxlength="4" required autocomplete="off"></label></div>`,
  async onSubmit(fd){const o=String(fd.get('old')),p1=String(fd.get('pin')),p2=String(fd.get('pin2'));
