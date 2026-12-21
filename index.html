@@ -343,6 +343,26 @@ tr.pout td{background:#c0392b17}tr.plow td{background:#e9a23b14}
 :root[data-brand=gold] .topbar .langsel{background:#ffffff14;color:#f3d98b;border-color:#d4af3766}
 }
 :root[data-brand=gold] .auth .langsel{background:#ffffff14;color:#f3d98b;border-color:#d4af3766}
+
+/* staff portal */
+.spw{min-height:100vh;background:var(--bg);color:var(--ink)}
+.sphead{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;background:#0d0c0a;color:#fff;border-bottom:1px solid #d4af3755}
+.splogo{height:46px;border-radius:8px;display:block}
+.spin{max-width:1040px;margin:0 auto;padding:16px 16px 28px}
+.sphero{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;margin:4px 0 12px}
+.sphero h2{margin:0;font-size:24px}.sphero small{color:var(--mute)}.sphero label{width:190px}
+.spq{background:linear-gradient(135deg,#0d0c0a,#2b2416);color:#f3e3b3;border-radius:16px;padding:16px 18px;margin-bottom:14px;font-size:17px;font-style:italic;line-height:1.45;border-left:4px solid #d4af37}
+.spbig{font-size:30px;font-weight:700;margin:8px 0 6px;line-height:1.15}.spbig small{font-size:15px;color:var(--mute);font-weight:500}
+.spbar{height:12px;border-radius:9px;background:#eee6d6;overflow:hidden}.spbar i{display:block;height:100%;background:linear-gradient(90deg,#b8912b,#d4af37,#f0d27a);border-radius:9px}
+.sppct{font-size:13px;color:var(--mute);margin:4px 0 8px;text-align:right}
+.spnote{display:grid;gap:2px;font-size:14px}.spnote span{color:var(--mute);font-size:13px}
+.sprow{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.spstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.spstats div{background:#faf6ec;border-radius:12px;padding:10px 6px;text-align:center}.spstats b{display:block;font-size:20px}.spstats span{font-size:12px;color:var(--mute)}
+.spw .g2{margin-bottom:0}.spw .card{margin-bottom:14px}
+.bd.sp-pending,.bd.sp-open{background:#fff3d6;color:#8a5a00}.bd.sp-approved,.bd.sp-fixed,.bd.sp-on{background:#e3f4ea;color:#237a4b}.bd.sp-rejected{background:#fde8ea;color:#b3263e}.bd.sp-role{background:#f6efd9;color:#6b5314}
+.sreq{border:1px solid #d4af37}.sreq h3{display:flex;align-items:center;gap:8px}.sreq h4{margin:12px 0 4px;font-size:14px}
+.spq span::before{content:'“'}.spq span::after{content:'”'}
+:root .sphead select.langsel{background:#1c1a16!important;color:#f3e3b3!important;border:1px solid #d4af3766!important}
 </style>
 <div id="gate" hidden></div>
 <div class="app">
@@ -500,6 +520,7 @@ tr.pout td{background:#c0392b17}tr.plow td{background:#e9a23b14}
 
 <section data-tab="staff">
 <div class="row sp" style="margin-bottom:12px"><p class="mute sh">Attendance, salary and incentives for your team.</p><button class="btn" data-pa="newStaff">+ Add staff</button></div>
+<div id="stReq"></div>
 <div class="card" style="margin-bottom:16px"><div class="row sp"><h3>Attendance</h3><label style="width:200px">Date<input type="date" id="atD"></label></div><div id="atList"></div></div>
 <div class="row" style="margin-bottom:12px"><label style="width:220px">Month<input type="month" id="stM"></label></div>
 <div class="kpis" id="stK"></div>
@@ -581,7 +602,7 @@ let toastT;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('
 async function copy(txt){try{await navigator.clipboard.writeText(txt);toast('Copied')}catch(e){toast('Copy blocked: select the text and copy it')}}
 
 /* ---------- storage ---------- */
-const COLS=['clients','visits','ledger','plans','rewards','appts','ideas','settings','campaigns','products','stockmoves','staff','attendance','payouts'];
+const COLS=['clients','visits','ledger','plans','rewards','appts','ideas','settings','campaigns','products','stockmoves','staff','attendance','payouts','leaves','flags'];
 const S={};COLS.forEach(c=>S[c]=new Map());
 const all=c=>[...S[c].values()];
 let db=null,mode='loading';let LK='';
@@ -820,11 +841,11 @@ let cur='dash';
 function route(){const h=location.hash.slice(1);cur=TABS.some(t=>t[0]===h)?h:'dash';$$('section[data-tab]').forEach(s=>s.classList.toggle('show',s.dataset.tab===cur));$$('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.k===cur));$('#pageT').textContent=TABS.find(t=>t[0]===cur)[1];$$('#bnav a').forEach(a=>a.classList.toggle('on',a.dataset.k===cur||(a.dataset.k==='more'&&MORE.includes(cur))));closeSheet();scrollTo(0,0);if(cur==='setup')fillSetup(true);render();}
 addEventListener('hashchange',route);
 
-function render(){if(!ACC)return;buildIdx();const st=ST();$('#salonName').textContent=st.name;
+function render(){if(!ACC)return;if(SP){buildIdx();drawPortal();return}buildIdx();const st=ST();$('#salonName').textContent=st.name;
  $('#subline').textContent=new Date().toLocaleDateString(LOC,{weekday:'long',day:'numeric',month:'long',year:'numeric'});$('#subcity').textContent=st.city||'Client manager';if(CU){if(!$('#logo img'))$('#logo').innerHTML=$('#mlogo').innerHTML=`<img src="${CU.dir}mark-96.png" alt="">`}else $('#logo').textContent=$('#mlogo').textContent=(st.name.trim()[0]||'S').toUpperCase();const dl=daysLeft(ACC);$('#sideFoot').innerHTML=`${dl!==null?`<b style="color:#fff">Trial: ${dl<=0?'ends today':dl+' day'+(dl>1?'s':'')+' left'}</b><br>`:''}Saved on this device only. Back up from Setup.<br><button class="lnk" data-act="logout" style="color:#fff">Log out</button>`;if(dl!==null)$('#subline').textContent+=` · Trial: ${dl<=0?'ends today':dl+' days left'}`;
  document.title=st.name+' · '+BRAND.name;
  const R={dash:rDash,sales:rSales,clients:rClients,visits:rVisits,appts:rAppts,members:rMembers,rewards:rRewards,content:rContent,messages:rMessages,setup:rSetup,stock:rStock,staff:rStaff};
- try{R[cur]()}catch(e){console.error(e)}try{rStockAlert()}catch(e){console.error(e)}}
+ try{R[cur]()}catch(e){console.error(e)}try{rStockAlert()}catch(e){console.error(e)}try{staffBadge()}catch(e){console.error(e)}}
 
 const monthKey=d=>d.slice(0,7);
 function rDash(){const t=today(),mk=monthKey(t);const lm=new Date();lm.setDate(1);lm.setMonth(lm.getMonth()-1);const lmk=ymd(lm).slice(0,7);
@@ -1284,12 +1305,21 @@ home:()=>`<section class="land"><div class="lin"><header class="lnav">${mark()}<
 <footer class="lfoot"><div class="lin row sp"><span>${esc(BRAND.name)}${BRAND.email?' · '+esc(BRAND.email):''}${BRAND.whatsapp?' · WhatsApp '+esc(BRAND.whatsapp):''}</span><button class="lnk" data-g="admin">Team login</button></div></footer>`,
 login:()=>{const a=accounts();return auth(`<h2>Log in</h2><p class="mute sm">Choose your salon on this device.</p>
 <div class="accs">${a.length?a.map(x=>`<button data-g="acc" data-id="${esc(x.id)}">${av(x.name)}<span><b>${esc(x.name)}</b><small>${esc(x.owner||'')}${x.ends?' · trial till '+fmtD(x.ends):''}</small></span></button>`).join(''):'<p class="empty">No salon is set up on this device yet.</p>'}</div>
-<div class="row" style="margin-top:16px">${ALLOW_SELF_TRIAL?'<button class="btn" data-g="trial">Start a free trial</button>':''}<button class="btn ghost" data-g="code">I have a trial link</button></div>`)},
+<div class="row" style="margin-top:16px">${ALLOW_SELF_TRIAL?'<button class="btn" data-g="trial">Start a free trial</button>':''}<button class="btn ghost" data-g="code">I have a trial link</button>${portalAccs().length?'<button class="btn ghost" data-g="slogin">Staff login</button>':''}</div>`)},
 pin:acc=>auth(`<div style="text-align:center">${custOf(acc)?`<img class="cu-logo" src="${custOf(acc).dir}logo.jpg" alt="${esc(custOf(acc).name)}">`:av(acc.name,1)}<h2 style="margin:10px 0 4px">${esc(acc.name)}</h2><p class="mute sm">Enter your 4-digit PIN</p>
 <div class="dots" id="dots">${'<i></i>'.repeat(4)}</div><p class="sm down" id="pinMsg" style="min-height:22px"></p>
 <div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-g="key" data-k="${n}">${n}</button>`).join('')}<button data-g="forgot" class="sm" style="font-size:13px">Forgot</button><button data-g="key" data-k="0">0</button><button data-g="key" data-k="del" aria-label="Delete">⌫</button></div>
 <label class="chk" style="justify-content:center;margin-top:14px"><input type="checkbox" id="remember"> Keep me logged in on this device</label>
-<button class="lnk" data-g="login" style="margin-top:8px">Not your salon?</button></div>`),
+<div class="row" style="justify-content:center;gap:16px;margin-top:8px">${portalOn(acc)?'<button class="lnk" data-g="slogin">Staff login</button>':''}<button class="lnk" data-g="login">Not your salon?</button></div></div>`),
+slogin:acc=>{if(!acc){const L=portalAccs();return auth(`<h2>Staff login</h2><p class="mute sm">Choose your salon.</p><div class="accs">${L.length?L.map(x=>`<button data-g="sacc" data-id="${esc(x.id)}">${av(x.name)}<span><b>${esc(x.name)}</b></span></button>`).join(''):'<p class="empty">No salon on this device has staff logins.</p>'}</div><button class="lnk" data-g="login">Back</button>`)}
+ const cu=custOf(acc),st=(accData(acc).staff||[]).filter(x=>x.pin&&!x.left).sort((a,b)=>a.name.localeCompare(b.name));
+ return auth(`<div style="text-align:center">${cu?`<img class="cu-logo" src="${cu.dir}logo.jpg" alt="${esc(cu.name)}">`:''}<h2 style="margin:10px 0 4px">Staff login</h2><p class="mute sm">Tap your name</p></div>
+ <div class="accs">${st.length?st.map(x=>`<button data-g="sstaff" data-id="${esc(x.id)}">${av(x.name)}<span><b>${esc(x.name)}</b><small>${esc(x.role||'')}</small></span></button>`).join(''):'<p class="empty">No staff logins yet. Ask your manager to create one on the Staff page.</p>'}</div>
+ <div style="text-align:center"><button class="lnk" data-g="mgr" style="margin-top:12px">Manager login</button></div>`)},
+spin:({acc,s})=>auth(`<div style="text-align:center">${av(s.name,1)}<h2 style="margin:10px 0 4px">${esc(s.name)}</h2><p class="mute sm">Enter your staff PIN</p>
+<div class="dots" id="dots">${'<i></i>'.repeat(4)}</div><p class="sm down" id="pinMsg" style="min-height:22px"></p>
+<div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-g="skey" data-k="${n}">${n}</button>`).join('')}<span></span><button data-g="skey" data-k="0">0</button><button data-g="skey" data-k="del" aria-label="Delete">⌫</button></div>
+<p class="note">Forgot your PIN? Ask your manager to set a new one.</p><button class="lnk" data-g="slogin">Not you?</button></div>`),
 code:()=>auth(`<h2>Your trial link</h2><p class="mute sm">Paste the link or code we sent you on WhatsApp.</p>
 <form data-f="code"><label>Trial link or code<textarea name="c" rows="3" required autofocus></textarea></label><p class="sm down" id="gErr"></p><button class="btn" style="width:100%">Continue</button></form>
 ${!ALLOW_SELF_TRIAL&&BRAND.whatsapp?`<p class="sm mute" style="margin-top:16px">No link yet? ${askBtn('ghost sm')}</p>`:''}<button class="lnk" data-g="home">Back</button>`),
@@ -1346,7 +1376,7 @@ async function loadUsage(){const body=$('#usBody'),note=$('#usNote');if(!body)re
  $('#usForget').onclick=()=>{try{localStorage.removeItem(US_KEY)}catch(e){}loadUsage()}}
 G.addEventListener('click',e=>{if(e.target.id==='usRefresh')loadUsage()});
 const auth=inner=>`<div class="auth"><div style="width:min(440px,100%)"><div class="row sp" style="margin-bottom:18px;color:#fff">${mark()}${I18.picker()}</div><div class="authc">${inner}</div></div></div>`;
-function gate(v,arg){gView=v;gArg=arg;pinBuf='';setBrand(['pin','forgot','expired'].includes(v)&&arg&&arg.id?custOf(arg):null);if(v==='panel')setTimeout(loadUsage,0);document.body.classList.add('locked');if(dlg.open)dlg.close();closeSheet();G.hidden=false;G.innerHTML=GV[v](arg);scrollTo(0,0);const f=G.querySelector('[autofocus]');if(f)f.focus()}
+function gate(v,arg){gView=v;gArg=arg;pinBuf='';setBrand(['pin','forgot','expired','slogin'].includes(v)&&arg&&arg.id?custOf(arg):v==='spin'&&arg?custOf(arg.acc):null);SP=null;if(v==='panel')setTimeout(loadUsage,0);document.body.classList.add('locked');if(dlg.open)dlg.close();closeSheet();G.hidden=false;G.innerHTML=GV[v](arg);scrollTo(0,0);const f=G.querySelector('[autofocus]');if(f)f.focus()}
 const gErr=m=>{const e=$('#gErr');if(e)e.textContent=m};
 const drawDots=()=>{const d=$('#dots');if(d)[...d.children].forEach((i,k)=>i.classList.toggle('f',k<pinBuf.length))};
 async function pinKey(k){if(Date.now()<pinLock)return;if(k==='del')pinBuf=pinBuf.slice(0,-1);else if(pinBuf.length<4)pinBuf+=k;drawDots();
@@ -1354,7 +1384,7 @@ async function pinKey(k){if(Date.now()<pinLock)return;if(k==='del')pinBuf=pinBuf
  if(ok){pinFails=0;const rem=$('#remember')?.checked;try{if(rem)localStorage.setItem(SES_KEY,acc.id)}catch(e){}enterApp(acc);return}
  pinFails++;pinBuf='';const d=$('#dots');d.classList.add('shake');setTimeout(()=>{d.classList.remove('shake');drawDots()},400);
  if(pinFails>=5){pinLock=Date.now()+30000;pinFails=0;$('#pinMsg').textContent='Too many tries. Wait 30 seconds.'}else $('#pinMsg').textContent='Wrong PIN, try again.'}
-addEventListener('keydown',e=>{if(gView==='pin'&&!G.hidden&&!e.target.closest('input,textarea')){if(/^\d$/.test(e.key))pinKey(e.key);else if(e.key==='Backspace')pinKey('del')}});
+addEventListener('keydown',e=>{if((gView==='pin'||gView==='spin')&&!G.hidden&&!e.target.closest('input,textarea')){const f=gView==='spin'?spinKey:pinKey;if(/^\d$/.test(e.key))f(e.key);else if(e.key==='Backspace')f('del')}});
 function issue(x){let a=[];try{a=JSON.parse(localStorage.getItem(ISS_KEY)||'[]')}catch(e){}a.push({...x,at:today()});try{localStorage.setItem(ISS_KEY,JSON.stringify(a.slice(-200)))}catch(e){}const tb=$('#issBody');if(tb)tb.innerHTML=a.slice().reverse().map(x=>`<tr><td>${fmtD(x.at)}</td><td>${esc(x.type)}</td><td>${esc(x.n||'')}</td><td>${esc(x.p)}</td><td>${fmtD(x.e)}</td></tr>`).join('')}
 function admShow(title,code,msg,phone,isLink){const o=$('#admOut');o.hidden=false;
  o.innerHTML=`<h3>${esc(title)}</h3><p class="sm mute" style="margin:6px 0">${isLink?'Link':'Code'}</p><div class="out">${esc(code)}</div><p class="sm mute" style="margin:10px 0 6px">WhatsApp message</p><div class="out" style="white-space:pre-line;overflow-wrap:anywhere;word-break:normal">${esc(msg)}</div>
@@ -1381,17 +1411,22 @@ const FORMS={
 G.addEventListener('submit',async e=>{const f=e.target.closest('form[data-f]');if(!f)return;e.preventDefault();const b=f.querySelector('button');if(b)b.disabled=true;try{await FORMS[f.dataset.f](new FormData(f))}finally{if(b)b.disabled=false}});
 G.addEventListener('click',e=>{const el=e.target.closest('[data-g]');if(!el)return;const g=el.dataset.g;
  if(g==='key')return pinKey(el.dataset.k);
+ if(g==='skey')return spinKey(el.dataset.k);
+ if(g==='slogin')return goStaff(gArg&&gArg.acc?gArg.acc:gArg&&gArg.id?gArg:null);
+ if(g==='sacc')return goStaff(accounts().find(x=>x.id===el.dataset.id)||null);
+ if(g==='sstaff'){const s2=(accData(gArg).staff||[]).find(x=>x.id===el.dataset.id);if(s2)gate('spin',{acc:gArg,s:s2});return}
+ if(g==='mgr'){const a=gArg;if(a&&a.demo)return a.custom?openPreview(a.custom):openDemo();return a?gate(a.ends&&a.ends<today()?'expired':'pin',a):gate('login')}
  if(g==='acc'){const a=accounts().find(x=>x.id===el.dataset.id);if(a&&a.demo)return a.custom?openPreview(a.custom):openDemo();if(a)gate(a.ends&&a.ends<today()?'expired':'pin',a);return}
  if(g==='forgot')return gate('forgot',gArg);if(g==='back')return gate('pin',gArg);
  if(g==='bk'){let raw='';try{raw=localStorage.getItem('salon:data:'+gArg.id)||'{}'}catch(e){}return copy(raw)}
  if(g==='trial')return gate('trial',null);
  gate(g)});
-function enterApp(acc,fresh){if(acc.ends&&acc.ends<today())return gate('expired',acc);
+function enterApp(acc,fresh){if(acc.ends&&acc.ends<today())return gate('expired',acc);SP=null;try{sessionStorage.removeItem(STF_KEY)}catch(e){}
  ACC=acc;try{sessionStorage.setItem(SES_KEY,acc.id)}catch(e){}
  LK='salon:data:'+acc.id;COLS.forEach(c=>S[c]=new Map());mode='local';loadLocal();bkSel=null;setDirty=false;
  if(!S.settings.get('main'))put('settings',{id:'main',name:acc.name,city:acc.city||'',phone:acc.phone||''});
  gView='';G.hidden=true;G.innerHTML='';document.body.classList.remove('locked');
- applyCustom(acc);if(fresh||!location.hash)location.hash=fresh?'setup':'dash';route();if(FEAT('stock'))setTimeout(()=>stockPopup(false),900);setTimeout(()=>report('open',true),1500);
+ applyCustom(acc);if(fresh||!location.hash)location.hash=fresh?'setup':'dash';route();if(FEAT('stock'))setTimeout(()=>stockPopup(false),900);if(FEAT('staff'))setTimeout(()=>{const n=reqN();if(n&&ACC&&!SP&&G.hidden)toast(T('{0} staff requests waiting on the Staff page',[n]))},2500);setTimeout(()=>report('open',true),1500);
  const dl=daysLeft(acc);if(dl!==null&&dl<=3)toast(dl<=0?'Your trial ends today':`Your trial ends in ${dl} day${dl>1?'s':''}`)}
 function logout(){try{sessionStorage.removeItem(SES_KEY);localStorage.removeItem(SES_KEY)}catch(e){}ACC=null;applyCustom(null);COLS.forEach(c=>S[c]=new Map());gate('login')}
 function openDemo(){let a=accounts();let acc=a.find(x=>x.id==='demo');
@@ -1400,7 +1435,9 @@ function openDemo(){let a=accounts();let acc=a.find(x=>x.id==='demo');
 function boot(){const q=new URLSearchParams(location.search);
  if(q.has('trial')){readCode(q.get('trial')).then(info=>{if(info&&info.t==='t'&&info.e>=today())gate('trial',info);else{gate('code');gErr('This trial link is not valid or has expired.')}});return}
  if(q.has('admin'))return gate('admin');
- if(q.has('demo'))return q.get('demo')?openPreview(q.get('demo')):openDemo();
+ try{const x=JSON.parse(sessionStorage.getItem(STF_KEY)||'null');if(x&&(!q.has('demo')||q.has('staff'))){const acc=accounts().find(a=>a.id===x.a);const st=acc&&(accData(acc).staff||[]).find(z=>z.id===x.s);if(st&&st.pin&&!st.left)return staffEnter(acc,st.id)}}catch(e){}
+ if(q.has('demo')){const k=q.get('demo');if(!k)return openDemo();const pr=openPreview(k);if(q.has('staff'))Promise.resolve(pr).then(()=>goStaff(ACC));return}
+ if(q.has('staff'))return goStaff(null);
  let id='';try{id=sessionStorage.getItem(SES_KEY)||localStorage.getItem(SES_KEY)||''}catch(e){}
  const acc=accounts().find(a=>a.id===id);if(acc)return enterApp(acc);
  gate(accounts().length?'login':'home')}
@@ -1452,7 +1489,7 @@ function rStockAlert(){const box=$('#stockAlert');if(!FEAT('stock')){box.innerHT
  if(a){let b=a.querySelector('.nb');if(L.length){if(!b){b=document.createElement('span');b.className='nb';a.append(b)}b.textContent=L.length}else if(b)b.remove()}
  $('#bnav a[data-k=more]')?.classList.toggle('alertdot',L.length>0);
  const h=L.length?saHTML(L,false):'';if(box.dataset.h!==h){box.innerHTML=h;box.dataset.h=h}}
-function stockPopup(force){if(!FEAT('stock')||!ACC)return;const L=lowList();if(!L.length||dlg.open)return;
+function stockPopup(force){if(!FEAT('stock')||!ACC||SP||!G.hidden)return;const L=lowList();if(!L.length||dlg.open)return;
  if(!force){const k='salon:stockpop:'+ACC.id;try{if(localStorage.getItem(k)===today())return;localStorage.setItem(k,today())}catch(e){}}
  modal({title:'Stock alert',submit:'OK, got it',body:saHTML(L,true),onSubmit(){}})}
 function orderModal(){const L=lowList();if(!L.length){toast('Nothing is running low');return}const st=ST();
@@ -1539,7 +1576,7 @@ function staffMonth(s,m){const n=dim(m),c={P:0,H:0,A:0,L:0,W:0};
  const pays=all('payouts').filter(p=>p.staffId===s.id&&p.month===m),sum=t=>pays.filter(p=>(p.type==='advance')===t).reduce((x,p)=>x+(+p.amount||0),0);
  const adv=sum(true),paid=sum(false),net=Math.max(0,sal-lop)+inc.total;
  return{...c,n,sal,unpaid,lop,sales,inc,adv,paid,net,bal:net-adv-paid}}
-function rStaff(){const t=today();if(!$('#atD').value)$('#atD').value=t;if(!$('#stM').value)$('#stM').value=t.slice(0,7);
+function rStaff(){rReq();const t=today();if(!$('#atD').value)$('#atD').value=t;if(!$('#stM').value)$('#stM').value=t.slice(0,7);
  const d=$('#atD').value,m=curM(),L=staffL();
  $('#atList').innerHTML=L.length?L.map(s=>{const a=attOf(d,s.id);return `<div class="atrow"><span class="who">${av(s.name)}<span><b>${esc(s.name)}</b><small>${esc(s.role||'')}${a&&a.in?' · '+esc(a.in):''}</small></span></span>
  <div class="seg">${ATT.map(([k,l])=>`<button type="button" class="${a&&a.st===k?'on at-'+k:''}" aria-pressed="${a&&a.st===k?'true':'false'}" data-pa="att" data-id="${esc(s.id)}" data-s="${k}">${l}</button>`).join('')}</div></div>`}).join('')
@@ -1547,12 +1584,12 @@ function rStaff(){const t=today();if(!$('#atD').value)$('#atD').value=t;if(!$('#
   :'<p class="empty">No staff yet. Add your team to track attendance, salary and incentives.</p>';
  const R=L.map(s=>[s,staffMonth(s,m)]),here=L.filter(s=>{const a=attOf(t,s.id);return a&&(a.st==='P'||a.st==='H')}).length;
  $('#stK').innerHTML=[['Team',L.length,'active staff','#8a1f4a'],['Present today',here+' / '+L.length,'present or half day','#2e8b57','green'],['Salary bill',inr(R.reduce((x,[,r])=>x+r.net,0)),'this month, with incentives','#5d3a6e'],['Incentives',inr(R.reduce((x,[,r])=>x+r.inc.total,0)),'earned this month','#d4a24c']].map(kpi).join('');
- $('#stBody').innerHTML=R.length?R.map(([s,r])=>`<tr><td><span class="who">${av(s.name)}<span><b>${esc(s.name)}</b><small>${esc(s.role||'')}</small></span></span></td>
+ $('#stBody').innerHTML=R.length?R.map(([s,r])=>`<tr><td><span class="who">${av(s.name)}<span><b>${esc(s.name)}</b><small>${esc(s.role||'')}</small>${s.pin?'<span class="bd sp-on" style="margin-top:3px">Login on</span>':''}</span></span></td>
  <td class="sm">P ${r.P} · H ${r.H} · A ${r.A} · L ${r.L}${r.W?' · W '+r.W:''}</td><td>${inr(r.sal)}</td>
  <td>${r.lop?'− '+inr(r.lop):'—'}${r.unpaid?`<br><small class="mute">${qf(r.unpaid)} unpaid days</small>`:''}</td><td>${inr(r.sales)}</td>
  <td><b>${inr(r.inc.total)}</b>${incNote(r.inc,s)}</td>
  <td>${r.adv||r.paid?'− '+inr(r.adv+r.paid):'—'}</td><td><b>${inr(r.bal)}</b></td>
- <td><span class="row" style="flex-wrap:nowrap"><button class="btn sm" data-pa="pay" data-id="${esc(s.id)}">Pay</button><button class="btn sm ghost" data-pa="slip" data-id="${esc(s.id)}">Slip</button><button class="btn sm ghost" data-pa="editStaff" data-id="${esc(s.id)}">Edit</button></span></td></tr>`).join('')
+ <td><span class="row" style="flex-wrap:nowrap"><button class="btn sm" data-pa="pay" data-id="${esc(s.id)}">Pay</button><button class="btn sm ghost" data-pa="slip" data-id="${esc(s.id)}">Slip</button><button class="btn sm ghost" data-pa="editStaff" data-id="${esc(s.id)}">Edit</button><button class="btn sm ghost" data-pq="slog" data-id="${esc(s.id)}">Login</button></span></td></tr>`).join('')
   :'<tr><td colspan="9" class="empty">Add staff to see salaries here.</td></tr>';
  const n=dim(m),days=Array.from({length:n},(_,i)=>i+1);
  $('#atGrid').innerHTML=L.length?`<table class="agrid"><thead><tr><th>Staff</th>${days.map(i=>`<th>${i}</th>`).join('')}</tr></thead><tbody>${L.map(s=>`<tr><td>${esc(s.name)}</td>${days.map(i=>{const a=attOf(m+'-'+pad(i),s.id);return `<td>${a?`<i class="at-${a.st}">${a.st}</i>`:'<span class="mute">·</span>'}</td>`}).join('')}</tr>`).join('')}</tbody></table>
@@ -1708,10 +1745,126 @@ document.addEventListener('change',e=>{const id=e.target.id;if(!ACC)return;
  if(id==='sbD'){$('#slotBoard').dataset.d=e.target.value||today();rBoard()}
  else if(id==='bkOpen'||id==='bkClose'){const m=S.settings.get('main')||{},o=$('#bkOpen').value||'10:00',c=$('#bkClose').value||'21:00';if(tm(c)<=tm(o)){toast('Closing time must be after opening time');rBoard();return}put('settings',{...m,id:'main',bkOpen:o,bkClose:c});toast('Booking hours saved')}});
 
+/* ---------- staff portal: each staff member logs in to their own page ---------- */
+const STF_KEY='salon:staffsess';
+let SP=null;
+const QUOTES=['Every client you welcome today is a step closer to your target.','Small wins every day add up to a big month.','Your skill is your signature. Make every client look and feel their best.','A happy client comes back, and brings a friend.','Focus on the next client, not the whole target.','Great service is remembered long after the price is forgotten.','Suggest one extra service today. Clients love good advice.','One more service today makes tomorrow easier.','Smile, suggest, serve. That is how targets are reached.','You are not just doing hair and skin. You are building confidence.'];
+const FK={primary:'I did this service (primary is wrong)',secondary:'I converted this client (secondary is wrong)',notmine:'This entry is not mine',amount:'The amount is wrong',other:'Something else',missing:'My entry is missing'};
+const LT=['Casual leave','Sick leave','Emergency leave','Half day'];
+const LST={pending:'Waiting for approval',approved:'Approved',rejected:'Rejected'},FST={open:'Waiting for manager',fixed:'Fixed',rejected:'Not changed'};
+function accData(acc){try{return JSON.parse(localStorage.getItem('salon:data:'+acc.id)||'{}')}catch(e){return{}}}
+const portalAccs=()=>accounts().filter(a=>{const c=custOf(a);return c&&c.features.includes('staff')});
+const portalOn=acc=>{const c=acc&&custOf(acc);return!!(c&&c.features.includes('staff'))};
+function goStaff(acc){if(dlg.open)dlg.close();if(!acc){const L=portalAccs();if(L.length===1)acc=L[0]}gate('slogin',acc||null);if(acc)setBrand(custOf(acc))}
+async function spinKey(k){if(Date.now()<pinLock)return;if(k==='del')pinBuf=pinBuf.slice(0,-1);else if(pinBuf.length<4)pinBuf+=k;drawDots();
+ if(pinBuf.length<4)return;const {acc,s}=gArg;const ok=s.pin&&(await sha(s.id+':'+pinBuf))===s.pin;
+ if(ok){pinFails=0;return staffEnter(acc,s.id)}
+ pinFails++;pinBuf='';const d=$('#dots');d.classList.add('shake');setTimeout(()=>{d.classList.remove('shake');drawDots()},400);
+ if(pinFails>=5){pinLock=Date.now()+30000;pinFails=0;$('#pinMsg').textContent='Too many tries. Wait 30 seconds.'}else $('#pinMsg').textContent='Wrong PIN, try again.'}
+function staffEnter(acc,sid){try{sessionStorage.removeItem(SES_KEY);if(!acc.demo)localStorage.removeItem(SES_KEY);sessionStorage.setItem(STF_KEY,JSON.stringify({a:acc.id,s:sid}))}catch(e){}
+ ACC=acc;LK='salon:data:'+acc.id;COLS.forEach(c=>S[c]=new Map());mode='local';loadLocal();applyCustom(acc);
+ if(dlg.open)dlg.close();closeSheet();SP={sid,m:today().slice(0,7)};gView='portal';gArg=null;document.body.classList.add('locked');G.hidden=false;drawPortal();scrollTo(0,0)}
+function staffOut(){const acc=ACC;try{sessionStorage.removeItem(STF_KEY)}catch(e){}SP=null;ACC=null;COLS.forEach(c=>S[c]=new Map());applyCustom(null);goStaff(acc)}
+function myEntries(name,m){const R=RATES(),out=[];
+ for(const v of all('visits')){if(v.kind==='membership'||!(v.date||'').startsWith(m))continue;const its=billItems(v),pa=itemPaid(v);
+  its.forEach((it,k)=>{const pr=it.staff||v.stylist||'',cv=it.conv===undefined?pr:it.conv,roles=[];let e=0;
+   if(pr===name){roles.push('Primary');e+=pa[k]*R.p/100}if(cv===name){roles.push('Secondary');e+=pa[k]*R.s/100}if(it.xs===name){roles.push('Other');e+=pa[k]*(+it.xp||0)/100}
+   if(roles.length)out.push({v,k,it,amt:Math.round(pa[k]||0),roles,earn:Math.round(e),pr,cv})})}
+ return out.sort((a,b)=>(b.v.date||'').localeCompare(a.v.date||''))}
+const flagOf=(vid,k,sid)=>all('flags').filter(f=>f.visitId===vid&&f.k===k&&f.staffId===sid).sort((a,b)=>(b.at||'').localeCompare(a.at||''))[0];
+function drawPortal(){if(!SP||!ACC)return;const s=S.staff.get(SP.sid);
+ if(!s||!s.pin||s.left){toast('Your login is turned off. Ask your manager.');return staffOut()}
+ const m=SP.m,t=today(),r=staffMonth(s,m),inc=r.inc,R=inc.R,tg=+s.target||0,isCur=m===t.slice(0,7),n=dim(m),left=isCur?n-(+t.slice(8,10))+1:0;
+ const pct=tg?Math.min(100,Math.round(inc.done/tg*100)):100,perDay=tg&&!inc.hit&&left?Math.ceil(inc.short/left):0,pot=inc.pAmt+inc.sAmt+inc.oAmt;
+ const q=QUOTES[(+t.replace(/-/g,'')+s.name.length)%QUOTES.length],E=myEntries(s.name,m);
+ const used=r.A+r.L+r.H*0.5,allow=+s.leaves||0,lv=all('leaves').filter(x=>x.staffId===s.id).sort((a,b)=>(b.at||'').localeCompare(a.at||'')),fl=all('flags').filter(x=>x.staffId===s.id).sort((a,b)=>(b.at||'').localeCompare(a.at||''));
+ const cu=CU,logo=cu?`<img class="splogo" src="${cu.dir}logo.jpg" alt="${esc(cu.name)}">`:mark();
+ const nudge=!tg?'':inc.hit?'<b>Target reached! Every extra sale now adds to your incentive.</b>':isCur?`<b>${T('{0} more to reach your target',[inr(inc.short)])}</b><span>${left>1?T('{0} days left · about {1} a day',[left,inr(perDay)]):T('Last day · {0} needed today',[inr(perDay)])}</span>`:`<b>${T('Target missed by {0}',[inr(inc.short)])}</b>`;
+ const chip=st=>`<span class="bd sp-${st}">${esc((LST[st]||FST[st]||st))}</span>`;
+ G.innerHTML=`<div class="spw"><header class="sphead">${logo}<span class="row">${I18.picker()}<button type="button" class="btn sm ghost" data-sp="out">Log out</button></span></header>
+ <div class="spin">
+ <div class="sphero"><div class="who">${av(s.name,1)}<div><small>Hello</small><h2>${esc(s.name)}</h2><span>${esc(s.role||'')}</span></div></div><label>Month<input type="month" data-sp="m" value="${m}" max="${t.slice(0,7)}"></label></div>
+ <div class="spq"><span>${esc(q)}</span></div>
+ <div class="g2">
+ <div class="card"><h3>My target</h3>${tg?`<div class="spbig">${inr(inc.done)} <small>/ ${inr(tg)}</small></div><div class="spbar"><i style="width:${pct}%"></i></div><div class="sppct">${pct}%</div><div class="spnote">${nudge}</div>`:'<p class="mute sm">No target is set for you. Your incentive counts from the first rupee.</p>'}
+ <p class="note">Target counts the services you did yourself (primary).</p></div>
+ <div class="card"><h3>My incentive</h3><div class="spbig">${inr(inc.hit?inc.total:pot)}</div><p class="sm ${inc.hit?'up':'mute'}" style="margin:2px 0 10px">${inc.hit?'<span>Earned this month</span>':'<span>On hold until you reach your target</span>'}</p>
+ <div class="sprow"><span><b>Primary</b> · <span>${T('{0}% of {1} services you did',[R.p,inr(inc.done)])}</span></span><b>${inr(inc.pAmt)}</b></div>
+ <div class="sprow"><span><b>Secondary</b> · <span>${T('{0}% of {1} clients you converted',[R.s,inr(inc.conv)])}</span></span><b>${inr(inc.sAmt)}</b></div>
+ ${inc.oAmt?`<div class="sprow"><span><b>Other contributions</b></span><b>${inr(inc.oAmt)}</b></div>`:''}</div></div>
+ <div class="card tcard"><div class="row sp" style="padding:8px 10px 12px"><div><h3>My entries</h3><p class="note" style="margin:2px 0 0">Every bill where you are primary or secondary. If something is wrong, flag it and your manager will check.</p></div><button type="button" class="btn sm ghost" data-sp="missing">Report a missing entry</button></div>
+ <table class="stack"><thead><tr><th>Date</th><th>Service</th><th>My role</th><th>Amount</th><th>My incentive</th><th></th></tr></thead><tbody>${E.length?E.map(x=>{const f=flagOf(x.v.id,x.k,s.id);
+  return `<tr><td>${fmtS(x.v.date)}</td><td><b>${esc(first(cname(x.v.clientId)))}</b> · ${esc(x.it.name)}${x.roles.includes('Primary')?'':`<br><small class="mute">${x.pr?T('Done by {0}',[esc(x.pr)]):''}</small>`}</td><td>${x.roles.map(z=>`<span class="bd sp-role">${z}</span>`).join(' ')}</td><td>${inr(x.amt)}</td><td><b>${inr(x.earn)}</b></td>
+  <td>${f&&f.status==='open'?chip('open'):`<button type="button" class="btn sm ghost" data-sp="flag" data-v="${esc(x.v.id)}" data-k="${x.k}">Flag a mistake</button>${f?'<br>'+chip(f.status):''}`}</td></tr>`}).join(''):'<tr><td colspan="6" class="empty">No entries for this month yet.</td></tr>'}</tbody></table>
+ ${tg&&!inc.hit?'<p class="note" style="padding:0 10px 10px">Incentive per entry is shown before the target rule. It is paid once you reach your target.</p>':''}</div>
+ <div class="g2">
+ <div class="card"><div class="row sp"><h3>Leave</h3><button type="button" class="btn sm" data-sp="leave">Apply for leave</button></div>
+ <div class="spstats"><div><b>${qf(allow)}</b><span>paid leave days a month</span></div><div><b>${qf(used)}</b><span>days away this month</span></div><div><b>${qf(Math.max(0,allow-used))}</b><span>paid days left</span></div></div>
+ <p class="sm mute" style="margin:8px 0"><span>Attendance</span>: P ${r.P} · H ${r.H} · A ${r.A} · L ${r.L}${r.W?' · W '+r.W:''}</p>
+ <ul class="list">${lv.length?lv.slice(0,8).map(x=>`<li><span><b>${esc(x.type)}</b> · ${fmtS(x.from)}${x.to&&x.to!==x.from?' – '+fmtS(x.to):''}${x.reason?`<br><small class="mute">${esc(x.reason)}</small>`:''}${x.reply?`<br><small>${T('Manager: {0}',[esc(x.reply)])}</small>`:''}</span><span class="row">${chip(x.status)}${x.status==='pending'?`<button type="button" class="btn sm ghost" data-sp="cancel" data-id="${esc(x.id)}">Cancel</button>`:''}</span></li>`).join(''):'<li class="mute">No leave requests yet.</li>'}</ul></div>
+ <div class="card"><h3>My flags</h3><ul class="list">${fl.length?fl.slice(0,8).map(x=>`<li><span><b>${esc(x.item||'')}</b>${x.date?' · '+fmtS(x.date):''}<br><small class="mute">${esc(FK[x.kind]||x.kind)}</small>${x.note?`<br><small>“${esc(x.note)}”</small>`:''}${x.reply?`<br><small>${T('Manager: {0}',[esc(x.reply)])}</small>`:''}</span>${chip(x.status)}</li>`).join(''):'<li class="mute">No flags. If an entry is wrong, tap "Flag a mistake".</li>'}</ul></div></div>
+ <p class="note" style="text-align:center;margin:18px 0 6px">${esc(ST().name)} · <span>Updates as soon as the manager logs a bill.</span></p></div></div>`}
+function flagForm(vid,k){const s=S.staff.get(SP.sid),v=vid?S.visits.get(vid):null,it=v?billItems(v)[k]:null;
+ modal({title:v?'Flag a mistake':'Report a missing entry',submit:'Send to manager',body:v?`<p class="sm"><b>${esc(it.name)}</b> · ${fmtS(v.date)} · ${esc(first(cname(v.clientId)))}</p>
+ <label>What is wrong?<select name="kind">${['primary','secondary','notmine','amount','other'].map(k2=>`<option value="${k2}">${esc(FK[k2])}</option>`).join('')}</select></label><label>Details for your manager<textarea name="note" rows="3" maxlength="300" placeholder="e.g. I did the facial, Anjali only did the haircut"></textarea></label>`
+ :`<div class="fg2"><label>Date<input type="date" name="date" required value="${today()}" max="${today()}"></label><label>Client name<input name="client" required></label><label>Service<input name="item" required></label>
+ <label>My role<select name="role"><option value="primary">I did this service (primary is wrong)</option><option value="secondary">I converted this client (secondary is wrong)</option></select></label></div><label>Details for your manager<textarea name="note" rows="3" maxlength="300"></textarea></label>`,
+ onSubmit(fd){const note=String(fd.get('note')||'').trim();
+  if(v)put('flags',{visitId:v.id,k:+k,item:it.name,date:v.date,staffId:s.id,staffName:s.name,kind:fd.get('kind'),note,status:'open',at:new Date().toISOString()});
+  else put('flags',{visitId:'',k:-1,item:fd.get('item').trim(),client:fd.get('client').trim(),date:fd.get('date'),staffId:s.id,staffName:s.name,kind:'missing',role:fd.get('role'),note,status:'open',at:new Date().toISOString()});
+  toast('Sent to your manager')}})}
+function leaveForm(){const s=S.staff.get(SP.sid),t=today();
+ modal({title:'Apply for leave',submit:'Send request',body:`<div class="fg2"><label>Type<select name="type">${LT.map(x=>`<option>${x}</option>`).join('')}</select></label><span></span>
+ <label>From<input type="date" name="from" required value="${addDays(t,1)}" min="${t}"></label><label>To<input type="date" name="to" value="${addDays(t,1)}" min="${t}"></label></div>
+ <label>Reason<textarea name="reason" rows="2" maxlength="200"></textarea></label><p class="note">Your manager approves or rejects it here. Approved leave is marked in attendance.</p>`,
+ onSubmit(fd){const from=fd.get('from'),ty=fd.get('type');let to=ty==='Half day'?from:(fd.get('to')||from);if(to<from){toast('"To" must be on or after "From"');return false}if(diff(from,to)>30){toast('Pick at most 31 days');return false}
+  put('leaves',{staffId:s.id,staffName:s.name,from,to,type:ty,reason:String(fd.get('reason')||'').trim(),status:'pending',at:new Date().toISOString()});toast('Leave request sent')}})}
+G.addEventListener('click',e=>{const el=e.target.closest('[data-sp]');if(!el||!SP)return;const a=el.dataset.sp;
+ if(a==='out')staffOut();else if(a==='flag')flagForm(el.dataset.v,+el.dataset.k);else if(a==='missing')flagForm('',-1);else if(a==='leave')leaveForm();
+ else if(a==='cancel'){const x=S.leaves.get(el.dataset.id);if(x&&x.status==='pending'){del('leaves',x.id);toast('Request cancelled')}}});
+G.addEventListener('change',e=>{if(SP&&e.target.dataset.sp==='m'){SP.m=e.target.value||today().slice(0,7);drawPortal()}});
+addEventListener('storage',e=>{if(!ACC||e.key!==LK)return;loadLocal();if(SP)drawPortal();else render()});
+/* manager side: logins and requests */
+function sloginForm(id){const s=S.staff.get(id);if(!s)return;let newPin='';
+ modal({title:T('Staff login for {0}',[s.name]),submit:'Save',body:`<p class="sm">${s.pin?'Login is on. Type a new PIN to change it.':'Create a 4-digit PIN for this person. They use it to open their own page: target, incentive, entries and leave.'}</p>
+ <div class="fg2"><label>New 4-digit PIN<input name="pin" inputmode="numeric" pattern="\\d{4}" maxlength="4" autocomplete="off" ${s.pin?'':'required'}></label></div>
+ ${s.pin?'<label class="chk"><input type="checkbox" name="off"> Turn off this login</label>':''}`,
+ async onSubmit(fd){if(fd.get('off')==='on'){put('staff',{...S.staff.get(id),pin:''});toast('Login turned off');return}
+  const pin=String(fd.get('pin')||'');if(!pin&&s.pin)return;if(!/^\d{4}$/.test(pin)){toast('The PIN must be 4 digits.');return false}
+  put('staff',{...S.staff.get(id),pin:await sha(s.id+':'+pin)});newPin=pin},
+ after(){if(newPin)setTimeout(()=>sloginDone(S.staff.get(id),newPin),60)}})}
+function sloginDone(s,pin){const link=location.origin+location.pathname+'?staff',msg=MSG('staffLogin',{name:first(s.name),salon:ST().name,link,pin});
+ modal({title:'Staff login ready',body:`<ol class="sm" style="padding-left:18px;line-height:1.7"><li>Open the app on the salon's phone or computer.</li><li>On the PIN screen, tap <b>Staff login</b> (or open the link below).</li><li><span>${T('{0} taps their name and enters PIN {1}.',[esc(s.name),pin])}</span></li></ol>
+ <div class="out" data-notr>${esc(link)}</div><div class="row" style="margin-top:12px"><button type="button" class="btn ghost" id="slCopy">Copy link</button>${s.phone?`<a class="btn gold" style="text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/${waNum(s.phone)}?text=${encodeURIComponent(msg)}">Send login on WhatsApp</a>`:''}</div>
+ <p class="note">Staff see only their own page. They cannot open bills, clients or other staff.</p>`,onMount(){$('#slCopy').onclick=()=>copy(link)}})}
+const reqN=()=>all('leaves').filter(x=>x.status==='pending').length+all('flags').filter(x=>x.status==='open').length;
+function rReq(){const box=$('#stReq');if(!box)return;const lv=all('leaves').filter(x=>x.status==='pending').sort((a,b)=>(a.from||'').localeCompare(b.from||'')),fl=all('flags').filter(x=>x.status==='open').sort((a,b)=>(a.at||'').localeCompare(b.at||''));
+ if(!lv.length&&!fl.length){box.innerHTML='';return}
+ box.innerHTML=`<div class="card sreq" style="margin-bottom:16px"><h3>Staff requests <span class="nb">${lv.length+fl.length}</span></h3>
+ ${lv.length?`<h4>Leave requests</h4><ul class="list">${lv.map(x=>`<li><span><b>${esc(x.staffName)}</b> · <span>${esc(x.type)}</span> · ${fmtS(x.from)}${x.to&&x.to!==x.from?' – '+fmtS(x.to):''}${x.reason?`<br><small class="mute">${esc(x.reason)}</small>`:''}</span><span class="row"><button type="button" class="btn sm" data-pq="approved" data-c="leaves" data-id="${esc(x.id)}">Approve</button><button type="button" class="btn sm ghost" data-pq="rejected" data-c="leaves" data-id="${esc(x.id)}">Reject</button></span></li>`).join('')}</ul>`:''}
+ ${fl.length?`<h4>Flagged entries</h4><ul class="list">${fl.map(x=>{const v=x.visitId&&S.visits.get(x.visitId);return `<li><span><b>${esc(x.staffName)}</b> · <span>${esc(FK[x.kind]||x.kind)}</span><br><small class="mute">${fmtS(x.date)} · ${esc(v?cname(v.clientId):(x.client||''))} · ${esc(x.item||'')}</small>${x.note?`<br><small>“${esc(x.note)}”</small>`:''}</span><span class="row">${v&&FEAT('split')?`<button type="button" class="btn sm ghost" data-pq="fix" data-id="${esc(x.visitId)}">Edit bill</button>`:''}<button type="button" class="btn sm" data-pq="fixed" data-c="flags" data-id="${esc(x.id)}">Mark fixed</button><button type="button" class="btn sm ghost" data-pq="rejected" data-c="flags" data-id="${esc(x.id)}">Reject</button></span></li>`}).join('')}</ul>`:''}</div>`}
+function decide(col,id,status){const x=S[col].get(id);if(!x)return;
+ modal({title:status==='approved'?'Approve leave':status==='fixed'?'Mark as fixed':'Reject',submit:'Save',body:`<p class="sm"><b>${esc(x.staffName)}</b> · <span>${esc(col==='leaves'?x.type:(FK[x.kind]||''))}</span></p><label>Reply to staff (optional)<input name="reply" maxlength="200"></label>${col==='leaves'&&status==='approved'?'<p class="note">The days are marked as leave in attendance.</p>':''}`,
+ onSubmit(fd){put(col,{...x,status,reply:String(fd.get('reply')||'').trim(),done:new Date().toISOString()});
+  if(col==='leaves'&&status==='approved'){let d=x.from;for(let i=0;i<31&&d<=(x.to||x.from);i++,d=addDays(d,1))put('attendance',{id:d+'_'+x.staffId,date:d,staffId:x.staffId,st:x.type==='Half day'?'H':'L',in:''})}
+  toast('Saved')}})}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-pq]');if(!el||!ACC||SP)return;const a=el.dataset.pq;
+ if(a==='fix')vstaffForm(el.dataset.id);else if(a==='slog')sloginForm(el.dataset.id);else decide(el.dataset.c,el.dataset.id,a)});
+function staffBadge(){const a=$('#tabs a[data-k=staff]');if(!a)return;const n=FEAT('staff')?reqN():0;let b=a.querySelector('.nb');if(n){if(!b){b=document.createElement('span');b.className='nb';a.append(b)}b.textContent=n}else if(b)b.remove();
+ if(n)$('#bnav a[data-k=more]')?.classList.add('alertdot')}
+function seedPortal(cu){if(!cu||!cu.features.includes('staff')||!ACC||!ACC.demo)return Promise.resolve();
+ const L=staffL(),P={Priya:'1111',Anjali:'2222',Rahul:'3333',Kavin:'4444'},ps=[];
+ L.forEach(s=>{if(!s.pin)ps.push(sha(s.id+':'+(P[s.name]||'1234')).then(h=>put('staff',{...S.staff.get(s.id),pin:h})))});
+ const an=L.find(s=>s.name==='Anjali')||L[1],pr=L.find(s=>s.name==='Priya')||L[0];
+ if(!S.leaves.size&&an)put('leaves',{staffId:an.id,staffName:an.name,from:addDays(today(),5),to:addDays(today(),6),type:'Casual leave',reason:'Family function',status:'pending',at:new Date().toISOString(),demo:true});
+ if(!S.flags.size&&pr){const v=all('visits').filter(v=>v.kind!=='membership'&&(v.date||'')<=today()).sort((a,b)=>(b.date||'').localeCompare(a.date||'')).find(v=>billItems(v).some(it=>(it.staff||v.stylist||'')!==pr.name));
+  if(v){const k=billItems(v).findIndex(it=>(it.staff||v.stylist||'')!==pr.name);put('flags',{visitId:v.id,k,item:billItems(v)[k].name,date:v.date,staffId:pr.id,staffName:pr.name,kind:'secondary',note:'I explained this service to the client at reception',status:'open',at:new Date().toISOString(),demo:true})}}
+ return Promise.all(ps)}
+
 /* ---------- preview of a custom build (?demo=<key>) ---------- */
 function openPreview(key){const cu=CUSTOM.find(c=>c.key===key);if(!cu)return openDemo();const id='demo-'+key;let a=accounts();let acc=a.find(x=>x.id===id);
  if(!acc){acc={id,name:cu.name+' (preview)',owner:'Preview',phone:'',city:'',created:today(),pin:'',demo:true,custom:key};a.push(acc);saveAccounts(a)}
- const want=location.hash;enterApp(acc);if(S.clients.size)return;
+ const want=location.hash;enterApp(acc);if(S.clients.size)return seedPortal(cu);
  put('settings',{...ST(),id:'main',name:cu.name,stylists:cu.slotStaff?['Priya','Anjali']:ST().stylists,city:'Chennai',phone:'98765 43210',address:'Main Road, Chennai'});demo();
  if(cu.features.includes('stock')&&!S.products.size)[['Hair colour 6.3','Hair colour','tube',2,4,380,'Chennai Beauty Traders','9876500001',[['Global colour',1]]],['Hair spa cream','Hair care','g',180,250,1.2,'Chennai Beauty Traders','9876500001',[['Hair spa',60]]],['Keratin kit','Hair care','kit',0,1,2400,'Pro Salon Supplies','9876500002',[['Keratin treatment',1]]],['Shampoo (salon pack)','Hair care','ml',3200,1000,0.6,'Pro Salon Supplies','9876500002',[['Haircut (women)',15],['Hair spa',20]]],['Gold facial kit','Skin care','kit',6,3,450,'Glow Cosmetics','9876500003',[['Facial',1]]],['Liposoluble wax','Waxing','g',900,300,0.9,'Glow Cosmetics','9876500003',[['Waxing (full arms)',40]]],['Disposable towels','Disposables','pcs',120,50,3,'',''],['Nail polish remover','Nails','ml',400,150,0.4,'','',[['Manicure',10],['Pedicure',10]]]]
   .forEach(([name,cat,unit,qty,min,cost,supplier,supPhone,uses=[]],i)=>{const pid=uid()+'p'+i;put('products',{id:pid,name,cat,unit,qty,min,cost,supplier,supPhone,uses:uses.map(([svc,q])=>({svc,qty:q})),demo:true});put('stockmoves',{productId:pid,date:addDays(today(),-20),at:i,qty,type:'open',note:'',demo:true})});
@@ -1722,7 +1875,7 @@ function openPreview(key){const cu=CUSTOM.find(c=>c.key===key);if(!cu)return ope
     const st=wd===2?'W':d===dn?'P':k===0?'A':k===1?'H':k===2?'L':'P';put('attendance',{id:ds+'_'+sid,date:ds,staffId:sid,st,in:st==='P'||st==='H'?'09:'+pad(30+i*5):'',demo:true})}
    if(i===1)put('payouts',{staffId:sid,type:'advance',amount:2000,date:m+'-02',month:m,via:'Cash',note:'',demo:true})})}
  if(cu.features.includes('slots')){const t=today();const cl=all('clients');put('appts',{clientId:cl[1].id,service:'Bridal makeup',date:t,time:'12:00',dur:240,stylist:'Priya',status:'booked',demo:true});put('appts',{clientId:cl[2].id,service:'Keratin treatment',date:t,time:'12:00',dur:180,stylist:'Anjali',status:'booked',demo:true})}
- if(want&&want!==location.hash)location.hash=want}
+ if(want&&want!==location.hash)location.hash=want;return seedPortal(cu)}
 
 boot();
 }
