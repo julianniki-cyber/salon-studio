@@ -760,7 +760,7 @@ function apptForm(pre={},id){const a=id?S.appts.get(id):pre;const SL=FEAT('slots
  <label>Date<input type="date" name="date" value="${esc(a.date||today())}" required></label>
  <label>Time<input type="time" name="time" value="${esc(a.time||'11:00')}" required></label>
  ${SL?`<label>Duration<select name="dur">${DURS.map(([m,l])=>`<option value="${m}" ${m===(+a.dur||60)?'selected':''}>${l}</option>`).join('')}</select></label>`:''}
- <label>Stylist<select name="stylist">${SL?stOpts(a.stylist||'',[['','Any free staff']]):stylistOpts(a.stylist)}</select></label>
+ <label>Stylist<select name="stylist">${SL?stOpts(a.stylist||'',[['','Any free staff']],bkNames()):stylistOpts(a.stylist)}</select></label>
  <label>Notes<input name="notes" value="${esc(a.notes)}"></label></div>${SL?'<div id="slotInfo"></div>':''}`,
  onMount(f){initPicker(f);if(SL)slotWire(f,id)},
  onSubmit(fd,f){if(!S.clients.get(fd.get('clientId'))){toast('Search and choose a client');return false}
@@ -1409,7 +1409,7 @@ function boot(){const q=new URLSearchParams(location.search);
    A salon listed here gets its own look and extra tabs. It is matched by the
    owner's phone number on the account (last 10 digits). Everyone else is unchanged.
    Preview any build with ?demo=<key>, e.g. ?demo=iniglow */
-const CUSTOM=[{key:'iniglow',phones:['8072067837'],name:'IniGlow Unisex Salon',theme:'gold',dir:'clients/iniglow/',features:['stock','staff','split','slots'],hide:['content']}];
+const CUSTOM=[{key:'iniglow',phones:['8072067837'],name:'IniGlow Unisex Salon',theme:'gold',dir:'clients/iniglow/',features:['stock','staff','split','slots'],hide:['content'],slotStaff:2}];
 const custOf=acc=>acc?CUSTOM.find(c=>acc.custom===c.key||c.phones.includes(ten(acc.phone)))||null:null;
 let CU=null;const FEAT=f=>!!(CU&&CU.features.includes(f));
 const BASE_TABS=TABS.slice(),BASE_MORE=MORE.slice();
@@ -1626,7 +1626,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-pa]');if(
 
 /* ---------- staff for each service on a bill ---------- */
 const team=()=>[...new Set([...ST().stylists,...(FEAT('staff')?staffL().map(x=>x.name):[])])];
-const stOpts=(sel,first,everyone)=>{const l=everyone?team():ST().stylists.slice();if(sel&&!first.some(x=>x[0]===sel)&&!l.includes(sel))l.push(sel);return [...first,...l.map(n=>[n,n])].map(([v,t])=>`<option value="${esc(v)}" ${v===sel?'selected':''}>${esc(t)}</option>`).join('')};
+const stOpts=(sel,first,everyone)=>{const l=Array.isArray(everyone)?everyone.slice():everyone?team():ST().stylists.slice();if(sel&&!first.some(x=>x[0]===sel)&&!l.includes(sel))l.push(sel);return [...first,...l.map(n=>[n,n])].map(([v,t])=>`<option value="${esc(v)}" ${v===sel?'selected':''}>${esc(t)}</option>`).join('')};
 function roleOf(f,k,pr){const c=f.elements['cv_'+k],xs=f.elements['xs_'+k],xp=f.elements['xp_'+k],cv=c?c.value:'=',x=xs?xs.value:'',pc=xp?Math.max(0,+xp.value||0):0;return{conv:cv==='='?pr:cv,xs:x&&pc?x:'',xp:x&&pc?pc:0}}
 function roleRow(k,label,v,open){const R=RATES();return `<div class="rrow" data-k="${k}"><b class="rname">${esc(label)}</b>
  <label>Done by (primary ${R.p}%)<select name="st_${k}">${stOpts(v.st,[['','Not set']])}</select></label>
@@ -1657,7 +1657,8 @@ const hm=n=>pad(Math.floor(n/60))+':'+pad(n%60);
 const durOf=a=>+a.dur||60;
 const BH=()=>{const m=S.settings.get('main')||{};return{open:m.bkOpen||'10:00',close:m.bkClose||'21:00'}};
 function offOn(name,d){if(!FEAT('staff'))return false;const s=all('staff').find(x=>x.name===name&&!x.left);if(!s)return false;const a=attOf(d,s.id);return!!a&&['A','L','W'].includes(a.st)}
-const bookable=d=>ST().stylists.filter(n=>!offOn(n,d));
+function bkNames(){const m=S.settings.get('main')||{},L=ST().stylists;if(Array.isArray(m.bkStaff)){const k=L.filter(n=>m.bkStaff.includes(n));if(k.length)return k}return CU&&CU.slotStaff?L.slice(0,CU.slotStaff):L}
+const bookable=d=>bkNames().filter(n=>!offOn(n,d));
 const takenAppts=(d,ex)=>all('appts').filter(a=>a.date===d&&a.id!==ex&&a.status!=='cancelled'&&a.status!=='no-show');
 function freeStaff(d,time,dur,ex){const s=tm(time),e=s+dur,over=takenAppts(d,ex).filter(a=>tm(a.time)<e&&s<tm(a.time)+durOf(a));
  const busy=new Set(over.map(a=>a.stylist).filter(Boolean)),loose=over.filter(a=>!a.stylist).length;
@@ -1691,17 +1692,19 @@ function slotWire(f,ex){const box=$('#slotInfo');
    let n=c?(c.phone||'').replace(/\D/g,''):'';if(n.length===10)n='91'+n;window.open('https://wa.me/'+n+'?text='+encodeURIComponent(txt),'_blank','noopener')}});
  f.addEventListener('input',draw);f.addEventListener('change',draw);draw()}
 function rBoard(){const box=$('#slotBoard');if(!FEAT('slots')){box.innerHTML='';return}
- const d=box.dataset.d||today(),bh=BH(),o=tm(bh.open),c=Math.max(tm(bh.close),o+60),span=c-o,names=ST().stylists,as=takenAppts(d),pos=m=>((m-o)/span*100).toFixed(2)+'%';
+ const d=box.dataset.d||today(),bh=BH(),o=tm(bh.open),c=Math.max(tm(bh.close),o+60),span=c-o,names=bkNames(),as=takenAppts(d),pos=m=>((m-o)/span*100).toFixed(2)+'%';
  const hours=[];for(let m=Math.ceil(o/60)*60;m<=c;m+=60)hours.push(m);
- const loose=as.filter(a=>!a.stylist||!names.includes(a.stylist));
+ const loose=as.filter(a=>!a.stylist),others=[...new Set(as.map(a=>a.stylist).filter(n=>n&&!names.includes(n)))];
  const row=(label,list,off)=>`<div class="sbrow${off?' off':''}"><span class="sbname">${label}</span><div class="sbtrack">${hours.map(m=>`<i style="left:${pos(m)}"></i>`).join('')}${list.map(a=>{const s=tm(a.time),e=s+durOf(a);return `<button type="button" class="sbblk" data-act="editAppt" data-id="${esc(a.id)}" style="left:${pos(Math.max(o,s))};width:calc(${pos(Math.min(c,e))} - ${pos(Math.max(o,s))})" title="${esc(a.time+'–'+hm(e)+' · '+cname(a.clientId)+' · '+a.service)}"><b>${a.time}–${hm(e)}</b> ${esc(cname(a.clientId))} · ${esc(a.service)}</button>`}).join('')}</div></div>`;
  box.innerHTML=`<div class="card" style="margin-bottom:14px"><div class="row sp" style="align-items:flex-end"><h3>Staff schedule</h3><span class="row">
  <label>Date<input type="date" id="sbD" value="${d}"></label><label>Opens<input type="time" id="bkOpen" value="${bh.open}"></label><label>Closes<input type="time" id="bkClose" value="${bh.close}"></label></span></div>
+ <div class="row" style="flex-wrap:wrap;gap:6px 14px;margin:8px 0 4px;align-items:center"><span class="note" style="margin:0">Staff taking appointments:</span>${ST().stylists.map(n=>`<label class="row" style="gap:5px;font-weight:500"><input type="checkbox" data-bks="${esc(n)}" ${names.includes(n)?'checked':''} style="width:auto"> ${esc(n)}</label>`).join('')}</div>
  <div class="sboard"><div class="sbhead"><span></span><div class="sbtrack">${hours.map(m=>`<em style="left:${pos(m)}">${hm(m)}</em>`).join('')}</div></div>
  ${names.map(n=>row(esc(n)+(offOn(n,d)?' <small>Off</small>':''),as.filter(a=>a.stylist===n),offOn(n,d))).join('')}
- ${loose.length?row('<small>No staff</small>',loose,false):''}</div>
+ ${others.map(n=>row(esc(n)+' <small>Off</small>',as.filter(a=>a.stylist===n),true)).join('')}${loose.length?row('<small>No staff</small>',loose,false):''}</div>
  <p class="note" style="margin:10px 0 0">Each staff member can take one booking at a time. A new booking is refused when everyone is busy, and the form suggests free times. Tap a booking to edit it.</p></div>`}
 document.addEventListener('change',e=>{const id=e.target.id;if(!ACC)return;
+ if(e.target.dataset&&e.target.dataset.bks!==undefined){const on=[...document.querySelectorAll('[data-bks]')].filter(x=>x.checked).map(x=>x.dataset.bks);if(!on.length){toast('Pick at least one staff member');rBoard();return}const m=S.settings.get('main')||{};put('settings',{...m,id:'main',bkStaff:on});toast('Saved');return}
  if(id==='sbD'){$('#slotBoard').dataset.d=e.target.value||today();rBoard()}
  else if(id==='bkOpen'||id==='bkClose'){const m=S.settings.get('main')||{},o=$('#bkOpen').value||'10:00',c=$('#bkClose').value||'21:00';if(tm(c)<=tm(o)){toast('Closing time must be after opening time');rBoard();return}put('settings',{...m,id:'main',bkOpen:o,bkClose:c});toast('Booking hours saved')}});
 
@@ -1709,16 +1712,16 @@ document.addEventListener('change',e=>{const id=e.target.id;if(!ACC)return;
 function openPreview(key){const cu=CUSTOM.find(c=>c.key===key);if(!cu)return openDemo();const id='demo-'+key;let a=accounts();let acc=a.find(x=>x.id===id);
  if(!acc){acc={id,name:cu.name+' (preview)',owner:'Preview',phone:'',city:'',created:today(),pin:'',demo:true,custom:key};a.push(acc);saveAccounts(a)}
  const want=location.hash;enterApp(acc);if(S.clients.size)return;
- put('settings',{...ST(),id:'main',name:cu.name,city:'Chennai',phone:'98765 43210',address:'Main Road, Chennai'});demo();
+ put('settings',{...ST(),id:'main',name:cu.name,stylists:cu.slotStaff?['Priya','Anjali']:ST().stylists,city:'Chennai',phone:'98765 43210',address:'Main Road, Chennai'});demo();
  if(cu.features.includes('stock')&&!S.products.size)[['Hair colour 6.3','Hair colour','tube',2,4,380,'Chennai Beauty Traders','9876500001',[['Global colour',1]]],['Hair spa cream','Hair care','g',180,250,1.2,'Chennai Beauty Traders','9876500001',[['Hair spa',60]]],['Keratin kit','Hair care','kit',0,1,2400,'Pro Salon Supplies','9876500002',[['Keratin treatment',1]]],['Shampoo (salon pack)','Hair care','ml',3200,1000,0.6,'Pro Salon Supplies','9876500002',[['Haircut (women)',15],['Hair spa',20]]],['Gold facial kit','Skin care','kit',6,3,450,'Glow Cosmetics','9876500003',[['Facial',1]]],['Liposoluble wax','Waxing','g',900,300,0.9,'Glow Cosmetics','9876500003',[['Waxing (full arms)',40]]],['Disposable towels','Disposables','pcs',120,50,3,'',''],['Nail polish remover','Nails','ml',400,150,0.4,'','',[['Manicure',10],['Pedicure',10]]]]
   .forEach(([name,cat,unit,qty,min,cost,supplier,supPhone,uses=[]],i)=>{const pid=uid()+'p'+i;put('products',{id:pid,name,cat,unit,qty,min,cost,supplier,supPhone,uses:uses.map(([svc,q])=>({svc,qty:q})),demo:true});put('stockmoves',{productId:pid,date:addDays(today(),-20),at:i,qty,type:'open',note:'',demo:true})});
  if(cu.features.includes('staff')&&!S.staff.size){const t=today(),m=t.slice(0,7),dn=+t.slice(8,10);
-  [['Priya','Senior stylist',18000,40000,10,true],['Rahul','Stylist',14000,30000,8,true],['Anjali','Beautician',13000,25000,8,true],['Kavin','Helper',9000,0,0,false]].forEach(([name,role,salary,target,pct,svc],i)=>{
+  [['Priya','Senior stylist',18000,40000,10,true],['Anjali','Beautician',13000,25000,8,true]].forEach(([name,role,salary,target,pct,svc],i)=>{
    const sid=uid()+'s'+i;put('staff',{id:sid,name,role,phone:'',joined:addDays(t,-300+i*40),salary,leaves:2,target,pct,svc,demo:true});
    for(let d=1;d<=dn;d++){const ds=m+'-'+pad(d),wd=pd(ds).getDay();if(d===dn&&i===3)continue;const k=(d*7+i*3)%17;
     const st=wd===2?'W':d===dn?'P':k===0?'A':k===1?'H':k===2?'L':'P';put('attendance',{id:ds+'_'+sid,date:ds,staffId:sid,st,in:st==='P'||st==='H'?'09:'+pad(30+i*5):'',demo:true})}
    if(i===1)put('payouts',{staffId:sid,type:'advance',amount:2000,date:m+'-02',month:m,via:'Cash',note:'',demo:true})})}
- if(cu.features.includes('slots')){const t=today();const cl=all('clients');put('appts',{clientId:cl[1].id,service:'Bridal makeup',date:t,time:'11:00',dur:240,stylist:'Rahul',status:'booked',demo:true});put('appts',{clientId:cl[2].id,service:'Keratin treatment',date:t,time:'12:00',dur:180,stylist:'Anjali',status:'booked',demo:true});put('appts',{clientId:cl[4].id,service:'Hair spa',date:t,time:'12:00',dur:120,stylist:'Priya',status:'booked',demo:true})}
+ if(cu.features.includes('slots')){const t=today();const cl=all('clients');put('appts',{clientId:cl[1].id,service:'Bridal makeup',date:t,time:'12:00',dur:240,stylist:'Priya',status:'booked',demo:true});put('appts',{clientId:cl[2].id,service:'Keratin treatment',date:t,time:'12:00',dur:180,stylist:'Anjali',status:'booked',demo:true})}
  if(want&&want!==location.hash)location.hash=want}
 
 boot();
